@@ -1,0 +1,177 @@
+.grid-table {
+    display: flex;
+    border-collapse: collapse;
+    flex-direction: column;
+    height: 100%;
+    
+  }
+  .grid-table.match_parent_width {
+    width: 100%;
+  }
+  .grid-table.match_parent_height {
+    height: 100%; 
+  }
+  .grid-table tbody{
+    display: block;
+    width: 100%;
+    height: calc(100% - 40px);
+    overflow-y: scroll;
+    overflow-x: hidden;
+  }
+  .grid-table tr {
+    display: flex;
+    width: 100%;
+  }
+  .grid-table th:last-of-type {
+    text-align: right;
+  }
+  .grid-table td {
+    color: #333333;
+    display: flex;
+    width: inherit;
+  }
+  .grid-table b {
+    font-size: 12px;
+  }
+  .grid-table p {
+    margin: 2px 0 0;
+  }
+  .grid-table a {
+    color: #444;
+    cursor: pointer;
+  }
+  .grid-table thead {
+    display: flex;
+    width: 100%;
+    overflow: hidden;
+    margin: 0;
+    background-color: #efefef;
+    border: 1px solid #ddd;
+  }
+  .grid-table thead > tr {
+    margin-right: 11px;
+  }
+  .grid-table th.grid-table--header-cell {
+    padding: 10px 5px;
+    display: flex;
+    width: inherit;
+    text-align: center;
+    background-color: #efefef;
+    vertical-align: middle;
+  }
+  .grid-table th.grid-table--header-cell.__main {
+    max-width: 40px;
+  }
+  .grid-table th.grid-table--header-cell:hover {
+    background-color: #ddd;
+  }
+  .grid-table th.grid-table--header-cell:not(:first-child) {
+    border-left: 1px solid #ddd;
+  }
+  .grid-table .header-cell--caption {
+    width: 100%;
+  }
+  
+  .grid-table .header-cell--caption > .caption__title{
+    padding: 0 5px;
+    line-height: 18px;
+    vertical-align: middle;
+    color: #0985ff;
+    font-size: 12px;
+    font-weight: 100;
+    cursor: pointer;
+  }
+  .grid-table th.grid-table--header-cell .header-cell--caption.__sorted:hover {
+    opacity: .9;
+  }
+  .grid-table th.grid-table--header-cell .header-cell--caption.__sorted:hover > .caption__icon-sort {
+    visibility: visible;
+  }
+  
+  .grid-table .caption__icon-sort {
+    display: inline-block;
+    visibility: hidden;
+    background-image: url(@/assets/img/icons/icon-sort.png);
+    background-size: 18px 18px;
+    height: 18px;
+    width: 18px;
+    vertical-align: middle;
+  }
+  .grid-table .caption__icon-sort.arrow--up {
+    background-image: url(@/assets/img/icons/icon-sortup.png);
+  }
+  .grid-table .caption__icon-sort.arrow--down {
+    background-image: url(@/assets/img/icons/icon-sortdown.png);
+  }
+  .grid-table .caption__icon-sort.__active {
+    visibility: visible !important;
+  }
+  .grid-table .text--addition {
+    font-size: 12px;
+    color: #0985ff !important;
+  }
+  .grid-table td.__before {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 41px;
+    width: 41px;
+    background-color: #efefef;
+  }
+  .grid-table td.__before:hover {
+    background-color: #ddd;
+  }
+  .grid-table tr:has(td.__before:hover) {
+    background-color: #ddd;
+  }
+  .grid-table .item-cell.justify-right {
+    justify-content: right;
+  }
+  .grid-table .item-cell.justify-center {
+    justify-content: center;
+  }
+  .grid-table .item-cell.justify-left {
+    justify-content: left;
+  }
+  .grid-table .item-cell .trsplit--cell {
+    display: inline-block;
+    width: 100%;
+  }
+  .grid-table .item-cell .tcsplit--cell {
+    position: relative;
+    display: inline-block;
+    float: left;
+  }
+  tr.grid-table--row td {
+    border-bottom: 1px solid #eee;
+    border-left: 1px solid #eee;
+  }
+  tr.grid-table--row td:last-child {
+    border-right: 1px solid #eee;
+  }
+  tr.grid-table--row div.item-cell {
+    height: 40px;
+    padding: 0;
+    margin: 0;
+    width: 100%;
+    position: relative;
+    display: grid;
+    align-items: center;
+    text-align: center;
+    color: #0985ff;
+    font-size: 12px;
+    font-weight: 100;
+  }
+  tr.grid-table--row div.item-cell > input {
+    height: 100%;
+    vertical-align: middle;
+    text-align: center;
+    border: 0 solid transparent;
+    width: inherit;
+    background-color: transparent;
+  }
+  tr.grid-table--row div.item-cell > input:active,
+  tr.grid-table--row div.item-cell > input:focus,
+  tr.grid-table--row div.item-cell > input:hover {
+    border: 1px solid #27c68d;
+  }

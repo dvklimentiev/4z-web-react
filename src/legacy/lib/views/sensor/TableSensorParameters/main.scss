@@ -1,0 +1,13 @@
+.parameters-list {
+    width: 100%;
+    height: 100%;
+}
+.parameters-list--item {
+    cursor: pointer;
+}
+.parameters-list--item:hover {
+    background-color: #f8f9fc;
+}
+.parameters-list--item.__active {
+    background-color: #f8f9fc;
+}

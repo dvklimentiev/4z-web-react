@@ -1,0 +1,88 @@
+.gwf_input-select { /* math_parent */
+    width: 100%;
+    height: 100%;
+  }
+  .gwf_input-select--container {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: row;
+  }
+  .gwf_input-select--input-container {
+    width: 100%;
+    display: block;
+    float:right;
+    opacity: 1.0;
+    overflow: hidden;
+    margin: 0 3px 0 0;
+    background-color: transparent;
+  }
+  .gwf_input-select--input-caption {
+    width: 100%;
+    height: 100%;
+    background-color: transparent;
+    display: inline-flex;
+    opacity: 1.0;
+    padding: 3px 7px;
+    font-size: 12px;
+    border: 0px solid transparent;
+    margin: 0;
+    color:  #0985ff;
+  }
+  .gwf_input-cancel--button {
+    width: 35px;
+    border: 1px solid #eee;
+    display: block;
+    float:right;
+    opacity: 1.0;
+    cursor: pointer;
+  }
+  .gwf_input-cancel--button:hover {
+    background-color: #eee;
+  }
+  .gwf_input-cancel--button:before{
+    content: "+";
+    color: #0985ff;
+    position: relative;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    font-size: 18px;
+    font-weight: 100;
+    transform: rotate(45deg);
+  }
+  .gwf_input-cancel--button:hover:before {
+    color: #0985ff;
+    opacity: 0.8;
+  }
+  .gwf_input-select--button {
+    width: 35px;
+    border: 1px solid #eee;
+    display: block;
+    float:right;
+    opacity: 1.0;
+    cursor: pointer;
+  }
+  .gwf_input-select--button:hover {
+    background-color: #eee;
+  }
+  .gwf_input-select--button:before{
+    content: "…";
+    color: #0985ff;
+    position: relative;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+  }
+  .gwf_input-select--button:hover:before {
+    content: "…";
+    color: #0985ff;
+    opacity: 0.8;
+  }

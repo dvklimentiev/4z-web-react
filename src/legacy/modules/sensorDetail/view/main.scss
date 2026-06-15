@@ -1,0 +1,25 @@
+
+.gwf_form-body-container {
+    height: 100%;
+    padding: 5px;
+    overflow: hidden;
+  }
+  
+.gwf_form-device--command-pane {
+    max-width: 350px;
+    display: block;
+    float: right;
+  }
+  .gwf_form--tab-frame {
+    height: calc(100% - 40px);
+    border: 5px solid #f6f6f6;
+  }
+  .gwf_form--tab-item {
+    display: none;
+    flex-direction: row;
+    flex-wrap: wrap;
+    height: 100%;
+  }
+  .gwf_form--tab-item.__visible {
+    display: flex;
+  }

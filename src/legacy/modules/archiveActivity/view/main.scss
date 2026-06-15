@@ -1,0 +1,70 @@
+// .objects-box-empty-iage--wrap {
+
+// }
+
+.grv_watch__avatar-image {
+  width: 90px;
+  height: 90px;
+  /* border-radius: 50%; */
+  border: 5px solid #fff;
+  cursor: pointer;
+  overflow: hidden;
+  box-sizing: content-box;
+}
+
+.grv_watch__avatar-image:hover {
+  border: 5px solid #9ce1f8;
+}
+  
+.grv_watch__avatar-image img {
+  width: 40px;
+  height: 40px;  
+}
+.grv_watch__avatar{
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.list-cell__item .grv_watch__avatar {
+  border-radius: 5px;
+  padding: 7px;
+}
+.list-cell__section .grv_watch__avatar {
+  border-radius: 5px;
+  padding: 0;
+}
+
+.grv_watch__avatar  img {
+  width: 100%;
+  height: 100%;
+}
+.grv_watch__avatar-letter {
+  background-color: #0985ff;
+  color: #fff;
+  text-align: center;
+  cursor: pointer;
+  line-height: 40px;
+  font-size: 17px;
+  font-weight: normal !important;
+}
+ 
+.grv_watch__avatar.grv_watch__operator {
+  width: 40px;
+  height: 40px;
+  background-color: #ff3977;
+  /* border: 3px solid #032c36; */
+  border: 3px solid #9ce1f8;
+  border-radius: 50%;
+  color: #fff;
+  text-align: center;
+  font-size: 12px;
+  line-height: 25px;
+  font-weight: normal !important;
+}
+
+.grv_watch__avatar.grv_watch__operator:hover {
+  border: 3px solid #ff90b3;
+}

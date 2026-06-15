@@ -1,0 +1,48 @@
+.split-view--component {
+  height: 100%;
+  width: 100%;
+}
+.split-view--component > .wrap {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid #e0e0e0;
+}
+.split-view--component .sidebar-left {
+  flex: 1 1 0;
+  height: 100%;
+  background-color: white;
+  border-right: 1px solid #e0e0e0;
+  overflow-x: scroll;
+  min-width: 100px;
+}
+.split-view--component .sidebar-right {
+  width: 70%;
+  height: 100%;
+  text-align: center;
+  background-color: white;
+  // overflow-x: scroll;
+  min-width: 100px;
+}
+.split-view--component .selector {
+  display: block;
+  width: 4px;
+  height: 100%;
+  background-color: transparent;
+  margin: 0;
+  cursor: ew-resize;
+  overflow: visible;
+}
+.split-view--component .selector > .inner {
+  z-index: 100;
+  position: relative;
+  height: 100%;
+}
+.split-view--component .selector:hover > .inner,
+.split-view--component .selector.__active > .inner {
+  width: 4px;
+  background-color: #0985ff;
+  margin: 0 0 0 -1px;
+}

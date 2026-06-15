@@ -1,0 +1,72 @@
+.chat-info__item {
+  padding: 2px 5px;
+}
+.chat-info__item.__hide {
+  display: none !important;
+}
+.chat-info__item.info-license--reduce span {
+  color: #aaa;
+  font-size: 12px;
+}
+.chat-info__item.info-license--reduce .grv_watch__info-container {
+  line-height: 13px;
+  text-align: left;
+}
+.chat-info__item .icon-block {
+  display: flex;
+}
+.chat-info__item .icon-block__img {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  min-width: 16px;
+  background-image: none;
+  margin: auto;
+}
+.chat-info__item .icon-block__img img {
+  width: 100%;
+  height: 100%;
+}
+
+.grv_watch__info-container {
+  display: inline-block;
+  vertical-align: middle;
+  padding-left: 7px;
+  color: #333333;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 18px;
+  width: 100%;
+}
+
+.info-form__editable-field {
+  vertical-align: middle;
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 0 0 2px 0;
+  margin: 0;
+  resize: vertical;
+}
+
+.info-form__editable-field:hover {
+  /* background: #fff; */
+  border-bottom: 1px solid #eee;
+}
+
+.info-form__editable-field:focus {
+  /* background: #fff; */
+  border-bottom: 1px solid #0985ff;
+}
+
+.grv_watch__info-container > .info-form__editable-field {
+  width: 100%;
+  /* border: 1px solid #b6bbc7; */
+  background-color: #f8f9fc;
+  padding: 5px 5px;
+  border-radius: 5px;
+}
+
+.grv_watch__info-container > .info-form__editable-field:hover,
+.grv_watch__info-container > .info-form__editable-field:focus {
+  border: 1px solid #0985ff;
+}

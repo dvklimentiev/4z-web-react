@@ -1,0 +1,63 @@
+.form {
+  padding: 0 20px;
+}
+
+.form-group input[type='text'],
+.form-group textarea {
+  width: 100%;
+  vertical-align: middle;
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 8px 0;
+  margin: 0;
+  resize: vertical;
+  border-bottom: 1px solid #eee;
+}
+
+.form-group input[type='text']:hover {
+  border-bottom: 1px solid #d1d1d1;
+}
+
+.form-group input[type='text']:focus {
+  border-bottom: 1px solid #0985ff;
+}
+
+.parent-input {
+  position: relative;
+  box-sizing: border-box;
+}
+
+.parent-input button {
+  border: 0;
+  background: transparent;
+  height: 100%;
+  font-size: 16px;
+}
+
+.parent-input button {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  background-size: 15px;
+}
+
+// .info-form__editable-field {
+//   vertical-align: middle;
+//   border: 1px solid transparent;
+//   background: transparent;
+//   padding: 0 0 2px 0;
+//   margin: 0;
+//   resize: vertical;
+//   border-bottom: 1px solid #eee;
+// }
+
+// .info-form__editable-field:hover {
+//   /* background: #fff; */
+//   border-bottom: 1px solid #d1d1d1;
+// }
+
+// .info-form__editable-field:focus {
+//   /* background: #fff; */
+//   border-bottom: 1px solid #0985ff;
+// }

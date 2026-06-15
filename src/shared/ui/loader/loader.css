@@ -1,0 +1,11 @@
+.app-loader {
+  display: grid;
+  min-height: 100px;
+  place-items: center;
+}
+
+.app-loader img {
+  display: block;
+  width: 64px;
+  height: 64px;
+}

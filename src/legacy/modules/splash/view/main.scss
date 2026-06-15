@@ -1,0 +1,37 @@
+.grv-watch__launch-splash--overlay {
+  background-color: #e9f3ff;
+  /* z-index: 3; */
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  right: 0;
+}
+.grv-watch__launch-splash {
+  margin: 0 auto;
+  font-size: 12px;
+  color: #fff;
+  max-width: 300px;
+  display: block;
+  height: 100%;
+}
+.launch-splash--wrap {
+  position: relative;
+  top: 45%;
+  width: 100%;
+  text-align: center;
+}
+.launch-splash--wrap > .splash-logo {
+  width: 40px;
+  height: 50px;
+}
+.launch-splash--wrap > .splash-rolling {
+  width: 40px;
+  height: 40px;
+  margin-top: 40px;
+}
+.launch-splash--wrap > .splash-title span {
+  color: #333 !important;
+  font-size: 15px !important;
+  font-weight: 100;
+}

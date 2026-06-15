@@ -1,0 +1,75 @@
+/* Режим ограниченной функциональности */
+.reduce-mode--dialog {
+  margin: 0;
+  padding: 5px 10px 3px 10px;
+  position: absolute;
+  top: 0;
+  left: 65px;
+  right: 0;
+  background-color: #fff8dc;
+  height: 25px;
+  font-size: 12px;
+  font-weight: 100;
+  border-bottom: 0.5px solid #aaa;
+  z-index: 9;
+}
+.reduce-mode--dialog .text-body {
+  margin: 0;
+  padding: 0;
+  width: auto;
+  display: block;
+  float: left;
+}
+.reduce-mode--dialog .title--span {
+  font-size: 12px;
+  color: #666;
+  font-weight: 400;
+  margin: 5px;
+}
+.reduce-mode--dialog .message--span {
+  font-size: 12px;
+  color: #666;
+  font-weight: 100;
+  margin: 5px 0;
+}
+.reduce-mode--dialog .check--button {
+  display: block;
+  float: right;
+  border: 1px solid #0985ff;
+  padding: 1px 10px;
+  margin: -2.5px;
+  border-radius: 6px;
+  color: #0985ff;
+  background-color: #fafafa;
+  font-size: 12px;
+  font-weight: bolder;
+}
+.reduce-mode--dialog .management--button {
+  display: block;
+  float: right;
+  margin-right: 20px;
+  color: #0985ff;
+  font-size: 12px;
+  font-weight: 100;
+  text-decoration: underline;
+  text-decoration-style: dashed;
+}
+.reduce-mode--dialog .close--button {
+  display: block;
+  float: left;
+  border: 1px solid #0985ff;
+  background-color: #fafafa;
+  color: #0985ff;
+  width: 15px;
+  height: 15px;
+  padding: 0 3.5px;
+  font-size: 12px;
+  line-height: 10px;
+  border-radius: 8px;
+  margin: 0;
+}
+.reduce-mode--dialog .close--button:hover {
+  border: 1px solid #0985ff;
+  background-color: #0985ff;
+  color: #fafafa;
+}

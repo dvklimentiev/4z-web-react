@@ -1,0 +1,77 @@
+.gwf_activity-indicator {
+    width: 28px;
+    height: 28px;
+    background-color: #F0F0F0;
+    border-radius: 50%;
+    display: none;
+  }
+  .gwf_activity-indicator.__visible {
+    background-color: #0985ff;
+    display: block;
+  }
+  .gwf_blocked-indicator {
+    background-image: url(@/assets/img/icons/icon-blocked.png);
+    background-size: 18px 18px;
+    background-repeat: no-repeat;
+    background-position: 5px 5px;
+    
+  }
+  .gwf_blocked-indicator.__visible {
+    background-color: #ff3977 !important;
+  }
+  .gwf_owned-indicator {
+    background-image: url(@/assets/img/icons/icon-owned.png);
+    background-size: 19px 19px;
+    background-repeat: no-repeat;
+    background-position: 5px 5px;
+  }
+  .gwf_paired-indicator {
+    background-image: url(@/assets/img/icons/icon-paired.png);
+    background-size: 19px 19px;
+    background-repeat: no-repeat;
+    background-position: 5px 5px;
+  }
+  .gwf_network-activity-indicator {
+    background-image: url(@/assets/img/icons/icon-online.png);
+    background-size: 19px 19px;
+    background-repeat: no-repeat;
+    background-position: 5px 5px;
+    display: block !important;
+  }
+  .gwf_error-activity-indicator {
+    background-image: url(@/assets/img/icons/icon-err.png);
+    background-size: 19px 19px;
+    background-repeat: no-repeat;
+    background-position: 5px 5px;
+    display: block !important;
+  }
+  .gwf_error-activity-indicator.__visible {
+    background-color: #ff3977 !important;
+  }
+  .gwf_schedule-activity-indicator {
+    border-radius: 10% !important;
+    background-image: url(@/assets/img/icons/icon-schedul.png);
+    background-size: 19px 19px;
+    background-repeat: no-repeat;
+    background-position: 5px 5px;
+    display: block !important;
+  }
+  .gwf_schedule-activity-indicator.__visible {
+    background-color: #FFC173 !important;
+  }
+  .gwf_rotate-activity-indicator {
+    background-image: url(@/assets/img/icons/icon-rotate-static.svg);
+    background-size: 31px 31px;
+    background-repeat: no-repeat;
+    background-position: -1px -1px;
+    display: block !important;
+  }
+  .gwf_rotate-activity-indicator.__visible {
+    display: block;
+    background-color: #FFC173;
+  }
+  .gwf_rotate-activity-indicator.__rotate {
+    display: block;
+    background-image: url(@/assets/img/icons/icon-rotate.svg) !important;
+    background-color: #0985ff !important;
+  }

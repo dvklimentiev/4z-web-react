@@ -1,0 +1,91 @@
+/*measurement*/
+.measuring-block-info {
+  max-width: 220px;
+  width: 100%;
+  height: 120px;
+  border: 1px solid #fff;
+  border-radius: 8px;
+  background-color: #f6f6f6;
+  /* margin-left: 1.1rem;
+    margin-top: 1.5rem; */
+  display: inline-block;
+  /* box-shadow: -4px 4px 9px rgba(96, 96, 96, 0.20);  */
+}
+.measuring-block-info:hover {
+  background-color: #fff;
+  border: 1px solid #f6f6f6;
+}
+.measuring-block-control {
+  width: 200px;
+  height: 120px;
+  border: 1px solid #fff;
+  border-radius: 8px;
+  background-color: #f6f6f6;
+  margin-left: 1.1rem;
+  margin-top: 1.5rem;
+  display: inline-block;
+  box-shadow: -4px 4px 9px rgba(96, 96, 96, 0.2);
+}
+.measuring-block-control:hover {
+  background-color: #fff;
+  border: 1px solid #f6f6f6;
+}
+.measuring-type {
+  width: 56.666667%;
+}
+.measuring-type-name {
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 16px;
+  letter-spacing: 0em;
+  text-align: left;
+  padding-left: 15px;
+  padding-top: 8px;
+  color: #7d7d7d;
+}
+.icon-status {
+  margin-top: 5px;
+  margin-left: 0;
+  width: 30px;
+}
+.icon-status img {
+  width: 20px;
+  height: 20px;
+}
+.symbols-units-block {
+  font-size: 18px;
+  padding-top: 10px;
+  padding-left: 5px;
+  padding-right: 8px;
+}
+.symbols-units-block p {
+  text-align: right;
+}
+.symbols-units {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 15px;
+  letter-spacing: 0em;
+  text-align: left;
+  color: #7d7d7d;
+}
+.btm-row {
+  margin-top: 10px;
+}
+.measurement-units {
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 14px;
+  letter-spacing: 0em;
+  text-align: left;
+  padding-left: 1.3rem;
+  padding-top: 2.3rem;
+  color: #7d7d7d;
+}
+.measurement-units-block {
+  width: 100%;
+}
+.value-block {
+  width: 100%;
+}
+/*= end =*/

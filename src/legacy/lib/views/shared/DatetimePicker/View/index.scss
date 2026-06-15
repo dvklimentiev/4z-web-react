@@ -1,0 +1,57 @@
+.datetime-picker {
+  display: flex;
+  margin-right: 8px;
+  span {
+    margin-right: 8px;
+  }
+  div {
+    position: relative;
+  }
+}
+
+.date-wrapper, .time-wrapper {
+  display: flex;
+}
+
+.datetime-picker button {
+  border: none;
+  background: transparent;
+}
+
+.time-input {
+  width: 70px;
+}
+
+.date-input,
+.time-input {
+  border: none;
+  cursor: pointer;
+  color: #0985ff;
+  font-size: 15px;
+  border-radius: 4px;
+  box-sizing: border-box;
+
+  &:focus {
+    border-color: #007bff;
+    outline: none;
+  }
+
+  // Скрываем стандартные иконки для WebKit-браузеров
+  &::-webkit-calendar-picker-indicator {
+    display: none;
+  }
+
+  &::-webkit-clear-button {
+    display: none;
+  }
+
+  // Скрываем стандартные иконки для Firefox
+  &::-moz-clear-button {
+    display: none;
+  }
+
+  // Скрываем стандартные иконки для Edge
+  &::-ms-clear {
+    display: none;
+  }
+}

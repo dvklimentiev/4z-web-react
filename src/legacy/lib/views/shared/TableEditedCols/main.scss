@@ -1,0 +1,202 @@
+.overview-editcol-table {
+  display: flex;
+  flex-direction: column;
+  min-width: fit-content;
+}
+.overview-editcol-table.match_parent_width {
+  width: 100%;
+}
+.overview-editcol-table.match_parent_height {
+  height: 100%;
+}
+.overview-editcol-table tbody {
+  display: block;
+  width: 100%;
+  height: calc(100% - 40px);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.overview-editcol-table.archives-list tbody {
+  height: calc(100% - 61px);
+}
+.overview-editcol-table tr {
+  display: flex;
+  width: 100%;
+}
+.overview-editcol-table thead {
+  display: flex;
+  position: sticky;
+  top: 0;
+  background-color: white;
+  z-index: 20;
+  width: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  border-bottom: 1px solid #0985ff;
+  margin: 0;
+}
+.overview-editcol-table .th--caption {
+  position: relative;
+  display: flex;
+  min-width: 70px;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.overview-editcol-table .th--caption:first-child {
+  min-width: 100px;
+}
+
+.overview-editcol-table .th--caption .add-col {
+  flex-grow: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  height: 100%;
+  cursor: pointer;
+  img {
+    width: 20px;
+    height: 20px;
+    visibility: hidden;
+  }
+  &:hover {
+    border-right: 1px solid #0985ff;
+    border-left: 1px solid #0985ff;
+    img {
+      visibility: visible;
+    }
+  }
+}
+
+.overview-editcol-table .th--caption a {
+  margin: 10px 5px;
+}
+
+.overview-editcol-table .th--caption .add-col:hover {
+  visibility: visible;
+}
+
+.overview-editcol-table .th--caption:hover::after {
+  visibility: visible;
+}
+
+.overview-editcol-table .head--caption {
+  padding: 0 5px;
+  line-height: 18px;
+  vertical-align: middle;
+  color: #0985ff;
+  font-size: 13px;
+}
+.overview-editcol-table .th--caption-link {
+  white-space: nowrap;
+  text-align: left;
+  text-decoration: none;
+}
+.overview-editcol-table .th--sorted-link:hover {
+  opacity: 0.9;
+}
+.overview-editcol-table .th--sorted-link:hover > .head--icon-sort {
+  visibility: visible;
+}
+
+.overview-editcol-table .head--icon-sort {
+  display: inline-block;
+  visibility: hidden;
+  background-image: url(@/assets/img/icons/icon-sort.png);
+  background-size: 18px 18px;
+  height: 18px;
+  width: 18px;
+  vertical-align: middle;
+}
+.overview-editcol-table .head--icon-sort.arrow--up {
+  background-image: url(@/assets/img/icons/icon-sortup.png);
+}
+.overview-editcol-table .head--icon-sort.arrow--down {
+  background-image: url(@/assets/img/icons/icon-sortdown.png);
+}
+.overview-editcol-table .head--icon-sort.__active {
+  visibility: visible !important;
+}
+
+.overview-editcol-table .text--addition {
+  font-size: 12px;
+  color: #0985ff !important;
+}
+.overview-editcol-table__pic {
+  width: 45px;
+}
+.overview-editcol-table__message {
+  width: 245px;
+}
+.overview-editcol-table .button,
+.overview-editcol-table .round-pic {
+  margin-top: -10px;
+  margin-bottom: -10px;
+}
+.overview-editcol-table th {
+  color: #3f3f3f;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  padding: 0;
+  display: flex;
+  width: inherit;
+}
+.overview-editcol-table th:last-of-type {
+  text-align: right;
+}
+.overview-editcol-table td {
+  color: #333333;
+  min-width: 90px;
+  font-size: 13px;
+  font-weight: 400;
+  padding: 5px;
+  display: flex;
+  width: inherit;
+}
+.overview-editcol-table td:first-child {
+  min-width: 100px;
+}
+.overview-editcol-table b {
+  font-size: 12px;
+}
+.overview-editcol-table p {
+  margin: 2px 0 0;
+}
+.overview-editcol-table a {
+  color: #444;
+  cursor: pointer;
+}
+.overview-editcol-table .grv_watch__last-message {
+  padding: 3px 0 0 8px;
+  font-size: 11px;
+  color: #999;
+}
+
+.td--cell {
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.td--cell.justify-right {
+  justify-content: right;
+}
+.td--cell.justify-center {
+  justify-content: center;
+}
+.td--cell.justify-left {
+  justify-content: left;
+}
+.td--cell .trsplit--cell {
+  display: inline-block;
+  width: 100%;
+}
+.td--cell .tcsplit--cell {
+  position: relative;
+  display: inline-block;
+  float: left;
+}

@@ -1,0 +1,211 @@
+.main-header {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 65px;
+  background: var(--color-surface);
+  z-index: 20;
+}
+
+.left-logo {
+  display: block;
+  width: 64px;
+  height: 64px;
+  padding: 12px 16px;
+  border: 0;
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+.left-logo:hover {
+  background: var(--color-surface-hover);
+}
+
+.left-logo span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-image: var(--logo-main);
+  background-size: 32px 38px;
+  background-repeat: no-repeat;
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu__item {
+  width: 64px;
+  height: 64px;
+  padding: 8px;
+}
+
+.menu__item:first-child {
+  margin-top: 3.2rem;
+}
+
+.menu__item:not(:first-child) {
+  margin-top: 1.2rem;
+}
+
+.menu__link {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 9px;
+  border-radius: 13px;
+}
+
+.menu__link:hover {
+  background: #e3e3e3;
+}
+
+.menu__link--active {
+  background: var(--color-primary);
+}
+
+.icon-block,
+.icon-block__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.icon-block__img {
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+
+.icon_schemes {
+  background-image: url('/img/svg/main-page-default.svg');
+}
+
+.icon_equipments {
+  background-image: url('/img/svg/equipment-normal.svg');
+}
+
+.icon_analytics {
+  background-image: url('/img/svg/graph-default.svg');
+}
+
+.icon_settings {
+  background-image: url('/img/svg/settings-default.svg');
+}
+
+.icon_tariff {
+  background-image: url('/img/svg/tariff-default.svg');
+}
+
+.icon_favourites {
+  background-image: url('/img/svg/favorite-default.svg');
+}
+
+.menu__link:hover .icon_schemes {
+  background-image: url('/img/svg/main-page-hover.svg');
+}
+
+.menu__link:hover .icon_equipments {
+  background-image: url('/img/svg/equipment-hover.svg');
+}
+
+.menu__link:hover .icon_analytics {
+  background-image: url('/img/svg/graph-hover.svg');
+}
+
+.menu__link:hover .icon_settings {
+  background-image: url('/img/svg/settings-hover.svg');
+}
+
+.menu__link:hover .icon_tariff {
+  background-image: url('/img/svg/tariff-hover.svg');
+}
+
+.menu__link:hover .icon_favourites {
+  background-image: url('/img/svg/favorite-hover.svg');
+}
+
+.menu__link--active .icon_schemes {
+  background-image: url('/img/svg/main-page-active.svg');
+}
+
+.menu__link--active .icon_equipments {
+  background-image: url('/img/svg/equipment-active.svg');
+}
+
+.menu__link--active .icon_analytics {
+  background-image: url('/img/svg/graph-active.svg');
+}
+
+.menu__link--active .icon_settings {
+  background-image: url('/img/svg/settings-active.svg');
+}
+
+.menu__link--active .icon_tariff {
+  background-image: url('/img/svg/tariff-active.svg');
+}
+
+.menu__link--active .icon_favourites {
+  background-image: url('/img/svg/favorite-active.svg');
+}
+
+.header__footer {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 64px;
+  min-height: 112px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.theme-toggle {
+  width: 40px;
+  height: 40px;
+  margin: 0 12px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--color-surface-hover);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  font-size: 20px;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+.theme-toggle:hover {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+[data-theme='dark'] .main-header,
+[data-theme='dark'] .left-logo {
+  background: #1e214c;
+  color: #ffffff;
+}
+
+[data-theme='dark'] .left-logo:hover {
+  background: #292d63;
+}
+
+[data-theme='dark'] .menu__link:hover {
+  background: #292d63;
+}
+
+[data-theme='dark'] .menu__link--active {
+  background: #0985ff;
+}
+
+[data-theme='dark'] .theme-toggle {
+  background: #292d63;
+  color: #ffffff;
+}
+
+[data-theme='dark'] .theme-toggle:hover {
+  background: #0985ff;
+  color: #ffffff;
+}

@@ -1,0 +1,39 @@
+.sertificates-list--item {
+  cursor: pointer;
+}
+.sertificates-list--item:hover {
+  background-color: #f8f9fc;
+}
+.sertificates-list--item.__active {
+  background-color: #f8f9fc;
+}
+.sertificates-list th:nth-child(1),
+.sertificates-list td:nth-child(1) {
+  min-width: 40px;
+  width: 40px;
+}
+.sertificates-list th:nth-child(2),
+.sertificates-list td:nth-child(2) {
+  min-width: 80px;
+  width: 15%;
+}
+.sertificates-list th:nth-child(3),
+.sertificates-list td:nth-child(3) {
+  min-width: 40px;
+  width: 25%;
+}
+.sertificates-list th:nth-child(4),
+.sertificates-list td:nth-child(4) {
+  min-width: 20px;
+  width: 20%;
+}
+.sertificates-list th:nth-child(5),
+.sertificates-list td:nth-child(5) {
+  min-width: 40px;
+  width: 20%;
+}
+.sertificates-list th:nth-child(6),
+.sertificates-list td:nth-child(6) {
+  min-width: 40px;
+  width: 20%;
+}

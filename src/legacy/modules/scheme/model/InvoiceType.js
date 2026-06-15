@@ -1,0 +1,15 @@
+export default class InvoiceType {
+    static PRESS     = 'PRESS'
+    static CHANGE    = 'CHANGE'
+    static SELECT    = 'SELECT'
+    static COMMAND   = 'COMMAND'
+    static COMMAND1   = 'COMMAND1'
+    static COMMAND2   = 'COMMAND2'
+    static COMMAND3   = 'COMMAND3'
+    static COMMAND4   = 'COMMAND4'
+    static COMMAND5   = 'COMMAND5'
+    static COMMAND6   = 'COMMAND6'
+    static COMMAND7   = 'COMMAND7'
+    static COMMAND8   = 'COMMAND8'
+    static COMMAND9   = 'COMMAND9'
+  }

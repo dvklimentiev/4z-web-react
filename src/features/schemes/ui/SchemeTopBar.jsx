@@ -1,0 +1,64 @@
+import { useEffect, useRef } from 'react'
+import Preferences from 'Lib/preferences/index.js'
+import UISchemeDetailTopMenu from 'Modules/schemaDetail/view/UISchemeDetailTopMenu.js'
+import 'UIKit/TopHeaderView/main.scss'
+
+function getCurrentPage(scheme) {
+  const tabs =
+    scheme?.tabs && typeof scheme.tabs === 'object'
+      ? Object.values(scheme.tabs)
+      : []
+
+  const currentTab = tabs.at(-1)
+
+  return {
+    url: currentTab?.meta?.url || scheme?.href || 'javascript:void(0);',
+    title: currentTab?.meta?.title || scheme?.title || '-',
+  }
+}
+
+export default function SchemeTopBar({ scheme, onBack, onToggleInfo, onEdit }) {
+  const hostRef = useRef(null)
+  const menuRef = useRef(null)
+  const callbacksRef = useRef({ onBack, onToggleInfo, onEdit })
+
+  useEffect(() => {
+    callbacksRef.current = { onBack, onToggleInfo, onEdit }
+  }, [onBack, onToggleInfo, onEdit])
+
+  useEffect(() => {
+    const host = hostRef.current
+
+    Preferences.G_LOC = 'ru'
+
+    const menu = new UISchemeDetailTopMenu()
+
+    menu.on('popto', () => callbacksRef.current.onBack?.())
+    menu.on('toggle', () => callbacksRef.current.onToggleInfo?.())
+
+    menu.on('select', (event) => {
+      if (event?.type === 'edit') {
+        callbacksRef.current.onEdit?.()
+      }
+    })
+
+    menuRef.current = menu
+    host.replaceChildren(menu.element)
+
+    return () => {
+      host.replaceChildren()
+      menuRef.current = null
+    }
+  }, [])
+
+  useEffect(() => {
+    const menu = menuRef.current
+    const page = getCurrentPage(scheme)
+
+    menu?.setName(scheme.name || '')
+    menu?.setOnline(scheme.netstate)
+    menu?.setCurrentPage(page.url, page.title)
+  }, [scheme])
+
+  return <div ref={hostRef} className="scheme-top-bar" />
+}

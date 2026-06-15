@@ -1,0 +1,484 @@
+@font-face {
+  font-family: 'Gilroy';
+  src: url(@/assets/fonts/gilroy/Gilroy.ttf) format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Roboto';
+  src: url(@/assets/fonts/roboto/Roboto-Light.ttf);
+  font-weight: 100;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Roboto';
+  src: url(@/assets/fonts/roboto/Roboto-LightItalic.ttf);
+  font-weight: 100;
+  font-style: italic;
+}
+@font-face {
+  font-family: 'Roboto';
+  src: url(@/assets/fonts/roboto/Roboto-Regular.ttf);
+  font-weight: 400;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Roboto';
+  src: url(@/assets/fonts/roboto/Roboto-Italic.ttf);
+  font-weight: 400;
+  font-style: italic;
+}
+@font-face {
+  font-family: 'Roboto';
+  src: url(@/assets/fonts/roboto/Roboto-Bold.ttf);
+  font-weight: 700;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Roboto';
+  src: url(@/assets/fonts/roboto/Roboto-BoldItalic.ttf);
+  font-weight: bold;
+  font-style: italic;
+}
+
+* {
+  box-sizing: border-box;
+  font-family: 'Gilroy', sans-serif;
+  color: #666;
+  font-size: 13px;
+}
+
+* {
+  scrollbar-width: thin; /* "auto" или "thin"  */
+  scrollbar-color: #e6e8f0 #fff; /* плашка скролла и дорожка */
+}
+
+*::-webkit-scrollbar-button {
+  /* background-image:url(''); */
+  background-repeat: no-repeat;
+  width: 5px;
+  height: 0px;
+}
+
+*::-webkit-scrollbar-track {
+  background-color: #f8f9fc;
+}
+
+*::-webkit-scrollbar-thumb {
+  -webkit-border-radius: 0px;
+  border-radius: 2px;
+  background-color: #e6e8f0;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: #969890;
+}
+
+::-webkit-resizer {
+  /* background-image:url(''); */
+  background-repeat: no-repeat;
+  width: 4px;
+  height: 0px;
+}
+
+::-webkit-scrollbar {
+  width: 4px;
+}
+html {
+  -ms-text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+}
+
+body {
+  margin: 0;
+}
+
+article,
+aside,
+details,
+figcaption,
+figure,
+footer,
+header,
+main,
+menu,
+nav,
+section,
+summary {
+  display: block;
+}
+
+audio,
+canvas,
+progress,
+video {
+  display: inline-block;
+  vertical-align: baseline;
+}
+
+audio:not([controls]) {
+  display: none;
+  height: 0;
+}
+
+[hidden],
+template {
+  display: none;
+}
+
+a {
+  background-color: transparent;
+  text-decoration: none;
+  color: #0985ff;
+  cursor: pointer;
+}
+a:active,
+a:hover {
+  outline: 0;
+}
+
+abbr[title] {
+  border-bottom: 1px dotted;
+}
+
+b,
+strong {
+  font-weight: bold;
+}
+
+dfn {
+  font-style: italic;
+}
+
+mark {
+  background: #ff0;
+  color: #000;
+}
+
+sub,
+sup {
+  font-size: 75%;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+}
+sup {
+  top: -0.5em;
+}
+sub {
+  bottom: -0.25em;
+}
+
+img {
+  border: 0;
+}
+
+svg:not(:root) {
+  overflow: hidden;
+}
+
+figure {
+  margin: 0;
+}
+
+hr {
+  box-sizing: content-box;
+  height: 0;
+}
+
+pre {
+  overflow: auto;
+}
+
+code,
+kbd,
+pre,
+samp {
+  font-family: monospace, monospace;
+  font-size: 1em;
+}
+
+button,
+input,
+optgroup,
+select,
+textarea {
+  color: inherit;
+  font: inherit;
+  margin: 0;
+}
+
+fieldset {
+  margin: 0;
+  padding: 10px;
+  border: 0;
+  outline: 0;
+  font-size: 100%;
+  vertical-align: baseline;
+  background: transparent;
+}
+
+button {
+  overflow: visible;
+}
+
+button,
+select {
+  text-transform: none;
+}
+
+button,
+html input[type='button'],
+input[type='reset'],
+input[type='submit'] {
+  -webkit-appearance: button;
+  cursor: pointer;
+}
+
+button[disabled],
+html input[disabled] {
+  cursor: default;
+}
+
+button::-moz-focus-inner,
+input::-moz-focus-inner {
+  border: 0;
+  padding: 0;
+}
+
+input {
+  line-height: normal;
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  box-sizing: border-box;
+  padding: 0;
+}
+
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  height: auto;
+}
+
+input[type='search'] {
+  -webkit-appearance: textfield;
+  box-sizing: content-box;
+}
+
+input[type='search']::-webkit-search-cancel-button,
+input[type='search']::-webkit-search-decoration {
+  -webkit-appearance: none;
+}
+
+input:focus {
+  outline: none;
+}
+button:focus {
+  outline: none;
+}
+select:focus {
+  outline: none;
+}
+textarea:focus {
+  outline: none;
+}
+
+legend {
+  border: 0;
+  padding: 0;
+  color: #0985ff;
+}
+
+textarea {
+  overflow: auto;
+}
+
+optgroup {
+  font-weight: bold;
+}
+
+table {
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+td,
+th {
+  padding: 0;
+}
+blockquote {
+  margin: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+.page__wrapper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  box-sizing: border-box;
+}
+
+* html .page__wrapper {
+  height: 100%;
+}
+
+.container {
+  float: left;
+  padding: 0;
+}
+
+body.__dark-theme {
+  background: #1e214c;
+}
+
+/* Toolbar */
+body.__dark-theme .main_header,
+body.__dark-theme .logo__left-panel {
+  background-color: #1e214c !important;
+  color: #fff;
+}
+
+body.__dark-theme .logo__left-panel:hover,
+body.__dark-theme .logo__left-panel:focus {
+  background-color: #292d63 !important;
+}
+
+body.__dark-theme .menu__link {
+  background-color: transparent !important;
+  color: #fff !important;
+}
+
+body.__dark-theme
+  .menu__item:not(.tab__controls-item--active):hover
+  .menu__link {
+  background-color: #292d63 !important;
+}
+
+body.__dark-theme .tab__controls-item--active .menu__link {
+  background-color: #0985ff !important;
+  color: #fff !important;
+}
+
+body.__dark-theme .icon-block__text {
+  color: #b6cbdb !important;
+}
+
+body.__dark-theme .tab__controls-item--active .icon-block__text {
+  color: #fff !important;
+}
+
+body.__dark-theme .theme-toggle {
+  background: #292d63;
+  color: #fff;
+}
+
+body.__dark-theme .theme-toggle.__active {
+  background: #0985ff;
+  color: #fff;
+}
+
+/* Auth */
+body.__dark-theme .grv_watch__form-overlay,
+body.__dark-theme .grv_watch__form-overlay-img,
+body.__dark-theme .grv_watch__login-form,
+body.__dark-theme .grv_watch__login-logo {
+  background-color: #292d63 !important;
+  color: #fff !important;
+}
+
+body.__dark-theme .grv_watch__form-overlay-img,
+body.__dark-theme .grv_watch__login-form {
+  border-radius: 24px;
+  overflow: hidden;
+}
+
+body.__dark-theme .grv_watch__accounts-header,
+body.__dark-theme .grv-watch-signup-header h3,
+body.__dark-theme .grv-watch-recovery-header h3,
+body.__dark-theme .grv-watch__version-footer,
+body.__dark-theme .grv-watch__login-footer,
+body.__dark-theme .grv-watch__login-footer a {
+  color: #fff !important;
+}
+
+body.__dark-theme .grv_watch__account-user,
+body.__dark-theme .grv_watch__account-login-item,
+body.__dark-theme .grv_watch__login-in,
+body.__dark-theme .grv_watch__password-field input {
+  background-color: #e9f3ff !important;
+  color: #393939 !important;
+  border-color: #b6cbdb !important;
+}
+
+body.__dark-theme .grv_watch__account-login--display-name,
+body.__dark-theme .grv_watch__account-login--display-login {
+  color: #393939 !important;
+}
+
+body.__dark-theme .grv_watch__login-in::placeholder {
+  color: #b6cbdb !important;
+}
+
+body.__dark-theme .grv_watch__account-another-login,
+body.__dark-theme .grv_watch__login-btn {
+  background-color: #0985ff !important;
+  color: #fff !important;
+}
+
+.grv-watch__login-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.grv-watch__login-footer div {
+  margin: 0;
+}
+
+.grv-watch__login-footer .theme-toggle {
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  border-radius: 8px;
+  font-size: 16px;
+  flex: 0 0 auto;
+}
+
+/* Иконка авторизации */
+.grv-watch__login-response {
+  min-height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.grv-watch__login-response .grv_watch__auth-loading-icon {
+  width: 50px !important;
+  height: 50px !important;
+  max-width: 50px !important;
+  max-height: 50px !important;
+  display: block;
+  animation: none;
+}
+
+/* @keyframes authLoadingRotate {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+} */

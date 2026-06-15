@@ -1,0 +1,110 @@
+@import 'tailwindcss';
+
+@font-face {
+  font-family: 'Gilroy';
+  src: url('./assets/fonts/gilroy/Gilroy.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Roboto';
+  src: url('./assets/fonts/roboto/Roboto-Light.ttf') format('truetype');
+  font-weight: 100;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Roboto';
+  src: url('./assets/fonts/roboto/Roboto-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Roboto';
+  src: url('./assets/fonts/roboto/Roboto-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+}
+
+:root {
+  --color-bg: #f8f9fc;
+  --color-auth-bg: #e9f3ff;
+  --color-surface: #ffffff;
+  --color-surface-hover: #f8f9fc;
+  --color-surface-muted: #f0f0f0;
+
+  --color-text: #222222;
+  --color-text-muted: #666666;
+  --color-placeholder: #999999;
+
+  --color-border: #d2d2d2;
+  --color-border-soft: #f0f0f0;
+
+  --color-primary: #0985ff;
+  --color-primary-hover: #0985ff;
+
+  --color-tabs-bg: #f0f0f0;
+
+  --color-danger: #ff3977;
+  --color-success: #16863a;
+  --color-success-hover: #11702f;
+  --color-action-danger: #c73535;
+  --color-action-danger-hover: #a92b2b;
+  --color-json-string: #0b7500;
+  --color-json-date: #cb7500;
+  --color-json-number: #1a01cc;
+  --color-json-null: #9900aa;
+  --color-shadow: #00000040;
+  --color-strong-shadow: #00000073;
+
+  --logo-main: url('/img/general/logo.png');
+}
+
+[data-theme='dark'] {
+  --color-bg: #1e214c;
+  --color-auth-bg: #252858;
+  --color-surface: #292d63;
+  --color-surface-hover: #252858;
+  --color-surface-muted: #292d63;
+
+  --color-text: #ffffff;
+  --color-text-muted: #b6cbdb;
+  --color-placeholder: #b6cbdb;
+
+  --color-border: #b6cbdb;
+  --color-border-soft: #292d63;
+
+  --color-primary: #0985ff;
+  --color-primary-hover: #0985ff;
+
+  --color-tabs-bg: #20244f;
+
+  --color-danger: #ff3977;
+  --color-success: #2da653;
+  --color-success-hover: #249047;
+  --color-action-danger: #e05252;
+  --color-action-danger-hover: #c94343;
+  --color-json-string: #7ee787;
+  --color-json-date: #ffd580;
+  --color-json-number: #8da2ff;
+  --color-json-null: #e6a8ff;
+  --color-shadow: #00000040;
+  --color-strong-shadow: #00000073;
+
+  --logo-main: url('/img/general/logo.png');
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: sans-serif;
+}

@@ -1,0 +1,134 @@
+.application-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-height: 70vh;
+  overflow-y: auto;
+  padding-right: 6px;
+  color: var(--color-text);
+  text-align: left;
+}
+
+.application-settings fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 18px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+.application-settings legend {
+  padding: 0 8px;
+  color: var(--color-primary);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.application-settings__select {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) 220px;
+  align-items: center;
+  gap: 16px;
+  color: var(--color-text-muted);
+}
+
+.application-settings__select select,
+.application-settings__hotkey input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  outline: none;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.application-settings__select select:focus {
+  border-color: var(--color-primary);
+}
+
+.application-settings__switch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.application-settings__switch input {
+  position: relative;
+  width: 42px;
+  min-width: 42px;
+  height: 23px;
+  margin: 0;
+  appearance: none;
+  border-radius: 20px;
+  background: var(--color-border);
+  cursor: pointer;
+  transition: background 160ms ease;
+}
+
+.application-settings__switch input::after {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #fff;
+  content: '';
+  transition: transform 160ms ease;
+}
+
+.application-settings__switch input:checked {
+  background: var(--color-primary);
+}
+
+.application-settings__switch input:checked::after {
+  transform: translateX(19px);
+}
+
+.application-settings__hotkey {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) 180px;
+  align-items: center;
+  gap: 16px;
+  color: var(--color-text-muted);
+}
+
+.application-settings__hotkey input:disabled {
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+}
+
+.application-settings__status {
+  margin: 0;
+  color: var(--color-primary);
+  text-align: center;
+}
+
+.application-settings__actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.application-settings__actions button {
+  padding: 10px 22px;
+  border: 1px solid var(--color-primary);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+@media (max-width: 650px) {
+  .application-settings__select,
+  .application-settings__hotkey {
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+}

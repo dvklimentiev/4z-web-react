@@ -1,0 +1,21 @@
+.grv_dialog-menu--options {
+    display: none;
+    position: absolute;
+    right: 0;
+    width: 200px;
+    background-color: #fff;
+    top: 52px;
+    border-radius: 5px;
+    padding: 5px;
+    z-index: 9;
+    box-shadow: 5px 5px 20px rgba(209,214,226,.4);
+  }
+  .grv_dialog-menu--options.__enabled {
+    display: block;
+  }
+  .grv_dialog-menu--options > .grv_dialog-menu__button {
+    margin: 10px 0;
+    width: 100%;
+    text-align: left;
+    padding: 5px 15px;
+  } 

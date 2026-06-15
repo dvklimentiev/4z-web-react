@@ -1,0 +1,155 @@
+.overview-table {
+    display: flex;
+    flex-direction: column;
+    min-width: 700px;
+  }
+  .overview-table.match_parent_width {
+    width: 100%;
+  }
+  .overview-table.match_parent_height {
+    height: 100%; 
+  }
+  .overview-table tbody{
+    display: block;
+    width: 100%;
+    height: calc(100% - 40px);
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  .overview-table.archives-list tbody{
+    height: calc(100% - 61px);
+  }
+  .overview-table tr {
+    display: flex;
+    width: 100%;
+  }
+  .overview-table thead{
+    display: flex;
+    width: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    border-bottom: 1px solid #0985ff;
+    margin: 0;
+  }
+  .overview-table .th--caption {
+    text-align: center;
+    vertical-align: middle;
+  }
+  .overview-table .head--caption {
+    padding: 0 5px;
+    line-height: 18px;
+    vertical-align: middle;
+    color: #0985ff;
+    font-size: 13px;
+  }
+  .overview-table .th--caption-link {
+    white-space: nowrap;
+    min-width: 90px;
+    text-align: left;
+    text-decoration: none;
+  }
+  .overview-table .th--sorted-link:hover {
+   opacity: .9;
+  }
+  .overview-table .th--sorted-link:hover > .head--icon-sort {
+    visibility: visible;
+  }
+  
+  .overview-table .head--icon-sort {
+    display: inline-block;
+    visibility: hidden;
+    background-image: url(@/assets/img/icons/icon-sort.png);
+    background-size: 18px 18px;
+    height: 18px;
+    width: 18px;
+    vertical-align: middle;
+  }
+  .overview-table .head--icon-sort.arrow--up {
+    background-image: url(@/assets/img/icons/icon-sortup.png);
+  }
+  .overview-table .head--icon-sort.arrow--down {
+    background-image: url(@/assets/img/icons/icon-sortdown.png);
+  }
+  .overview-table .head--icon-sort.__active {
+    visibility: visible !important;
+  }
+  
+  .overview-table .text--addition {
+    font-size: 12px;
+    color: #0985ff !important;
+  }
+  .overview-table__pic {
+    width: 45px;
+  }
+  .overview-table__message {
+    width: 245px;
+  }
+  .overview-table .button,
+  .overview-table .round-pic {
+    margin-top: -10px;
+    margin-bottom: -10px;
+  }
+  .overview-table th {
+    color: #3f3f3f;
+    font-size: 13px;
+    font-weight: 500;
+    text-align: left;
+    padding: 10px 5px;
+    display: flex;
+    width: inherit;
+  }
+  .overview-table th:last-of-type {
+    text-align: right;
+  }
+  .overview-table td {
+    color: #333333;
+    min-width: 90px;
+    font-size: 13px;
+    font-weight: 400;
+    padding: 5px;
+    display: flex;
+    width: inherit;
+  }
+  .overview-table b {
+    font-size: 12px;
+  }
+  .overview-table p {
+    margin: 2px 0 0;
+  }
+  .overview-table a {
+    color: #444;
+    cursor: pointer;
+  }
+  .overview-table .grv_watch__last-message {
+      padding: 3px 0 0 8px;
+      font-size: 11px;
+      color: #999;
+  }
+  
+  .td--cell {
+    padding: 0;
+    margin: 0;
+    width: 100%;
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .td--cell.justify-right {
+    justify-content: right;
+  }
+  .td--cell.justify-center {
+    justify-content: center;
+  }
+  .td--cell.justify-left {
+    justify-content: left;
+  }
+  .td--cell .trsplit--cell {
+    display: inline-block;
+    width: 100%;
+  }
+  .td--cell .tcsplit--cell {
+    position: relative;
+    display: inline-block;
+    float: left;
+  }
+  

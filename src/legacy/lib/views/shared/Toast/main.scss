@@ -1,0 +1,36 @@
+.grv-watch__toastWrap {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -moz-flex;
+  display: -ms-flexbox;
+  display: flex;
+  z-index: 200;
+  position: absolute;
+  width: 100%;
+  color: #ffffff;
+  height: 30px;
+  display: none;
+  text-align: center; 
+}
+.grv-watch__toastWrap span {
+  -webkit-box-flex: 0;
+  -webkit-flex: 0 0 auto;
+  -moz-box-flex: 0;
+  -moz-flex: 0 0 auto;
+  -ms-flex: 0 0 auto;
+  flex: 0 0 auto;
+  border-radius: 15px;
+  opacity: 0.8;
+  filter: alpha(opacity=80);
+  background-color: #27c68d;
+  color: #fff;
+  display: inline;
+  margin: 0 auto;
+  font-size: 12px;
+  padding: 5px 30px; 
+  font-weight: 100;
+}
+.grv-watch__toastWrap.bottom {
+  position: fixed !important;
+  bottom: 0 !important; 
+}

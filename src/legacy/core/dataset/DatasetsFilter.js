@@ -1,0 +1,31 @@
+export default class DatasetFilter {
+	constructor(_data) {
+		this.id 			= null
+		this.dateStart		= null
+		this.dateFinish		= null
+		this.unit			= null
+		this.search			= null
+		this.page			= 0
+
+		Object.seal(this)
+		if (_data instanceof Object) this.data = _data
+	}
+	set data(value) {
+		this.id = typeof value.id === 'number' ? value.id : null
+		this.dateStart = typeof value.dateStart === 'string' && value.dateStart !== "" ? value.dateStart : null
+		this.dateFinish = typeof value.dateFinish === 'string' && value.dateFinish !== "" ? value.dateFinish : null
+		this.unit = typeof value.unit === 'number' ? value.unit : null
+		this.search = typeof value.search === 'string' && value.search !== "" ? value.search : null
+		this.page = typeof value.page === 'number' && value.page >= 0 ? value.page : 0
+	}
+	get data() {
+		return {
+			id: this.id,
+			dateStart: this.dateStart,
+			dateFinish: this.dateFinish,
+			unit: this.unit,
+			search: this.search,
+			page: this.page
+		}
+	}
+}

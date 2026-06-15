@@ -1,0 +1,20 @@
+.tab__content {
+  margin: 0;
+  padding: 0;
+  position: absolute;
+  top: 0;
+  left: 65px; 
+  right: 0;
+  bottom: 0;
+}
+
+.tab__content-item {
+  display: none;
+  height: 100%;
+}
+.tab__content-item--active {
+  display: block;
+}
+.tab__controls-item {
+  border-bottom: 2px solid transparent;
+}

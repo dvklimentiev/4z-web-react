@@ -1,0 +1,280 @@
+.watch__object-feed {
+  display: flex;
+  height: 100%;
+  width: 100%;
+  overflow-y: auto;
+  overflow-x: auto;
+  background-color: #ffffff;
+  position: relative;
+}
+.scheme-loader {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(255, 255, 255, 0.72);
+  z-index: 1000;
+  pointer-events: all;
+}
+
+.scheme-loader.__visible {
+  display: flex;
+}
+
+.scheme-loader img {
+  width: 160px;
+  height: 20px;
+}
+/* editor area */
+.chart-viewer--work-area {
+  width: 100%;
+  height: 100%;
+  background-color: #fff;
+  position: absolute;
+}
+.pictire-tools--holder {
+  position: relative;
+  width: 100%;
+  height: 80px;
+  background-color: #fff;
+}
+.editor-wrap {
+  position: relative;
+  width: 100%;
+  height: calc(100% - 81px);
+}
+.area--editor-left {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 200px;
+  bottom: 0;
+}
+.area--editor-right {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 250px;
+  bottom: 0;
+  background-color: #ffe;
+  overflow-y: auto;
+}
+.area--editor-center {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  top: 0;
+  left: 201px;
+  right: 251px;
+  bottom: 0;
+}
+.chart-editor--holder {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border: 2px solid #fff;
+  overflow: auto;
+}
+.chart-editor--holder:hover {
+  border: 2px solid green;
+}
+.editor-console--holder {
+  position: relative;
+  height: 200px;
+  width: 100%;
+  background-color: #f0f0f0;
+  border: 2px solid #fff;
+  overflow: auto;
+  display: none;
+}
+.editor-console--holder.__visible {
+  display: block;
+}
+
+/* node elemets */
+
+div.chart-node-holder {
+  position: absolute;
+  border: 1px solid transparent;
+}
+div.chart-node-holder.select {
+  border: dashed #999 1px;
+  /* z-index: 99 !important; */
+}
+div.chart-node-holder.focus,
+div.equipment-holder.focus {
+  border: dashed #0985ff 1px;
+  /* z-index: 99 !important; */
+  border-radius: 5px;
+  /* background-color: #f9f9f9; */
+}
+div.chart-node-holder.nearby {
+  border: 1px dashed #999;
+}
+div.chart-node-holder.nearby div.holder-anchor {
+  border: solid yellow 1px;
+  background-color: yellow;
+}
+div.chart-node-holder.active {
+  border: 1px dashed red;
+}
+div.chart-node-holder.active div.holder-anchor {
+  border: solid yellow 1px;
+  background-color: yellow;
+}
+div.chart-node-holder svg {
+  position: absolute;
+  height: 100%;
+  width: 100%;
+}
+div.chart-node-holder button {
+  border: 0 solid transparent;
+  border-radius: 5px;
+}
+div.chart-node-holder button.disabled {
+  background-color: #dadada !important;
+  color: #ececec !important;
+}
+div.chart-node-holder button:not(.disabled):active {
+  transform: scale(0.97);
+}
+
+div.chart-node-holder.select div.holder-anchor {
+  border: solid yellow 1px;
+  background-color: yellow;
+}
+div.chart-node-holder.select div.holder-anchor._position--center {
+  border: solid green 1px;
+  background-color: green;
+}
+div.holder-anchor {
+  height: 6px;
+  width: 6px;
+  border-radius: 50%;
+  position: absolute;
+  z-index: 10;
+}
+div.holder-anchor._position--center {
+  left: calc(50% - 4px);
+  top: calc(50% - 4px);
+}
+
+div.holder-anchor._position--top-left {
+  top: -4px;
+  left: -4px;
+  cursor: nw-resize;
+}
+div.holder-anchor._position--top-center {
+  top: -4px;
+  left: calc(50% - 4px);
+  cursor: n-resize;
+}
+div.holder-anchor._position--top-right {
+  top: -4px;
+  right: -4px;
+  cursor: ne-resize;
+}
+div.holder-anchor._position--left-center {
+  left: -4px;
+  top: calc(50% - 4px);
+  cursor: w-resize;
+}
+div.holder-anchor._position--right-center {
+  right: -4px;
+  top: calc(50% - 4px);
+  cursor: e-resize;
+}
+div.holder-anchor._position--bottom-left {
+  bottom: -4px;
+  left: -4px;
+  cursor: sw-resize;
+}
+div.holder-anchor._position--bottom-center {
+  bottom: -4px;
+  left: calc(50% - 4px);
+  cursor: s-resize;
+}
+div.holder-anchor._position--bottom-right {
+  bottom: -4px;
+  right: -4px;
+  cursor: se-resize;
+}
+
+.chart-node-holder button,
+.chart-node-holder label,
+.chart-node-holder input {
+  width: 100%;
+  height: 100%;
+}
+.chart-node-holder label {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0 5px;
+}
+.baseline {
+  border: 0.5px dashed grey;
+}
+.baseline:hover {
+  border: 0.5px dashed black;
+}
+button.item-control {
+  border: 1px solid #444;
+  border-radius: 10px;
+  margin: 3px;
+}
+/**deprecated*/
+.node-settings--holder {
+  position: relative;
+  width: 250px;
+  height: 100%;
+  overflow-y: auto;
+  background: #fefefe;
+}
+.svg-try {
+  position: fixed;
+  top: 100px;
+  left: 100px;
+  width: 200px;
+  height: 300px;
+  border: 1px solid #000;
+  z-index: 999;
+  background-color: #fff;
+}
+.__view--model {
+}
+
+.area-1 {
+  position: absolute;
+  top: 50px;
+  height: 0;
+  left: 5px;
+  right: 5px;
+}
+.area-2 {
+  position: absolute;
+  top: 80px;
+  height: 0;
+  left: 5px;
+  right: 5px;
+}
+.area-3 {
+  position: absolute;
+  top: 280px;
+  height: 0;
+  left: 5px;
+  right: 5px;
+}
+.area-4 {
+  position: absolute;
+  top: 380px;
+  height: 0;
+  left: 5px;
+  right: 5px;
+}
+.main-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}

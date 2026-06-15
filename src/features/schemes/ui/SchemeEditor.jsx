@@ -1,0 +1,100 @@
+import { useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
+import 'Legacy/prototypeExtensions.js'
+import UIChartWorkArea from 'Modules/scheme/view/UIChartWorkArea.js'
+import { GChartRes } from 'Modules/scheme/model/res/index.js'
+import Preferences from 'Lib/preferences/index.js'
+import 'UIKit/PopupWindow/main.scss'
+
+function parseModel(model) {
+  if (!model) {
+    return { nodes: [] }
+  }
+
+  if (typeof model === 'object') {
+    return model
+  }
+
+  try {
+    return JSON.parse(model)
+  } catch {
+    return { nodes: [] }
+  }
+}
+
+export default function SchemeEditor({
+  scheme,
+  onClose,
+  onSave,
+  onDataSource,
+  onExport,
+}) {
+  const hostRef = useRef(null)
+  const callbacksRef = useRef({
+    onSave,
+    onDataSource,
+    onExport,
+  })
+
+  useEffect(() => {
+    callbacksRef.current = {
+      onSave,
+      onDataSource,
+      onExport,
+    }
+  }, [onSave, onDataSource, onExport])
+
+  useEffect(() => {
+    Preferences.G_LOC = 'ru'
+
+    const host = hostRef.current
+    const workArea = new UIChartWorkArea(GChartRes)
+
+    workArea.load(parseModel(scheme.data))
+
+    workArea.on('save', (model) => {
+      callbacksRef.current.onSave(model)
+    })
+
+    workArea.on('datasource', (node) => {
+      callbacksRef.current.onDataSource?.(node, workArea.model)
+    })
+
+    workArea.on('export', () => {
+      callbacksRef.current.onExport?.(workArea.model)
+    })
+
+    host.replaceChildren(workArea.element)
+
+    return () => {
+      host.replaceChildren()
+    }
+  }, [scheme.data, scheme.id])
+
+  return createPortal(
+    <div className="grv-gwindow__main __visible scheme-editor-window">
+      <div className="grv-gwindow__container">
+        <div className="grv-gwindow__head">
+          <div className="button-ctrl window-icon" onClick={onClose}>
+            <a
+              href="#"
+              aria-label="Назад"
+              onClick={(event) => event.preventDefault()}
+            />
+          </div>
+
+          <div className="grv-gwindow__head caption">
+            <span>Редактор схем: {scheme.name}</span>
+          </div>
+
+          <div className="grv-gwindow__head panel" />
+        </div>
+
+        <div className="grv-gwindow__content">
+          <div ref={hostRef} className="scheme-editor-host" />
+        </div>
+      </div>
+    </div>,
+    document.body,
+  )
+}

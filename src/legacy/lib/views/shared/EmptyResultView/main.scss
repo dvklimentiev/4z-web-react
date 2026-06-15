@@ -1,0 +1,24 @@
+.gwf-empty-view {
+    width: 100%;
+    height: 100%;
+    cursor: default;
+    user-select: none;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .gwf-empty-view .__wrap {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+  }
+  .gwf-empty-view .__icon {
+    display: block;
+    background-image: url(@/assets/img/icons/icons-not-found.png);
+    background-size: 18px 18px;
+    background-position: center;
+    background-repeat: no-repeat;
+    width: 18px;
+    height: 18px;
+  }

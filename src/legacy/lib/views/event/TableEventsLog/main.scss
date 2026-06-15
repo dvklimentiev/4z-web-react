@@ -1,0 +1,31 @@
+.events-list {
+    max-width: 100%;
+    margin: 0 auto;
+    width: 100%;
+    height: 100%;
+}
+.events-list th:nth-child(1), 
+.events-list td:nth-child(1) {
+    width: 30%;
+}
+.events-list th:nth-child(2), 
+.events-list td:nth-child(2) {
+    width: 20%;
+}
+.events-list th:nth-child(3), 
+.events-list td:nth-child(3) {
+    width: 30%;
+}
+.events-list th:nth-child(4), 
+.events-list td:nth-child(4) {
+    width: 30%;
+}  
+.events-list--item {
+  cursor: pointer;
+}
+.events-list--item:hover {
+  background-color: #f8f9fc;
+}
+.events-list--item.__active {
+  background-color: #f8f9fc;
+}

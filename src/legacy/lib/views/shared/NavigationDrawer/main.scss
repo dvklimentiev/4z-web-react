@@ -1,0 +1,204 @@
+.gwf_navigation-drawer {
+  height: 100%;
+  width: 300px;
+  float: left;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 65px;
+  background-color: #ffffff;
+  box-shadow: 8px 0px 12px rgba(168, 168, 168, 0.1);
+  border-left: 1px solid #f0f0f0;
+  z-index: 9;
+
+  display: block;
+  transform: translate3d(-100%, 0, 0);
+  pointer-events: none;
+  will-change: transform;
+
+  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gwf_navigation-drawer.__visible {
+  transform: translate3d(130px, 0, 0);
+  pointer-events: auto;
+}
+
+@media (max-width: 600px) {
+  .gwf_navigation-drawer {
+    width: 100%;
+  }
+}
+.gwf_navigation-drawer--container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow-y: auto;
+}
+.gwf_navigation-drawer--footer {
+  width: 100%;
+  height: 60px;
+  background-color: transparent;
+  position: absolute;
+  bottom: 0;
+  padding-bottom: 10px;
+}
+.gwf_navigation-drawer--logo {
+  display: inline-block;
+  background-image: url(@/assets/img/general/logo_64x64.png);
+  background-size: 140px 51px;
+  height: 51px;
+  vertical-align: middle;
+  background-position: center;
+  background-repeat: no-repeat;
+  width: 100%;
+}
+@media (prefers-color-scheme: dark) {
+}
+.gwf_navigation-drawer.__visible {
+  transform: translate3d(0, 0, 0);
+  pointer-events: auto;
+}
+
+.gwf_navigation-drawer--menu-wrap {
+  width: 100%;
+}
+
+.gwf_navigation-drawer--menu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.gwf_navigation-drawer--menu-item {
+  padding: 15px;
+  cursor: pointer;
+  border-bottom: 1px #f0f0f0 solid;
+}
+
+.gwf_navigation-drawer--menu-item:hover {
+  background-color: #f8f9fc;
+}
+
+.gwf_navigation-drawer--menu-item.__active {
+  /* background-color: #f0f0f0; */
+}
+
+.gwf_navigation-drawer--menu-item.__invisible {
+  display: none;
+}
+
+.gwf_navigation-drawer--menu-item a {
+  color: #666;
+  vertical-align: middle;
+  font-size: 13px;
+  display: inline-block;
+  text-decoration: none;
+}
+
+.gwf_navigation-drawer--menu-item a:hover {
+  text-decoration: none !important;
+}
+
+.gwf_navigation-drawer--account-menu {
+  width: 100%;
+  height: 168px;
+  background: #f8f9fc linear-gradient(0deg, #f8f9fc, #fff);
+  display: flex;
+  border-bottom: 1px #f0f0f0 solid;
+}
+
+.gwf_navigation-drawer--account-head {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 30px;
+  background-color: #f0f0f0;
+}
+
+.gwf_navigation-drawer--account-body {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin: auto;
+}
+
+.gwf_navigation-drawer--account-icon {
+  width: 60px;
+  height: 60px;
+  margin: auto;
+}
+
+.gwf_navigation-drawer--account-icon .grv_watch__avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.gwf_navigation-drawer--account-name {
+  width: 100%;
+  padding: 10px;
+  margin: 10px 0 0 0;
+}
+.gwf_navigation-drawer--account-link {
+  display: inline-block;
+  color: #032c36;
+  font-size: 14px;
+  min-width: 180px;
+  width: 100%;
+  text-align: center;
+}
+
+.gwf_navigation-drawer--account-email {
+  display: inline-block;
+  color: #0985ff;
+  font-size: 13px;
+  width: 100%;
+  text-align: center;
+}
+.gwf_tab-switcher {
+  display: flex;
+}
+.gwf_tab-switcher--wrap {
+  display: block;
+  margin: auto;
+  /* border: 1px solid #d1d6e2;
+  border-radius: 10px; */
+  overflow: hidden;
+}
+.gwf_tab-switcher--item {
+  background: transparent;
+  border: 0 solid transparent;
+  padding: 5px 20px;
+  margin: 0 3px;
+  border-radius: 10px;
+  background-color: #f6f6f6;
+}
+.gwf_tab-switcher--item:not(.__selected):hover {
+  background-color: #fff;
+}
+.gwf_tab-switcher--item.__selected {
+  background-color: #0985ff;
+  color: #fff;
+}
+.gwf_tabs-view--header {
+  padding: 0 0 5px 0;
+}
+.gwf_tabs-view--container {
+}
+.gwf_tabs-view--item {
+  display: none;
+}
+.gwf_tabs-view--item.__selected {
+  display: block;
+}
+.gwf_tabs-view--body {
+  height: calc(100% - 40px);
+  overflow-y: auto;
+  padding: 5px;
+  position: relative;
+}

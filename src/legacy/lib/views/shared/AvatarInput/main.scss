@@ -1,0 +1,23 @@
+.grv_watch__avatar-image {
+  width: 90px;
+  height: 90px;
+  /* border-radius: 50%; */
+  border: 5px solid #fff;
+  cursor: pointer;
+  overflow: hidden;
+  box-sizing: content-box;
+}
+.grv_watch__avatar-image:hover {
+  border: 5px solid #9ce1f8;
+}
+.grv_watch__avatar-image img {
+  width: 40px;
+  height: 40px;
+}
+.grv_watch__avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+  cursor: pointer;
+}

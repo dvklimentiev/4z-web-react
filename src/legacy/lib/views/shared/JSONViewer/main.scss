@@ -1,0 +1,63 @@
+.gwf_json-viewer--wrap {
+    height: 100%;
+    width: 100%;
+    border: 1px solid #eee;
+    overflow-y: auto;
+  }
+  .gwf_json-viewer {
+      color: #000;
+      padding-left: 20px;
+  }
+  .gwf_json-viewer ul {
+      list-style-type: none;
+      margin: 0;
+      margin: 0 0 0 1px;
+      border-left: 1px dotted #ccc;
+      padding-left: 2em;
+  }
+  .gwf_json-viewer .hide {
+      display: none;
+  }
+  .gwf_json-viewer .type-string {
+      color: #0B7500;
+  }
+  .gwf_json-viewer .type-date {
+      color: #CB7500;
+  }
+  .gwf_json-viewer .type-boolean {
+      color: #1A01CC;
+      font-weight: bold;
+  }
+  .gwf_json-viewer .type-number {
+      color: #1A01CC;
+  }
+  .gwf_json-viewer .type-null, .gwf_json-viewer .type-undefined {
+      color: #90a;
+  }
+  .gwf_json-viewer a.list-link {
+      color: #000;
+      text-decoration: none;
+      position: relative;
+  }
+  .gwf_json-viewer a.list-link:before {
+      color: #aaa;
+      content: "\25BC";
+      position: absolute;
+      display: inline-block;
+      width: 1em;
+      left: -1em;
+  }
+  .gwf_json-viewer a.list-link.collapsed:before {
+      content: "\25B6";
+  }
+  .gwf_json-viewer a.list-link.empty:before {
+      content: "";
+  }
+  .gwf_json-viewer .items-ph {
+      color: #aaa;
+      padding: 0 1em;
+  }
+  .gwf_json-viewer .items-ph:hover {
+      text-decoration: underline;
+  }
+  
