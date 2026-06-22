@@ -26,7 +26,7 @@ export default class UIChartElementAsynccomp extends UIChartNode {
 
       svg.appendChild(elemment)
 
-      el.appendChild(svg)
+      el.append(svg)
       el.classList.add("element-holder")
       el.style.width = 60 + 'px'
       el.style.height = 31 + 'px'

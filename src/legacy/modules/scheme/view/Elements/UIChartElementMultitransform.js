@@ -26,7 +26,7 @@ export default class UIChartElementMultitransform extends UIChartNode {
 
       svg.appendChild(elemment)
 
-      el.appendChild(svg)
+      el.append(svg)
       el.classList.add("element-holder")
       el.style.width = 77 + 'px'
       el.style.height = 64 + 'px'

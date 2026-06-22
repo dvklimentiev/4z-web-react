@@ -27,7 +27,7 @@ export default class UIChartElementForcetransform2x extends UIChartNode {
 
       svg.appendChild(el.it)
 
-      el.appendChild(svg)
+      el.append(svg)
       el.classList.add("element-holder")
       el.style.width = 60 + 'px'
       el.style.height = 64 + 'px'

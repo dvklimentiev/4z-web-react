@@ -21,11 +21,13 @@ export default class UIChartNodeCell extends UIChartNode {
     bundle._frame = new VFrame(0, 0, 100, 250)
 
     bundle.type = "NodeCell"
+    
     bundle._parameters = Object.assign(bundle._parameters, {
       "roll": {caption: {en: "Roll", ru: "Тележка"}, type: "boolean", value: null, export: true},
       "switch": {caption: {en: "Switch", ru: "Выключатель"}, type: "boolean", value: null, export: true},
       "blade": {caption: {en: "Blade", ru: "Заземление"}, type: "boolean", value: null, export: true},
     })
+
     bundle._invocations = Object.assign(bundle._invocations, {
       "rollOn":     {type: UIChartNodeCell.InvoiceType.NODE_ROLL_ON},
       "rollOff":    {type: UIChartNodeCell.InvoiceType.NODE_ROLL_OFF},
@@ -78,10 +80,10 @@ export default class UIChartNodeCell extends UIChartNode {
       bundle.configure()
     })
      
-    bundle.element.addEventListener("contextmenu", function (e) {
-      e.preventDefault()
-      bundle.popupmenu.show(e)
-    })
+    //bundle.element.addEventListener("contextmenu", function (e) {
+      //e.preventDefault()
+      //bundle.popupmenu.show(e)
+    //})
 
     function updateElement(el) {
 
@@ -119,7 +121,7 @@ export default class UIChartNodeCell extends UIChartNode {
       vResistor.setAttribute('y', '150')
       svg.appendChild(vResistor)
 
-      el.appendChild(svg)
+      el.append(svg)
       el.classList.add("equipment-holder")
       el.style.width = 100 + 'px'
       el.style.height = 250 + 'px'
@@ -157,8 +159,9 @@ export default class UIChartNodeCell extends UIChartNode {
   configure() {
     super.configure()
     let bundle = this
+
     bundle.roll(bundle.getParameter("roll"))
     bundle.switchV(bundle.getParameter("switch"))
-    bundle.switchB(bundle.getParameter("blade"))
+    bundle.switchB(bundle.getParameter("blade"))  
   }
 }

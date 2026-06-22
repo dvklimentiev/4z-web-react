@@ -18,15 +18,16 @@ export async function loginAdmin({ login, password }) {
     throw new Error('Неверный логин или пароль')
   }
 
-  const roles = authData.user.roles
-  const isAdmin = Array.isArray(roles)
-    ? roles.includes('admin')
-    : String(roles || '')
+  const roles = Array.isArray(authData.user.roles)
+    ? authData.user.roles
+    : String(authData.user.roles || '')
         .split(',')
         .map((role) => role.trim())
-        .includes('admin')
+        .filter(Boolean)
 
-  if (!isAdmin) {
+  const canEnterAdmin = roles.includes('admin') || roles.includes('super')
+
+  if (!canEnterAdmin) {
     throw new Error('У пользователя нет прав администратора')
   }
 

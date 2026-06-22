@@ -48,20 +48,25 @@ export default class UIChartShapeRectangle extends UIChartNode {
         svg.appendChild(rect)
         svg.appendChild(caption)
 			
-        el.appendChild(svg)
+        el.append(svg)
 			  el.classList.add("element-holder")
 			  
         function handleResizeElement(e){
-          
           let w=0, h=0
-          let str = bundle.getParameter("strWidth")
-          if (e instanceof VFrame) {
-            w = e.width
-            h = e.height
-          } else {
-            w = el.offsetWidth
-            h = el.offsetHeight
-          }
+          if (!(e instanceof VFrame)) throw new Error("Wrong value parameter")
+          w = e.width
+          h = e.height
+          
+          el.style.left = e.x + 'px'
+          el.style.top = e.y + 'px'
+          el.style.width = w + 'px'   
+          el.style.height = h + 'px'      
+          
+          svg.setAttribute('width', w)
+          svg.setAttribute('height', h) 
+          svg.setAttribute('viewBox', `0 0 ${w} ${h}`) 
+
+          
           svg.setAttribute('width', w)
           svg.setAttribute('height', h) 
           svg.setAttribute('viewBox', `0 0 ${w} ${h}`) 

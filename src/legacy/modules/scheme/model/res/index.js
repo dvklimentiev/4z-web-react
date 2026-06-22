@@ -1,4 +1,6 @@
 import UIChartNodeLabel from '../../view/Elements/UIChartNodeLabel.js'
+import UIChartGroup from '../../view/Elements/UIChartGroup.js'
+import UIChartImage from '../../view/Elements/UIChartImage.js'
 import UIChartNodeTextEdit from '../../view/Elements/UIChartNodeTextEdit.js'
 import UIChartNodeButton from '../../view/Elements/UIChartNodeButton.js'
 import UIChartNodeIndicator from '../../view/Elements/UIChartNodeIndicator.js'
@@ -46,6 +48,8 @@ import UIChartElementAsynccomp from '../../view/Elements/UIChartElementAsynccomp
 import UIChartElementStk from '../../view/Elements/UIChartElementStk.js'
 import UIChartElementStatcom from '../../view/Elements/UIChartElementStatcom.js'
 import UIChartNodeMeasuringTile from '../../view/Elements/UIChartNodeMeasuringTile.js'
+import UIChartNodeScatterPlotView from '../../view/Elements/UIChartNodeScatterPlotView.js'
+import UIChartNodeLineGraphPlotView from '../../view/Elements/UIChartNodeLineGraphPlotView.js'
 import UIChartNodeRTCCamView from '../../view/Elements/UIChartNodeRTCCamView.js'
 import UIChartNodeMeasuringControlTile from '../../view/Elements/UIChartNodeMeasuringControlTile.js'
 import UIChartNodeCell from '../../view/Elements/UIChartNodeCell.js'
@@ -137,6 +141,12 @@ export const GChartRes = {
         caption: { ru: 'Индикатор', en: 'Indicator' },
         class: UIChartNodeIndicator,
         icon: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAYElEQVR4nO3VMQ6AMAiF4f/+x5JwLlw7dNAWBeP7ki6E4YWSFkSkkXj59A3wtO8EcMAmfbv1ywEMOCZ9u/WlK/CkaSwHsKRp3Arg2oGBdmD0z3cgU/8AUf0dR1UAEaHCCS3V3kOlSpxtAAAAAElFTkSuQmCC',
+      },
+      {
+        name: "Image",
+        caption: { ru: 'Изображение', en: 'Image' },
+        class: UIChartImage,
+        icon: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAxXpUWHRSYXcgcHJvZmlsZSB0eXBlIGV4aWYAAHjabVDbDcMgDPxnio6AH7zGIU0qdYOO3wM7URLlJA7bhw7bYft9P+E1wKRBU6m55RwBbdq4I6jR0CdT1MkT7BLySz0cAqMkuMXSmv39XqfDwK6OKJ2M6tuF5So0df96M/KPZHQ0uljdqLmRsAnkBt3GirnVch5h2eIV1U4YJMVG303uuRZsb00oCvMmJBEskq0BGScF6QgSmARNgQmxTEbdO8FCnva0I/wB3L5ZEP3WimAAAAGEaUNDUElDQyBwcm9maWxlAAB4nH2RPUjDQBzFX1trRVoU7CCikKE62UVFHGsVilAh1AqtOphc+iE0aUhSXBwF14KDH4tVBxdnXR1cBUHwA8RdcFJ0kRL/lxRaxHhw3I939x537wB/o8JUsysBqJplZFJJIZdfEUKvCCKCboygX2KmPiuKaXiOr3v4+HoX51ne5/4cEaVgMsAnECeYbljE68TTm5bOeZ84ysqSQnxOPG7QBYkfuS67/Ma55LCfZ0aNbGaOOEoslDpY7mBWNlTiKeKYomqU78+5rHDe4qxWaqx1T/7CcEFbXuI6zWGksIBFiBAgo4YNVGAhTqtGiokM7Sc9/EOOXySXTK4NMHLMowoVkuMH/4Pf3ZrFyQk3KZwEgi+2/TEKhHaBZt22v49tu3kCBJ6BK63trzaAmU/S620tdgT0bQMX121N3gMud4DBJ10yJEcK0PQXi8D7GX1THhi4BXpX3d5a+zh9ALLUVfoGODgExkqUvebx7p7O3v490+rvB0yrcpceik0gAAANemlUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSLvu78iIGlkPSJXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQiPz4KPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iWE1QIENvcmUgNC40LjAtRXhpdjIiPgogPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4KICA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIgogICAgeG1sbnM6eG1wTU09Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9tbS8iCiAgICB4bWxuczpzdEV2dD0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL3NUeXBlL1Jlc291cmNlRXZlbnQjIgogICAgeG1sbnM6R0lNUD0iaHR0cDovL3d3dy5naW1wLm9yZy94bXAvIgogICAgeG1sbnM6ZGM9Imh0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvIgogICAgeG1sbnM6dGlmZj0iaHR0cDovL25zLmFkb2JlLmNvbS90aWZmLzEuMC8iCiAgICB4bWxuczp4bXA9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC8iCiAgIHhtcE1NOkRvY3VtZW50SUQ9ImdpbXA6ZG9jaWQ6Z2ltcDphZmNlZDU4MC0zNjNmLTRlYzYtOTdkNi00ZGU5Y2E0ZDZiMDUiCiAgIHhtcE1NOkluc3RhbmNlSUQ9InhtcC5paWQ6ZDc0NzM0ZWEtODk4NS00ZDNjLTg4OGEtNTAxZjM5MWNjYzhlIgogICB4bXBNTTpPcmlnaW5hbERvY3VtZW50SUQ9InhtcC5kaWQ6MmM2MTViNTctMTk2MS00MmYyLTg1ODItNTQ1NWZkMWU2MGFhIgogICBHSU1QOkFQST0iMi4wIgogICBHSU1QOlBsYXRmb3JtPSJNYWMgT1MiCiAgIEdJTVA6VGltZVN0YW1wPSIxNzQ3MTE3ODY4MjUzMjc0IgogICBHSU1QOlZlcnNpb249IjIuMTAuMzYiCiAgIGRjOkZvcm1hdD0iaW1hZ2UvcG5nIgogICB0aWZmOk9yaWVudGF0aW9uPSIxIgogICB4bXA6Q3JlYXRvclRvb2w9IkdJTVAgMi4xMCIKICAgeG1wOk1ldGFkYXRhRGF0ZT0iMjAyNTowNToxM1QxMTozMTowNSswNTowMCIKICAgeG1wOk1vZGlmeURhdGU9IjIwMjU6MDU6MTNUMTE6MzE6MDUrMDU6MDAiPgogICA8eG1wTU06SGlzdG9yeT4KICAgIDxyZGY6U2VxPgogICAgIDxyZGY6bGkKICAgICAgc3RFdnQ6YWN0aW9uPSJzYXZlZCIKICAgICAgc3RFdnQ6Y2hhbmdlZD0iLyIKICAgICAgc3RFdnQ6aW5zdGFuY2VJRD0ieG1wLmlpZDozMTNiNzE2Mi0zZWQxLTQ1NzAtODBiYy1mNGNjMDI5ZWFkZGYiCiAgICAgIHN0RXZ0OnNvZnR3YXJlQWdlbnQ9IkdpbXAgMi4xMCAoTWFjIE9TKSIKICAgICAgc3RFdnQ6d2hlbj0iMjAyNS0wNS0xM1QxMTozMTowOCswNTowMCIvPgogICAgPC9yZGY6U2VxPgogICA8L3htcE1NOkhpc3Rvcnk+CiAgPC9yZGY6RGVzY3JpcHRpb24+CiA8L3JkZjpSREY+CjwveDp4bXBtZXRhPgogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgCjw/eHBhY2tldCBlbmQ9InciPz67satgAAAABmJLR0QAsgCyALJw8RjVAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAB3RJTUUH6QUNBh8IABlNWQAAAl5JREFUWMPl10tIVXEQBvDfuV41pQdRRGBJ0YsQklq0CIQoWoguitqU2CaIwlXQA1q0KQiiCHpA0SqIoAf02ARWGLmIaCE9JDCQoKJNGrnooaltRrjI9ebjXCEaOHDPn+HON/P/5ps5/O+W5PzOoGSa4g5iKBfASuzHigBSTBtCFy6hK4ngDzAXnRgoMoBS1KAX9Vm0RPB6dEzTFayNpFsSPApUW9A/TQDK8BD92SDeLwznIehsrI73t+jL4zcZG46YZWMRLou9eIXH8bzEvqhWapYdozX34GyU6Xqc78KZaKErKVUCtKE1J7M5eI97qMzxq8R9dGNWCp3Qiif5rmAV5uMavuecf4+zBeGTimXGIMhEFDR1AF34guY8V9CMnvApGgn7cAqncSPKnqAJm3EwfIoGYDhYXoIj2BTnX3G4QAdkUI7qmCnVobAVIe8/Q34/40OIkSS6YAANo+ZAEn9QE++dAWJ08ArUYVuArcoz+ZI8k7YcT7N/UatetBeQ00YcQm34tuEZ3uBjcOl3AKjEvAC4LDqpI58OjMcW42a05gvsjmpNZJ9IRrppogBq4zp6cAAz0yZhIVuDO1HWRjwf2WwmYSUTBbAQV4Mb2/F6ComX4Cgy4wVQihNYgq1TDD7SsnUoHe/+txE7Q5za01yKxwOgPMrVjYtTuPOCs6DQcNmA9TiPbyl/EgxnQt2qItN8ZGkKkbmV4hIyI2L2ZnEXl3EOt/FjlGNDkG5dSuWvxA4sxckkJPVYrOdlo7JMogMG40mr9P24gONJTqkXYfnIlCqi9eMdPqWY1D9sfwDWl4RT0guAtgAAAABJRU5ErkJggg==',
       },
     ],
     Elements: [
@@ -292,6 +302,14 @@ export const GChartRes = {
         caption: { ru: 'Полилиния', en: 'PolyLine' },
         class: UIChartElementPolyLine,
         icon: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAYAAAAeP4ixAAAACXBIWXMAAAsTAAALEwEAmpwYAAACaElEQVR4nN2ZTUgVURTHf68QQyqxkFZtsmgZZsuIFgnJSyPtw0UUlLiIINxElIvahbVwJxFkUdFOBLcKYlYbdyG40cLRPiQKKiorKw78g8sgj+w5M++8H1zeYmbOvf97HufjXvBLHpgDIqAJx0TAb41ZHPOqHITsB5YCEQdxSDXwUiIu4ph7EjEOrMUphyXiM7A96XA4D7QkYH8LsCAhHaQUDm3CRqBiFe0Pybb9JspcIOTv+AA8AI4C64uw3RFskHkmUZqBt5pwEpiKifqq3TwL1K7A7jbgo2wcISVOaMKnwSIuKML8CkRZDpgArgI7C9hbA4zqm35SpAb4AfwENseebQU65ZXvMW+ZB68De4Fc8M0lPY9kO1XGNXl7gXdM5GlgEPgSEzUD3A6Cx5Iyeepc0QIscf0LVUArcB94v0zAsJoqE+q1gDf6j6+ECoXthVIoCHNBZbrnP220KJxnXhD2S0g3zjkuIU9wTk2BMOyOx/KKJUnXXJaQuzinXkJex7K1O3LqTUzMbpxzR0Is27vmWNBfu6Zala6F4U04Z0xesSTpmhsSYt3joawWkVfxNqNW1o5gGoADQBtwBugCrgG9qrEGgBF1gNPAYlDJmq1MiJbpD4oZs6Ug5Jt2eEI7PiAP9MojXfJQmzzWIA8267tMS/JhiXihhscldeqXF9M4S0qSm/LGQxxTGfTNdkTjllPBeZPryvWZhJzDMbsk4hOwEcfckpA+HLMhOPm2Ds8t58vlGOe5hJzEMfsk4h2wDsc8kpAeHFOr6tZulXbglHxwkWnVrlvmS6HxWQ2ichHSJDGZX6oUwx/ZV9414e8GNgAAAABJRU5ErkJggg==',
+      },
+    ],
+    Group: [
+      {
+        name: 'Group',
+        caption: { ru: 'Группа', en: 'Group' },
+        class: UIChartGroup,
+        icon: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAACM0lEQVR4nN1XwU4UQRCdT0BYI3JXuGx25r3u7ArhMziinjhzIBAg/IXLjUAkMUKIEU+i/wGoywcAZ7xiHlMDw2TZXYYeMVbSyWx3T783W1WvqqOohJFcJ3lZGO3obxnJXQDz9Xr9iYaeNVc5cJIkYyTfAPgBYC6b17PmtEbyeXBgANMA9klekDwAcNyFwLHWtAfAZ5JTDwYmWQPwnuQpyaVGozFk8x9JHgL4rqFnzWnNXLJM8ozkVqvVGi4F7pwbB3BCctt7P5Jf896/JDmTH3Ecv+hC/gPJX9p/3y+f0BcAWCjF/vZZSzprYBJMmZ+EAM+duUiyM5A7kPp8OxR47ly5Y7PfpmkFXNHnIUz/rFzhnJvstemLfBZVZABWSH7qJTIXWapVYYoBYXjvR7uxe0vya1XgOZxvzrnZ6wmSbdN2SemRBKWY0yHMtEMCdmRYu1cFTJVMxcTkdM5UbSY0AROswwzHCtjlFQHJZ7bRpLUSAjo7+y3Mf4fAY7ug/YhB+C7PUM3EQVSxyQ230rAoRPl4qEKIAPzuKkQydTJqJqKKjOQagL1eG6ask6mFBo/j+CnJ8yRJXvVjuaXSGZoAyR0AG4MWjE7Iqmg94s+B48unKSNXLAYCP713avuURMc6mVq/prTY85nPd/TlpXWllbpj0xrUlayn69WW2zurCjj5PEhaO+cm1ckoh1XP77qY2Jr27PWN9jLmvR8l+fquq5kUrtlsPov+28tpdENABSzI9fwP6TUjLDkZyPIAAAAASUVORK5CYII=',
       },
     ],
     Реакторы: [
@@ -521,9 +539,15 @@ export const GChartRes = {
         icon: null,
       },
       {
-        name: 'RealtimeChart',
-        caption: { ru: 'График', en: 'Graph' },
-        class: UIChartNodeRealtimeGraphView,
+        name: 'ScatterPlot',
+        caption: { ru: 'Точечный график', en: 'Scatter Plot' },
+        class: UIChartNodeScatterPlotView,
+        icon: null,
+      },
+      {
+        name: 'LineGraph',
+        caption: { ru: 'Линейный график', en: 'Line Graph' },
+        class: UIChartNodeLineGraphPlotView,
         icon: null,
       },
     ],
@@ -617,13 +641,32 @@ export const GChartRes = {
           type: 'button',
           attr: {
             name: 'save',
-            caption: { ru: 'Сохранить и Закрыть', en: 'Save & Close' },
+            caption: { ru: 'Сохранить', en: 'Save' },
           },
         },
-        //{type: "button", attr: {name: "open", caption: {ru: "Открыть", en: "Open"}}},
         {
           type: 'button',
           attr: { name: 'clean', caption: { ru: 'Очистить', en: 'Clean' } },
+        },
+        {
+          type: 'button',
+          attr: { name: 'undo', caption: { ru: 'Назад', en: 'Undo' } },
+        },
+        {
+          type: 'button',
+          attr: { name: 'redo', caption: { ru: 'Вперед', en: 'Redo' } },
+        },
+        {
+          type: 'button',
+          attr: { name: 'copy', caption: { ru: 'Копировать', en: 'Copy' } },
+        },
+        {
+          type: 'button',
+          attr: { name: 'paste', caption: { ru: 'Вставить', en: 'Paste' } },
+        },
+        {
+          type: 'button',
+          attr: { name: 'remove', caption: { ru: 'Удалить', en: 'Remove' } },
         },
         {
           type: 'button',
@@ -658,12 +701,56 @@ export const GChartRes = {
         },
       ],
     },
-    //"view": {
-    // attr: {caption: {ru: "Просмотр", en: "Viewer"}},
-    // items: [
-    //{type: "button", attr: {name: "view", caption: {ru: "Просмотр", en: "Viewer"}}}
-    // ]
-    //}
+    tools: {
+      attr: { caption: { ru: 'Инструменты', en: 'Tools' } },
+      items: [
+        { 
+          type: 'button', 
+          attr: { name: 'align-left', caption: { ru: 'Лево', en: 'Left' }  } 
+        },
+        {
+          type: 'button',
+          attr: { name: 'align-top', caption: { ru: 'Верх', en: 'Top' } },
+        },
+        { 
+          type: 'button', 
+          attr: { name: 'align-right', caption: { ru: 'Право', en: 'Right' }  } 
+        },
+        { 
+          type: 'button', 
+          attr: { name: 'align-bottom', caption: { ru: 'Низ', en: 'Bottom' }  } 
+        },
+        { 
+          type: 'button', 
+          attr: { name: 'align-vertical', caption: { ru: 'Вертикаль', en: 'Vertical' }  } 
+        },
+        { 
+          type: 'button', 
+          attr: { name: 'align-horizontal', caption: { ru: 'Горизонталь', en: 'Horizontal' }  } 
+        },
+        { 
+          type: 'button', 
+          attr: { name: 'distribute-horizontal', caption: { ru: 'Распределить', en: 'Distribute' }  } 
+        },
+        { 
+          type: 'button', 
+          attr: { name: 'distribute-vertical', caption: { ru: 'Распределить', en: 'Distribute' }  } 
+        },
+      ],
+    },
+    group: { 
+      attr: { caption: { ru: 'Группа', en: 'Group' } },
+      items: [
+        { 
+          type: 'button', 
+          attr: { name: 'group', caption: { ru: 'Группировать', en: 'Group' }  } 
+        },
+        {
+          type: 'button',
+          attr: { name: 'ungroup', caption: { ru: 'Разгруппировать', en: 'Ungroup' } },
+        },
+      ]
+    }
   },
   settingsForm: {
     caption: { ru: 'Настройки узла', en: 'Node Settings' },

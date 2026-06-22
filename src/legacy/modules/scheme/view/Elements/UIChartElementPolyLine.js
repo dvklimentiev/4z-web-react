@@ -37,21 +37,23 @@ export default class UIChartElementPolyLine extends UIChartNode {
 			    
           svg.appendChild(line)
 			
-          el.appendChild(svg)
+          el.append(svg)
 			    
           function handleResizeElement(e){
+            if (!(e instanceof VFrame)) throw new Error("Wrong value parameter")
+            
             let w=0, h=0
             let str = bundle.getParameter("strWidth")
             let r = 100/bundle.getParameter("ratio")
             let m = bundle.getParameter("mirror")
 
-            if (e instanceof VFrame) {
-              w = e.width
-              h = e.height
-            } else {
-              w = el.offsetWidth
-              h = el.offsetHeight
-            }
+            w = e.width
+            h = e.height
+                             
+            el.style.left = e.x + 'px'
+            el.style.top = e.y + 'px'
+            el.style.width = w + 'px'   
+            el.style.height = h + 'px'      
 
             svg.setAttribute('width', w)
             svg.setAttribute('height', h) 

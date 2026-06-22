@@ -21,7 +21,7 @@ export default class UIChartNodeRealtimeGraphView extends UIChartNode {
       chart.classList.add('graph')
       let prevFrameParams
 
-      el.appendChild(chart)
+      el.append(chart)
       el.configure = function (config) {
         if (!(config instanceof Object)) return
         // @NOTE: Если параметры размеров изменились, то перерисовываем график

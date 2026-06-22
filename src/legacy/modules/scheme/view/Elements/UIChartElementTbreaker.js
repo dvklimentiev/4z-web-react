@@ -62,7 +62,7 @@ export default class UIChartElementTbreaker extends UIChartNode {
       Control.setAttribute("href", "#trolley")
       el.Control = svg.appendChild(Control)
 
-      el.appendChild(svg)
+      el.append(svg)
       el.classList.add("equipment-holder")
       el.style.width = 60 + "px"
       el.style.height = 170 + "px"

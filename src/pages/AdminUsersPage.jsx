@@ -1,0 +1,989 @@
+import { useEffect, useMemo, useState } from 'react'
+import { useOutletContext } from 'react-router-dom'
+import Modal from '../shared/ui/modal/Modal'
+import ProfileResultModal from '../features/profile/ui/ProfileResultModal'
+import {
+  changeAdminUserPassword,
+  createAdminUser,
+  findAdminUsers,
+  updateAdminUser,
+} from '../features/admin-users/api/adminUsersApi'
+import './adminUsersPage.css'
+import { findAdminOrganizations } from '../features/admin-organizations/api/adminOrganizationsApi'
+
+function getUserId(user) {
+  return user?.uId ?? user?.id
+}
+
+function getUserUnitId(user) {
+  return user?.unit ?? user?.unit_id ?? user?.unitId ?? null
+}
+
+function getOrganizationId(unit) {
+  return unit?.id ?? unit?.wuid
+}
+
+function getRoles(user) {
+  if (Array.isArray(user?.roles)) {
+    return user.roles
+  }
+
+  return String(user?.roles || '')
+    .split(',')
+    .map((role) => role.trim())
+    .filter(Boolean)
+}
+
+function hasRole(user, role) {
+  return getRoles(user).includes(role)
+}
+
+function isSuperAdmin(user) {
+  return hasRole(user, 'super')
+}
+
+function hasAdminRole(user) {
+  return (
+    Boolean(Number(user?.admin)) ||
+    hasRole(user, 'admin') ||
+    hasRole(user, 'super')
+  )
+}
+
+function makeRolesValue(isAdmin) {
+  return isAdmin ? 'admin' : 'customer'
+}
+
+function getRoleLabel(user) {
+  if (isSuperAdmin(user)) {
+    return 'Супер администратор'
+  }
+
+  if (hasAdminRole(user)) {
+    return 'Администратор'
+  }
+
+  return 'Пользователь'
+}
+
+function getOrganizationName(organizations, unitId, fallback = '') {
+  const organization = organizations.find(
+    (unit) => String(getOrganizationId(unit)) === String(unitId),
+  )
+
+  return organization?.name || fallback
+}
+
+function createForm(user = {}) {
+  return {
+    name: user.name || '',
+    job: user.job || '',
+    email: user.email || '',
+    company: user.company || '',
+    phone: formatPhoneInput(user.phone),
+    admin: hasAdminRole(user),
+    unit: getUserUnitId(user) || '',
+  }
+}
+
+function createNewUserForm() {
+  return {
+    name: '',
+    email: '',
+    phone: '',
+    password: '',
+    repeatedPassword: '',
+    admin: false,
+    unit: '',
+  }
+}
+
+function normalizeFullName(value) {
+  return value.trim().replace(/\s+/g, ' ')
+}
+
+function normalizeEmail(value) {
+  return value.trim().toLowerCase()
+}
+
+function isValidEmail(value) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+}
+
+function getRussianPhoneDigits(value) {
+  let digits = String(value || '').replace(/\D/g, '')
+
+  if (!digits) {
+    return ''
+  }
+
+  if (digits.startsWith('8')) {
+    digits = `7${digits.slice(1)}`
+  }
+
+  if (digits.startsWith('7')) {
+    digits = digits.slice(1)
+  }
+
+  return digits.slice(0, 10)
+}
+
+function formatPhoneInput(value) {
+  const digits = getRussianPhoneDigits(value)
+  const code = digits.slice(0, 3)
+  const first = digits.slice(3, 6)
+  const second = digits.slice(6, 8)
+  const third = digits.slice(8, 10)
+
+  if (!digits) {
+    return ''
+  }
+
+  let result = '+7'
+
+  if (code) {
+    result += ` (${code}`
+  }
+
+  if (code.length === 3) {
+    result += ')'
+  }
+
+  if (first) {
+    result += ` ${first}`
+  }
+
+  if (second) {
+    result += `-${second}`
+  }
+
+  if (third) {
+    result += `-${third}`
+  }
+
+  return result
+}
+
+function normalizePhone(value) {
+  const digits = getRussianPhoneDigits(value)
+
+  return digits.length === 10 ? `+7${digits}` : ''
+}
+
+function isValidPhone(value) {
+  return getRussianPhoneDigits(value).length === 10
+}
+
+function getPhoneCaretPosition(value, digitIndex) {
+  if (!value) {
+    return 0
+  }
+
+  if (digitIndex <= 0) {
+    const bracketIndex = value.indexOf('(')
+    return bracketIndex >= 0 ? bracketIndex + 1 : value.length
+  }
+
+  let count = 0
+
+  for (let index = 0; index < value.length; index += 1) {
+    const char = value[index]
+
+    if (!/\d/.test(char)) {
+      continue
+    }
+
+    if (index === 1 && value.startsWith('+7')) {
+      continue
+    }
+
+    count += 1
+
+    if (count === digitIndex) {
+      return index + 1
+    }
+  }
+
+  return value.length
+}
+
+function handlePhoneKeyDown(event, setState) {
+  if (event.key !== 'Backspace' && event.key !== 'Delete') {
+    return
+  }
+
+  const input = event.currentTarget
+  const value = input.value
+  const selectionStart = input.selectionStart ?? value.length
+  const selectionEnd = input.selectionEnd ?? selectionStart
+  const digits = getRussianPhoneDigits(value)
+
+  if (!digits) {
+    return
+  }
+
+  let startIndex = getRussianPhoneDigits(value.slice(0, selectionStart)).length
+  let endIndex = getRussianPhoneDigits(value.slice(0, selectionEnd)).length
+  let nextCaretIndex = startIndex
+
+  if (selectionStart === selectionEnd) {
+    if (event.key === 'Backspace') {
+      if (startIndex <= 0) {
+        return
+      }
+
+      startIndex -= 1
+      nextCaretIndex = startIndex
+    } else {
+      if (startIndex >= digits.length) {
+        return
+      }
+
+      endIndex = startIndex + 1
+    }
+  }
+
+  const nextDigits = `${digits.slice(0, startIndex)}${digits.slice(endIndex)}`
+  const nextValue = formatPhoneInput(nextDigits)
+
+  event.preventDefault()
+
+  setState((current) => ({
+    ...current,
+    phone: nextValue,
+  }))
+
+  requestAnimationFrame(() => {
+    const caret = getPhoneCaretPosition(nextValue, nextCaretIndex)
+    input.setSelectionRange(caret, caret)
+  })
+}
+
+function getInitial(user) {
+  return (user.name || user.email || '?').trim().charAt(0).toUpperCase()
+}
+
+export default function AdminUsersPage() {
+  const { authData, setAuthData } = useOutletContext()
+  const currentUserId = getUserId(authData?.user)
+  const unitId =
+    authData?.unit?.id ?? authData?.unit?.wuid ?? authData?.user?.unit
+  const isCurrentSuperAdmin = isSuperAdmin(authData?.user)
+  const [users, setUsers] = useState(() => authData?.raw?.users || [])
+  const [isLoading, setIsLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
+  const [search, setSearch] = useState('')
+  const [organizations, setOrganizations] = useState([])
+  const [organizationFilter, setOrganizationFilter] = useState('all')
+  const [selectedUser, setSelectedUser] = useState(null)
+  const [form, setForm] = useState(() => createForm())
+  const [password, setPassword] = useState('')
+  const [repeatedPassword, setRepeatedPassword] = useState('')
+  const [isSaving, setIsSaving] = useState(false)
+  const [isPasswordSaving, setIsPasswordSaving] = useState(false)
+  const [result, setResult] = useState(null)
+  const [isCreateOpen, setIsCreateOpen] = useState(false)
+  const [createFormData, setCreateFormData] = useState(() =>
+    createNewUserForm(),
+  )
+  const [isCreating, setIsCreating] = useState(false)
+
+  useEffect(() => {
+    let isCancelled = false
+
+    async function loadOrganizations() {
+      if (!isCurrentSuperAdmin) {
+        return
+      }
+
+      try {
+        const items = await findAdminOrganizations({ page: 0 })
+
+        if (!isCancelled) {
+          setOrganizations(items)
+        }
+      } catch (error) {
+        if (!isCancelled) {
+          setLoadError(error.message)
+        }
+      }
+    }
+
+    loadOrganizations()
+
+    return () => {
+      isCancelled = true
+    }
+  }, [isCurrentSuperAdmin])
+
+  useEffect(() => {
+    let isCancelled = false
+
+    async function loadUsers() {
+      setIsLoading(true)
+      setLoadError('')
+
+      try {
+        const items = await findAdminUsers({
+          page: 0,
+          unit: isCurrentSuperAdmin
+            ? organizationFilter === 'all'
+              ? null
+              : organizationFilter
+            : unitId,
+        })
+
+        if (!isCancelled) {
+          setUsers(items)
+        }
+      } catch (error) {
+        if (!isCancelled) {
+          setLoadError(error.message)
+        }
+      } finally {
+        if (!isCancelled) {
+          setIsLoading(false)
+        }
+      }
+    }
+
+    loadUsers()
+
+    return () => {
+      isCancelled = true
+    }
+  }, [isCurrentSuperAdmin, organizationFilter, unitId])
+
+  const filteredUsers = useMemo(() => {
+    const query = search.trim().toLowerCase()
+
+    if (!query) {
+      return users
+    }
+
+    return users.filter((user) =>
+      [user.name, user.job, user.email, user.phone, user.company]
+        .filter(Boolean)
+        .some((value) => String(value).toLowerCase().includes(query)),
+    )
+  }, [search, users])
+
+  function openUser(user) {
+    setSelectedUser(user)
+    setForm(createForm(user))
+    setPassword('')
+    setRepeatedPassword('')
+  }
+
+  function closeUser() {
+    setSelectedUser(null)
+  }
+
+  function handleChange(event) {
+    if (name === 'unit') {
+      setForm((current) => ({
+        ...current,
+        unit: value,
+        company: getOrganizationName(organizations, value, current.company),
+      }))
+      return
+    }
+
+    const { name, value, type, checked } = event.target
+
+    setForm((current) => ({
+      ...current,
+      [name]:
+        name === 'phone'
+          ? formatPhoneInput(value)
+          : type === 'checkbox'
+            ? checked
+            : value,
+    }))
+  }
+
+  function patchUser(userId, changes) {
+    setUsers((current) =>
+      current.map((user) =>
+        getUserId(user) === userId ? { ...user, ...changes } : user,
+      ),
+    )
+
+    if (getUserId(authData?.user) === userId) {
+      const nextUser = {
+        ...authData.user,
+        ...changes,
+      }
+
+      const nextAuthData = {
+        ...authData,
+        user: nextUser,
+        raw: authData.raw
+          ? {
+              ...authData.raw,
+              user: nextUser,
+              users: users.map((user) =>
+                getUserId(user) === userId ? { ...user, ...changes } : user,
+              ),
+            }
+          : authData.raw,
+      }
+
+      setAuthData?.(nextAuthData)
+    }
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault()
+
+    const userId = getUserId(selectedUser)
+
+    if (!userId) {
+      setResult({ type: 'error', message: 'Не найден пользователь' })
+      return
+    }
+
+    const savedForm = createForm(selectedUser)
+    const nextName = normalizeFullName(form.name)
+    const savedName = normalizeFullName(savedForm.name)
+    const nextPhone = normalizePhone(form.phone)
+    const savedPhone = normalizePhone(savedForm.phone)
+
+    if (!nextName) {
+      setResult({ type: 'error', message: 'Введите ФИО пользователя' })
+      return
+    }
+
+    if (!isValidPhone(form.phone)) {
+      setResult({ type: 'error', message: 'Введите корректный номер телефона' })
+      return
+    }
+
+    const attr = {}
+
+    if (nextName !== savedName) {
+      attr.name = nextName
+    }
+
+    if (form.job !== savedForm.job) {
+      attr.job = form.job
+    }
+
+    if (form.company !== savedForm.company) {
+      attr.company = form.company
+    }
+
+    if (
+      isCurrentSuperAdmin &&
+      form.unit &&
+      String(form.unit) !== String(savedForm.unit)
+    ) {
+      attr.unit = Number(form.unit)
+      attr.company = getOrganizationName(organizations, form.unit, form.company)
+    }
+
+    if (nextPhone !== savedPhone) {
+      attr.phone = nextPhone
+    }
+
+    if (
+      Number(getUserId(selectedUser)) !== Number(currentUserId) &&
+      form.admin !== savedForm.admin
+    ) {
+      attr.roles = makeRolesValue(form.admin)
+    }
+
+    if (!Object.keys(attr).length) {
+      setResult({ type: 'success' })
+      return
+    }
+
+    setIsSaving(true)
+
+    try {
+      const response = await updateAdminUser(userId, attr)
+
+      if (response.state === false) {
+        throw new Error('Сервер не сохранил изменения')
+      }
+
+      patchUser(userId, attr)
+      setSelectedUser((current) => ({ ...current, ...attr }))
+      setResult({ type: 'success' })
+    } catch (error) {
+      setResult({ type: 'error', message: error.message })
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
+  async function handlePasswordSubmit(event) {
+    event.preventDefault()
+
+    const userId = getUserId(selectedUser)
+
+    if (!password) {
+      setResult({ type: 'error', message: 'Введите новый пароль' })
+      return
+    }
+
+    if (password !== repeatedPassword) {
+      setResult({ type: 'error', message: 'Пароли не совпадают' })
+      return
+    }
+
+    setIsPasswordSaving(true)
+
+    try {
+      const response = await changeAdminUserPassword(userId, password)
+
+      if (!response.changedRows && response.state === false) {
+        throw new Error('Пароль не был изменен')
+      }
+
+      setPassword('')
+      setRepeatedPassword('')
+      setResult({ type: 'success' })
+    } catch (error) {
+      setResult({ type: 'error', message: error.message })
+    } finally {
+      setIsPasswordSaving(false)
+    }
+  }
+
+  function openCreateUser() {
+    setCreateFormData({
+      ...createNewUserForm(),
+      unit:
+        isCurrentSuperAdmin && organizationFilter !== 'all'
+          ? organizationFilter
+          : !isCurrentSuperAdmin
+            ? unitId
+            : '',
+    })
+    setIsCreateOpen(true)
+  }
+
+  function closeCreateUser() {
+    setIsCreateOpen(false)
+  }
+
+  function handleCreateChange(event) {
+    if (name === 'unit') {
+      setCreateFormData((current) => ({
+        ...current,
+        unit: value,
+      }))
+      return
+    }
+    const { name, value, type, checked } = event.target
+
+    setCreateFormData((current) => ({
+      ...current,
+      [name]:
+        name === 'phone'
+          ? formatPhoneInput(value)
+          : type === 'checkbox'
+            ? checked
+            : value,
+    }))
+  }
+
+  async function handleCreateSubmit(event) {
+    event.preventDefault()
+
+    const selectedUnitId = isCurrentSuperAdmin ? createFormData.unit : unitId
+
+    if (!selectedUnitId) {
+      setResult({ type: 'error', message: 'Выберите организацию' })
+      return
+    }
+
+    const fullName = normalizeFullName(createFormData.name)
+    const email = normalizeEmail(createFormData.email)
+    const phone = normalizePhone(createFormData.phone)
+
+    if (!fullName) {
+      setResult({ type: 'error', message: 'Введите ФИО пользователя' })
+      return
+    }
+
+    if (!email || !isValidEmail(email)) {
+      setResult({ type: 'error', message: 'Введите корректную почту' })
+      return
+    }
+
+    if (!phone || !isValidPhone(phone)) {
+      setResult({ type: 'error', message: 'Введите корректный номер телефона' })
+      return
+    }
+
+    if (!createFormData.password) {
+      setResult({ type: 'error', message: 'Введите пароль' })
+      return
+    }
+
+    if (createFormData.password !== createFormData.repeatedPassword) {
+      setResult({ type: 'error', message: 'Пароли не совпадают' })
+      return
+    }
+
+    setIsCreating(true)
+
+    try {
+      const response = await createAdminUser({
+        ...createFormData,
+        unit: selectedUnitId,
+        name: fullName,
+        email,
+        phone,
+      })
+
+      if (response.state === false) {
+        throw new Error('Сервер не создал пользователя')
+      }
+
+      const userId = response.insertId ?? response.responseData?.insertId
+
+      setUsers((current) => [
+        {
+          uId: userId,
+          unit: selectedUnitId,
+          company: getOrganizationName(
+            organizations,
+            selectedUnitId,
+            authData?.unit?.name || '',
+          ),
+          name: fullName,
+          email,
+          phone,
+          roles: createFormData.admin ? 'admin' : 'customer',
+          admin: createFormData.admin ? 1 : 0,
+        },
+        ...current,
+      ])
+
+      closeCreateUser()
+      setResult({ type: 'success' })
+    } catch (error) {
+      setResult({ type: 'error', message: error.message })
+    } finally {
+      setIsCreating(false)
+    }
+  }
+
+  return (
+    <section className="admin-users-page">
+      <header className="admin-users-page__header">
+        {loadError && (
+          <div className="admin-users-table__empty">{loadError}</div>
+        )}
+        <div>
+          <h1>Пользователи</h1>
+          <p>{users.length} всего</p>
+        </div>
+
+        <div className="admin-users-page__tools">
+          {isCurrentSuperAdmin && (
+            <select
+              className="admin-users-page__select"
+              value={organizationFilter}
+              onChange={(event) => setOrganizationFilter(event.target.value)}
+            >
+              <option value="all">Все организации</option>
+              {organizations.map((unit) => (
+                <option
+                  key={getOrganizationId(unit)}
+                  value={getOrganizationId(unit)}
+                >
+                  {unit.name || `Организация ${getOrganizationId(unit)}`}
+                </option>
+              ))}
+            </select>
+          )}
+          <input
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Поиск"
+            className="admin-users-page__search"
+          />
+
+          <button
+            type="button"
+            className="admin-users-page__create"
+            onClick={openCreateUser}
+          >
+            Добавить
+          </button>
+        </div>
+      </header>
+
+      <div className="admin-users-table">
+        <div className="admin-users-table__head">
+          <span>Пользователь</span>
+          <span>Должность</span>
+          <span>Email</span>
+          <span>Телефон</span>
+          <span>Роль</span>
+        </div>
+
+        {filteredUsers.map((user) => (
+          <button
+            key={getUserId(user)}
+            type="button"
+            className="admin-users-table__row"
+            onClick={() => openUser(user)}
+          >
+            <span className="admin-users-table__person">
+              <span className="admin-users-table__avatar">
+                {user.avatar ? (
+                  <img src={user.avatar} alt="" />
+                ) : (
+                  getInitial(user)
+                )}
+              </span>
+              <span>
+                <strong>{user.name || '-'}</strong>
+                <small>{user.company || '-'}</small>
+              </span>
+            </span>
+
+            <span>{user.job || '-'}</span>
+            <span>{user.email || '-'}</span>
+            <span>{user.phone || '-'}</span>
+            <span>{getRoleLabel(user)}</span>
+          </button>
+        ))}
+
+        {isLoading && (
+          <div className="admin-users-table__empty">
+            Загрузка пользователей...
+          </div>
+        )}
+
+        {!isLoading && !filteredUsers.length && (
+          <div className="admin-users-table__empty">
+            Пользователи не найдены
+          </div>
+        )}
+      </div>
+
+      {selectedUser && (
+        <Modal isOpen title="Профиль пользователя" size="lg">
+          <form className="admin-user-form" onSubmit={handleSubmit}>
+            <div className="admin-user-form__fields">
+              <label>
+                ФИО
+                <input
+                  name="name"
+                  value={form.name}
+                  onChange={handleChange}
+                  placeholder="Иванов Иван Иванович"
+                />
+              </label>
+
+              <label>
+                Должность
+                <input name="job" value={form.job} onChange={handleChange} />
+              </label>
+
+              <label>
+                Email
+                <input name="email" value={form.email} disabled />
+              </label>
+
+              <label>
+                Компания
+                <input
+                  name="company"
+                  value={form.company}
+                  onChange={handleChange}
+                />
+              </label>
+
+              {isCurrentSuperAdmin && (
+                <label>
+                  Организация
+                  <select name="unit" value={form.unit} onChange={handleChange}>
+                    <option value="">Не выбрана</option>
+                    {organizations.map((unit) => (
+                      <option
+                        key={getOrganizationId(unit)}
+                        value={getOrganizationId(unit)}
+                      >
+                        {unit.name || `Организация ${getOrganizationId(unit)}`}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+
+              <label>
+                Телефон
+                <input
+                  name="phone"
+                  value={form.phone}
+                  onChange={handleChange}
+                  onKeyDown={(event) => handlePhoneKeyDown(event, setForm)}
+                  placeholder="+7 (999) 999-99-99"
+                  inputMode="tel"
+                />
+              </label>
+
+              <label className="admin-user-form__checkbox">
+                <input
+                  type="checkbox"
+                  name="admin"
+                  checked={form.admin}
+                  disabled={
+                    Number(getUserId(selectedUser)) === Number(currentUserId)
+                  }
+                  onChange={handleChange}
+                />
+                Администратор
+              </label>
+            </div>
+
+            <div className="admin-user-form__actions">
+              <button type="submit" disabled={isSaving}>
+                {isSaving ? 'Сохранение...' : 'Сохранить'}
+              </button>
+
+              <button type="button" onClick={closeUser}>
+                Закрыть
+              </button>
+            </div>
+          </form>
+
+          <form
+            className="admin-user-form__password"
+            onSubmit={handlePasswordSubmit}
+          >
+            <input
+              type="password"
+              placeholder="Новый пароль"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+            />
+
+            <input
+              type="password"
+              placeholder="Повторите пароль"
+              value={repeatedPassword}
+              onChange={(event) => setRepeatedPassword(event.target.value)}
+            />
+
+            <button type="submit" disabled={isPasswordSaving}>
+              {isPasswordSaving ? 'Сохранение...' : 'Сменить пароль'}
+            </button>
+          </form>
+        </Modal>
+      )}
+
+      {isCreateOpen && (
+        <Modal isOpen title="Новый пользователь" size="lg">
+          <form className="admin-user-form" onSubmit={handleCreateSubmit}>
+            <div className="admin-user-form__fields">
+              <label>
+                ФИО
+                <input
+                  name="name"
+                  value={createFormData.name}
+                  onChange={handleCreateChange}
+                  placeholder="Иванов Иван Иванович"
+                />
+              </label>
+
+              <label>
+                Email
+                <input
+                  type="email"
+                  name="email"
+                  value={createFormData.email}
+                  onChange={handleCreateChange}
+                />
+              </label>
+
+              <label>
+                Телефон
+                <input
+                  name="phone"
+                  value={createFormData.phone}
+                  onChange={handleCreateChange}
+                  onKeyDown={(event) =>
+                    handlePhoneKeyDown(event, setCreateFormData)
+                  }
+                  placeholder="+7 (999) 999-99-99"
+                  inputMode="tel"
+                />
+              </label>
+
+              {isCurrentSuperAdmin && (
+                <label>
+                  Организация
+                  <select
+                    name="unit"
+                    value={createFormData.unit}
+                    onChange={handleCreateChange}
+                  >
+                    <option value="">Выберите организацию</option>
+                    {organizations.map((unit) => (
+                      <option
+                        key={getOrganizationId(unit)}
+                        value={getOrganizationId(unit)}
+                      >
+                        {unit.name || `Организация ${getOrganizationId(unit)}`}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+
+              <label>
+                Пароль
+                <input
+                  type="password"
+                  name="password"
+                  value={createFormData.password}
+                  onChange={handleCreateChange}
+                />
+              </label>
+
+              <label>
+                Повторите пароль
+                <input
+                  type="password"
+                  name="repeatedPassword"
+                  value={createFormData.repeatedPassword}
+                  onChange={handleCreateChange}
+                />
+              </label>
+
+              <label className="admin-user-form__checkbox">
+                <input
+                  type="checkbox"
+                  name="admin"
+                  checked={createFormData.admin}
+                  onChange={handleCreateChange}
+                />
+                Администратор
+              </label>
+            </div>
+
+            <div className="admin-user-form__actions">
+              <button type="submit" disabled={isCreating}>
+                {isCreating ? 'Создание...' : 'Создать'}
+              </button>
+
+              <button type="button" onClick={closeCreateUser}>
+                Закрыть
+              </button>
+            </div>
+          </form>
+        </Modal>
+      )}
+
+      <ProfileResultModal result={result} onClose={() => setResult(null)} />
+    </section>
+  )
+}

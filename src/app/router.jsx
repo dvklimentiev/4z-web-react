@@ -14,6 +14,12 @@ import EquipmentsPage from '../pages/EquipmentsPage'
 import RequireAdminAuth from './guards/RequireAdminAuth'
 import AdminDashboardPage from '../pages/AdminDashboardPage'
 import AdminLayout from './layouts/AdminLayout'
+import AdminProfilesPage from '../pages/AdminProfilesPage'
+import AdminUsersPage from '../pages/AdminUsersPage'
+import AdminEquipmentPage from '../pages/AdminEquipmentPage'
+import AdminSettingsPage from '../pages/AdminSettingsPage'
+import AdminSecurityLogPage from '../pages/AdminSecurityLogPage'
+import AdminOrganizationsPage from '../pages/AdminOrganizationsPage'
 
 export const router = createBrowserRouter([
   {
@@ -37,6 +43,30 @@ export const router = createBrowserRouter([
           {
             index: true,
             element: <AdminDashboardPage />,
+          },
+          {
+            path: 'profiles',
+            element: <AdminProfilesPage />,
+          },
+          {
+            path: 'users',
+            element: <AdminUsersPage />,
+          },
+          {
+            path: 'equipment',
+            element: <AdminEquipmentPage />,
+          },
+          {
+            path: 'settings',
+            element: <AdminSettingsPage />,
+          },
+          {
+            path: 'security-log',
+            element: <AdminSecurityLogPage />,
+          },
+          {
+            path: 'organizations',
+            element: <AdminOrganizationsPage />,
           },
         ],
       },

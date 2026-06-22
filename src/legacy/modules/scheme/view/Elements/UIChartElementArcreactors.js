@@ -28,7 +28,7 @@ export default class UIChartElementArcreactors extends UIChartNode {
 
       svg.appendChild(el.it)
 
-      el.appendChild(svg)
+      el.append(svg)
       el.classList.add("element-holder")
       el.style.width = 40 + 'px'
       el.style.height = 51 + 'px'

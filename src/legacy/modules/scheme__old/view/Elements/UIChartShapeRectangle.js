@@ -1,0 +1,103 @@
+import UIChartNode from "./UIChartNode.js"
+import VFrame from '../../model/VFrame.js'
+
+export default class UIChartShapeRectangle extends UIChartNode {
+    constructor(){
+      super()
+      let bundle = this
+      bundle._frame = new VFrame(null, null, 100, 100)
+
+		  bundle.type = "ShapeRectangle"
+      bundle._parameters = Object.assign(bundle._parameters, {
+        "caption":    {caption: {ru: "Заголовок", en: "Caption"},   type: "string",   value: "Rectangle",    export: true},
+        "textSize":   {caption: {ru: "Шрифт", en: "Font"},          type: "int",      value: 13,  min: 6, max: 32,  export: false},
+        "textColor":  {caption: {ru: "Цвет", en: "Color"},          type: "string",   value: "#0985ff",   export: false},
+        "bgColor":    {caption: {ru: "Фон",  en: "Background"},     type: "string",   value: "#ffffff",   export: false},
+        "strColor":   {caption: {ru: "Граница", en: "Stroke"},       type: "string",  value: "#000000",   export: false},
+        "strWidth":   {caption: {ru: "Толщина", en: "Width"},       type: "int",      value: 2,           export: false},
+      })
+
+		  bundle.element = updateElement(bundle.element)    
+      function updateElement(el){    
+        let str = bundle.getParameter("strWidth")
+
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+        svg.setAttribute('width', bundle.frame.width)
+        svg.setAttribute('height', bundle.frame.height) 
+        svg.setAttribute('viewBox', `0 0 ${bundle.frame.width} ${bundle.frame.height}`) 
+        svg.setAttribute('preserveAspectRatio', 'none') 
+        svg.setAttribute('version', '1.1')
+
+        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect')
+        rect.setAttribute('stroke', bundle.getParameter("strColor"))
+			  rect.setAttribute('stroke-width', str)
+        rect.setAttribute('fill', '#ffffff')
+        rect.setAttribute('x', str)
+        rect.setAttribute('y', str)
+			  rect.setAttribute('width', (bundle.frame.width - 2 * str))
+        rect.setAttribute('height', (bundle.frame.height - 2 * str))
+        
+        const caption = document.createElementNS('http://www.w3.org/2000/svg', 'text')
+        caption.setAttribute("dominant-baseline", "middle")
+			  caption.setAttribute("text-anchor", "middle")
+        caption.setAttribute('x', '50%')
+        caption.setAttribute('y', '50%')
+        caption.style.fontSize = "13px"
+        caption.textContent = ""
+
+        svg.appendChild(rect)
+        svg.appendChild(caption)
+			
+        el.appendChild(svg)
+			  el.classList.add("element-holder")
+			  
+        function handleResizeElement(e){
+          
+          let w=0, h=0
+          let str = bundle.getParameter("strWidth")
+          if (e instanceof VFrame) {
+            w = e.width
+            h = e.height
+          } else {
+            w = el.offsetWidth
+            h = el.offsetHeight
+          }
+          svg.setAttribute('width', w)
+          svg.setAttribute('height', h) 
+          svg.setAttribute('viewBox', `0 0 ${w} ${h}`) 
+
+          rect.setAttribute('width', (w - 2 * str))
+          rect.setAttribute('height', (h - 2 * str))
+        }
+
+        el.onresize = handleResizeElement
+        
+        el.configure = function(options) {
+          let bgColor = bundle.getParameter("bgColor")
+          
+          let txtCaption = bundle.getParameter("caption")
+          let textSize = bundle.getParameter("textSize")
+          let textColor = bundle.getParameter("textColor")
+          
+          let strColor = bundle.getParameter("strColor")
+          let strWidth = bundle.getParameter("strWidth")
+
+          rect.setAttribute('fill', bgColor)
+          rect.setAttribute('stroke', strColor)
+			    rect.setAttribute('stroke-width', strWidth)
+
+          caption.style.fontSize = textSize + 'px'  
+          caption.setAttribute('fill', textColor)
+          caption.textContent = txtCaption
+          
+          
+        }
+        return el
+      }
+    }
+    configure(){
+      super.configure()
+		  let bundle = this
+		  if (bundle.element) bundle.element.configure()
+		}
+}

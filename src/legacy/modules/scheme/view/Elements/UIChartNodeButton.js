@@ -68,7 +68,7 @@ export default class UIChartNodeButton extends UIChartNode {
             new VInvoice(bundle.target, InvoiceType.PRESS, null)
           )
       })
-      el.appendChild(node)
+      el.append(node)
       return el
     }
   }

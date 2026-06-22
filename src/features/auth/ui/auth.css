@@ -86,6 +86,13 @@
   font-weight: 700;
 }
 
+.auth-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
 .auth-account__text {
   display: flex;
   flex-direction: column;
@@ -473,4 +480,113 @@
   .auth-email-row .auth-back-button {
     animation: none;
   }
+}
+
+.auth-access-description {
+  max-width: 480px;
+  margin: 0 auto 20px;
+  padding: 14px 18px;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 22%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--color-primary) 7%, var(--color-surface));
+  color: var(--color-text-muted);
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.auth-access-description::first-line {
+  color: var(--color-text);
+}
+
+.auth-access-description {
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.auth-access-header {
+  position: relative;
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.auth-access-header .auth-title {
+  flex: 1;
+  margin: 0;
+  padding-right: 52px;
+  color: var(--color-primary);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.auth-access-header .auth-back-button {
+  margin: 0;
+}
+
+.auth-input--invalid {
+  border-color: var(--color-danger);
+}
+
+.auth-field-error {
+  display: block;
+  margin: -2px 10px 8px;
+  color: var(--color-danger);
+  font-size: 13px;
+}
+
+.auth-password-strength {
+  margin: 4px 4px 12px;
+}
+
+.auth-password-strength__track {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-surface-muted);
+}
+
+.auth-password-strength__track span {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-danger);
+  transition:
+    width 240ms ease,
+    background-color 240ms ease;
+}
+
+.auth-password-strength[data-strength='1'] .auth-password-strength__track span {
+  width: 25%;
+}
+
+.auth-password-strength[data-strength='2'] .auth-password-strength__track span {
+  width: 50%;
+  background: #e6a323;
+}
+
+.auth-password-strength[data-strength='3'] .auth-password-strength__track span {
+  width: 75%;
+  background: var(--color-primary);
+}
+
+.auth-password-strength[data-strength='4'] .auth-password-strength__track span {
+  width: 100%;
+  background: var(--color-success);
+}
+
+.auth-password-strength__text {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.auth-password-strength__text strong {
+  color: var(--color-text);
 }

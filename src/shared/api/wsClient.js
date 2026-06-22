@@ -3,6 +3,7 @@ const DEFAULT_TIMEOUT = 15000
 let socket = null
 let socketPromise = null
 const listeners = new Map()
+const eventListeners = new Map()
 
 function createListenerId() {
   return `func.${Date.now()}_${Math.random().toString(16).slice(2)}`
@@ -41,6 +42,9 @@ function getSocket() {
           listeners.delete(event.listener)
         }
       }
+      const callbacks = eventListeners.get(event.type)
+
+      callbacks?.forEach((callback) => callback(event))
     })
 
     nextSocket.addEventListener(
@@ -92,4 +96,22 @@ export async function wsQuery(type, data, timeout = DEFAULT_TIMEOUT) {
 
     ws.send(JSON.stringify(request))
   })
+}
+
+export function subscribeWsEvent(type, callback) {
+  if (!eventListeners.has(type)) {
+    eventListeners.set(type, new Set())
+  }
+
+  eventListeners.get(type).add(callback)
+
+  return () => {
+    const callbacks = eventListeners.get(type)
+
+    callbacks?.delete(callback)
+
+    if (!callbacks?.size) {
+      eventListeners.delete(type)
+    }
+  }
 }

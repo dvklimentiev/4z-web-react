@@ -8,6 +8,8 @@ import eyeClosedIcon from '../../../assets/img/svg/eye-closed.svg'
 import userIcon from '../../../assets/img/svg/user.svg'
 import adminIcon from '../../../assets/img/svg/admin.svg'
 import backIcon from '../../../assets/img/svg/stroke-back.svg'
+import RecoveryPasswordForm from './RecoveryPasswordForm'
+import RegistrationForm from './RegistrationForm'
 
 import {
   saveAuthData,
@@ -52,6 +54,7 @@ export default function LoginForm() {
   const canShowPassword = Boolean(selectedAccount || login.trim())
   const [isLoading, setIsLoading] = useState(false)
   const [authMode, setAuthMode] = useState('user')
+  const [accessView, setAccessView] = useState('login')
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
@@ -205,6 +208,42 @@ export default function LoginForm() {
     setIsPasswordShown(false)
   }
 
+  function handleAccessBack() {
+    setAccessView('login')
+  }
+
+  function handleRecoverySuccess(email) {
+    setSelectedAccount(null)
+    setLogin(email)
+    setPassword('')
+    setView('email')
+    setAccessView('login')
+    setModalText('Пароль успешно изменён')
+  }
+
+  function handleRegistrationSuccess(account) {
+    setAuthMode('user')
+    setAccounts(getLocalAccounts())
+    setSelectedAccount(null)
+    setLogin(account.login)
+    setPassword(account.password)
+    setView('email')
+    setAccessView('login')
+    setModalText('Аккаунт успешно создан')
+  }
+
+  function getAccountAvatar(account) {
+    if (!account) {
+      return ''
+    }
+
+    const storedAccount = getAccountsByMode(authMode).find(
+      (item) => item.login === account.login,
+    )
+
+    return account.avatar || storedAccount?.avatar || ''
+  }
+
   return (
     <div className="auth-page">
       <div className="auth-logo">
@@ -212,228 +251,281 @@ export default function LoginForm() {
       </div>
 
       <div className="auth-card">
-        <form className="auth-form" onSubmit={handleSubmit}>
-          <div
-            className="auth-mode-switch"
-            data-auth-mode={authMode}
-            role="tablist"
-            aria-label="Тип входа"
-          >
-            <button
-              type="button"
-              className={
-                authMode === 'user'
-                  ? 'auth-mode-switch__item auth-mode-switch__item--active'
-                  : 'auth-mode-switch__item'
-              }
-              onClick={() => handleAuthModeChange('user')}
-            >
-              <img src={userIcon} alt="" className="auth-mode-switch__icon" />
-              <span>Пользователь</span>
-            </button>
-
-            <button
-              type="button"
-              className={
-                authMode === 'admin'
-                  ? 'auth-mode-switch__item auth-mode-switch__item--active'
-                  : 'auth-mode-switch__item'
-              }
-              onClick={() => handleAuthModeChange('admin')}
-            >
-              <img src={adminIcon} alt="" className="auth-mode-switch__icon" />
-              <span>Администратор</span>
-            </button>
-          </div>
-          <h1 className="auth-title">
-            <span key={view} className="auth-text-swap">
-              {view === 'accounts'
-                ? 'Выберите аккаунт для входа'
-                : 'Войдите, чтобы продолжить'}
-            </span>
-          </h1>
-
-          {view === 'accounts' ? (
-            <>
-              <div className="auth-accounts-list">
-                {accounts.map((account) => (
-                  <button
-                    key={account.login}
-                    type="button"
-                    className="auth-account"
-                    onClick={() => handleSelectAccount(account)}
-                  >
-                    <span className="auth-avatar">
-                      {(account.name || account.login)
-                        .slice(0, 1)
-                        .toUpperCase()}
-                    </span>
-
-                    <span className="auth-account__text">
-                      <span className="auth-account__name">
-                        {account.name || account.login}
-                      </span>
-                      <span className="auth-account__login">
-                        {account.login}
-                      </span>
-                    </span>
-                  </button>
-                ))}
-              </div>
-
-              <button
-                type="button"
-                className="auth-button"
-                onClick={handleUseAnotherAccount}
+        {accessView === 'recovery' ? (
+          <RecoveryPasswordForm
+            onBack={handleAccessBack}
+            onSuccess={handleRecoverySuccess}
+          />
+        ) : accessView === 'registration' ? (
+          <RegistrationForm
+            onBack={handleAccessBack}
+            onSuccess={handleRegistrationSuccess}
+          />
+        ) : (
+          <>
+            <form className="auth-form" onSubmit={handleSubmit}>
+              <div
+                className="auth-mode-switch"
+                data-auth-mode={authMode}
+                role="tablist"
+                aria-label="Тип входа"
               >
-                <span key="other-account" className="auth-text-swap">
-                  Другая учетная запись
+                <button
+                  type="button"
+                  className={
+                    authMode === 'user'
+                      ? 'auth-mode-switch__item auth-mode-switch__item--active'
+                      : 'auth-mode-switch__item'
+                  }
+                  onClick={() => handleAuthModeChange('user')}
+                >
+                  <img
+                    src={userIcon}
+                    alt=""
+                    className="auth-mode-switch__icon"
+                  />
+                  <span>Пользователь</span>
+                </button>
+
+                <button
+                  type="button"
+                  className={
+                    authMode === 'admin'
+                      ? 'auth-mode-switch__item auth-mode-switch__item--active'
+                      : 'auth-mode-switch__item'
+                  }
+                  onClick={() => handleAuthModeChange('admin')}
+                >
+                  <img
+                    src={adminIcon}
+                    alt=""
+                    className="auth-mode-switch__icon"
+                  />
+                  <span>Администратор</span>
+                </button>
+              </div>
+              <h1 className="auth-title">
+                <span key={view} className="auth-text-swap">
+                  {view === 'accounts'
+                    ? 'Выберите аккаунт для входа'
+                    : 'Войдите, чтобы продолжить'}
                 </span>
-              </button>
-            </>
-          ) : (
-            <>
-              {selectedAccount ? (
+              </h1>
+
+              {view === 'accounts' ? (
                 <>
+                  <div className="auth-accounts-list">
+                    {accounts.map((account) => (
+                      <button
+                        key={account.login}
+                        type="button"
+                        className="auth-account"
+                        onClick={() => handleSelectAccount(account)}
+                      >
+                        <span className="auth-avatar">
+                          {getAccountAvatar(account) ? (
+                            <img src={getAccountAvatar(account)} alt="" />
+                          ) : (
+                            (account.name || account.login)
+                              .slice(0, 1)
+                              .toUpperCase()
+                          )}
+                        </span>
+
+                        <span className="auth-account__text">
+                          <span className="auth-account__name">
+                            {account.name || account.login}
+                          </span>
+                          <span className="auth-account__login">
+                            {account.login}
+                          </span>
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+
                   <button
                     type="button"
-                    className="auth-account"
-                    onClick={handleShowAccounts}
+                    className="auth-button"
+                    onClick={handleUseAnotherAccount}
                   >
-                    <span className="auth-avatar">
-                      {(selectedAccount.name || selectedAccount.login)
-                        .slice(0, 1)
-                        .toUpperCase()}
-                    </span>
-
-                    <span className="auth-account__text">
-                      <span className="auth-account__name">
-                        {selectedAccount.name || selectedAccount.login}
-                      </span>
-                      <span className="auth-account__login">
-                        {selectedAccount.login}
-                      </span>
+                    <span key="other-account" className="auth-text-swap">
+                      Другая учетная запись
                     </span>
                   </button>
-
-                  <input
-                    value={selectedAccount.login}
-                    readOnly
-                    className="hidden"
-                    autoComplete="username"
-                  />
                 </>
               ) : (
                 <>
-                  {accounts.length > 0 ? (
-                    <div className="auth-email-row">
+                  {selectedAccount ? (
+                    <>
                       <button
                         type="button"
-                        className="auth-back-button"
-                        onClick={handleBackToAccounts}
-                        aria-label="Назад к списку учетных записей"
-                        title="Назад"
+                        className="auth-account"
+                        onClick={handleShowAccounts}
                       >
-                        <img src={backIcon} alt="" />
+                        <span className="auth-avatar">
+                          {getAccountAvatar(selectedAccount) ? (
+                            <img
+                              src={getAccountAvatar(selectedAccount)}
+                              alt=""
+                            />
+                          ) : (
+                            (selectedAccount.name || selectedAccount.login)
+                              .slice(0, 1)
+                              .toUpperCase()
+                          )}
+                        </span>
+
+                        <span className="auth-account__text">
+                          <span className="auth-account__name">
+                            {selectedAccount.name || selectedAccount.login}
+                          </span>
+                          <span className="auth-account__login">
+                            {selectedAccount.login}
+                          </span>
+                        </span>
                       </button>
 
                       <input
-                        type="email"
-                        value={login}
-                        onChange={handleLoginChange}
-                        placeholder="mail@site.com"
-                        className="auth-input auth-email-row__input"
+                        value={selectedAccount.login}
+                        readOnly
+                        className="hidden"
                         autoComplete="username"
                       />
-                    </div>
+                    </>
                   ) : (
-                    <input
-                      type="email"
-                      value={login}
-                      onChange={handleLoginChange}
-                      placeholder="mail@site.com"
-                      className="auth-input"
-                      autoComplete="username"
-                    />
+                    <>
+                      {accounts.length > 0 ? (
+                        <div className="auth-email-row">
+                          <button
+                            type="button"
+                            className="auth-back-button"
+                            onClick={handleBackToAccounts}
+                            aria-label="Назад к списку учетных записей"
+                            title="Назад"
+                          >
+                            <img src={backIcon} alt="" />
+                          </button>
+
+                          <input
+                            type="email"
+                            value={login}
+                            onChange={handleLoginChange}
+                            placeholder="mail@site.com"
+                            className="auth-input auth-email-row__input"
+                            autoComplete="username"
+                          />
+                        </div>
+                      ) : (
+                        <input
+                          type="email"
+                          value={login}
+                          onChange={handleLoginChange}
+                          placeholder="mail@site.com"
+                          className="auth-input"
+                          autoComplete="username"
+                        />
+                      )}
+                    </>
                   )}
+
+                  {canShowPassword && (
+                    <div
+                      className={
+                        isPasswordVisible
+                          ? 'auth-password-field auth-password-field--visible'
+                          : 'auth-password-field'
+                      }
+                    >
+                      <div className="auth-password-control">
+                        <input
+                          type={isPasswordShown ? 'text' : 'password'}
+                          value={password}
+                          onChange={(event) => setPassword(event.target.value)}
+                          placeholder="Пароль"
+                          className="auth-input auth-input--password"
+                          autoComplete="current-password"
+                        />
+
+                        <button
+                          type="button"
+                          className="auth-password-toggle"
+                          onMouseDown={(event) => event.preventDefault()}
+                          onClick={() => setIsPasswordShown((value) => !value)}
+                          aria-label={
+                            isPasswordShown
+                              ? 'Скрыть пароль'
+                              : 'Показать пароль'
+                          }
+                          aria-pressed={isPasswordShown}
+                          title={
+                            isPasswordShown
+                              ? 'Скрыть пароль'
+                              : 'Показать пароль'
+                          }
+                        >
+                          <img
+                            src={isPasswordShown ? eyeIcon : eyeClosedIcon}
+                            alt=""
+                            width="20"
+                            height="20"
+                          />
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    className="auth-button"
+                    disabled={isLoading}
+                  >
+                    <span
+                      key={isLoading ? 'loading' : 'login'}
+                      className="auth-text-swap"
+                    >
+                      {isLoading ? 'Авторизация...' : 'Войти'}
+                    </span>
+                  </button>
                 </>
               )}
 
-              {canShowPassword && (
-                <div
-                  className={
-                    isPasswordVisible
-                      ? 'auth-password-field auth-password-field--visible'
-                      : 'auth-password-field'
-                  }
-                >
-                  <div className="auth-password-control">
-                    <input
-                      type={isPasswordShown ? 'text' : 'password'}
-                      value={password}
-                      onChange={(event) => setPassword(event.target.value)}
-                      placeholder="Пароль"
-                      className="auth-input auth-input--password"
-                      autoComplete="current-password"
-                    />
+              {error && <div className="auth-response">{error}</div>}
+            </form>
 
-                    <button
-                      type="button"
-                      className="auth-password-toggle"
-                      onMouseDown={(event) => event.preventDefault()}
-                      onClick={() => setIsPasswordShown((value) => !value)}
-                      aria-label={
-                        isPasswordShown ? 'Скрыть пароль' : 'Показать пароль'
-                      }
-                      aria-pressed={isPasswordShown}
-                      title={
-                        isPasswordShown ? 'Скрыть пароль' : 'Показать пароль'
-                      }
-                    >
-                      <img
-                        src={isPasswordShown ? eyeIcon : eyeClosedIcon}
-                        alt=""
-                        width="20"
-                        height="20"
-                      />
-                    </button>
-                  </div>
-                </div>
+            <div className="auth-footer">
+              {authMode === 'user' && (
+                <>
+                  {/* <button
+                    type="button"
+                    className="auth-link-button"
+                    onClick={() => setAccessView('recovery')}
+                  >
+                    Восстановить доступ
+                  </button>
+
+                  <button
+                    type="button"
+                    className="auth-link-button"
+                    onClick={() => setAccessView('registration')}
+                  >
+                    Создать аккаунт
+                  </button> */}
+                </>
               )}
 
               <button
-                type="submit"
-                className="auth-button"
-                disabled={isLoading}
+                type="button"
+                className="auth-theme-toggle"
+                onClick={toggleTheme}
+                title="Theme"
               >
-                <span
-                  key={isLoading ? 'loading' : 'login'}
-                  className="auth-text-swap"
-                >
-                  {isLoading ? 'Авторизация...' : 'Войти'}
-                </span>
+                ◐
               </button>
-            </>
-          )}
-
-          {error && <div className="auth-response">{error}</div>}
-        </form>
-
-        <div className="auth-footer">
-          <a href="#">Восстановить доступ</a>
-          <a href="#">Создать аккаунт</a>
-
-          <button
-            type="button"
-            className="auth-theme-toggle"
-            onClick={toggleTheme}
-            title="Theme"
-          >
-            ◐
-          </button>
-        </div>
+            </div>
+          </>
+        )}
       </div>
-
       <Modal
         isOpen={Boolean(modalText)}
         title={modalText}

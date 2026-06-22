@@ -2,28 +2,36 @@
   height: 100%;
   display: flex;
   align-items: center;
-  padding: 5px;
+  padding: 0;
+  border-bottom: 1px solid #f0f0f0;
 }
 .picture-tools--item {
-  width: 60px;
-  height: 100%;
+  width: 80px;
+  height: 25px;
   cursor: pointer;
-  /* display: flex;
-    flex-direction: column; */
-  padding: 2px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  overflow: hidden;
+  margin-right: 2px;
 }
 .picture-tools--item:hover .item--icon {
   background-color: #f0f0f0;
   border: #999 solid 1px;
 }
 .picture-tools--item .item--header {
-  height: 16px;
+  height: 100%;
+  width: 100%;
+  align-items: center;
+  display: flex;
 }
 .picture-tools--item .item--header-caption {
   text-align: center;
   color: #999;
   font-size: 10px;
   line-height: 12px;
+  overflow-wrap: break-word;
+  padding: 0 2px;
 }
 .picture-tools--section {
   height: 100%;
@@ -31,38 +39,62 @@
   display: flex;
   flex-direction: column;
   margin-right: 2px;
+  border-right: 1px solid #f0f0f0;
+  
 }
+.picture-tools--section:not(:nth-child(1)) {
+  border-left: 1px solid #f0f0f0;
+}
+
 .picture-tools--section .section--header {
-  height: 20px;
-  background-color: #eee;
-  border-radius: 5px;
+  height: 16px;
+  background-color: #f0f0f0;
 }
 .picture-tools--section .section--body {
   height: 100%;
   display: flex;
   flex-direction: row;
+  flex-wrap: wrap;
+  overflow: hidden;
+  padding: 2px;
+}
+.picture-tools--section:nth-child(1) .section--body {
+  max-width: 360px;
+}
+.picture-tools--section:nth-child(2) .section--body {
+  max-width: 170px;
+}
+.picture-tools--section:nth-child(3) .section--body {
+  max-width: 90px;
+}
+.picture-tools--section:nth-child(4) .section--body {
+  max-width: 360px;
+}
+.picture-tools--section:nth-child(5) .section--body {
+  max-width: 90px;
 }
 .picture-tools--section .section--header-caption {
   text-align: center;
-  color: #0985ff;
-  font-size: 12px;
-  padding: 3px 10px;
-  line-height: 12px;
+  color: #999;
+  font-size: 10px;
+  padding-top: 3px;
+  line-height: 10px;
 }
 .picture-tools--item .item--input {
-  height: 26px;
-  width: 36px;
+  height: 23px;
+  width: 50px;
   border-radius: 5px;
   border: #666 solid 1px;
   margin: auto;
   font-size: 12px;
   color: #0985ff;
   text-align: center;
-  line-height: 24px;
+  line-height: 22px;
 }
 .picture-tools--item .item--icon {
-  height: 25px;
-  width: 25px;
+  height: 23px;
+  width: 23px;
+  min-width: 23px;
   border-radius: 5px;
   border: #fff solid 1px;
   margin: auto;
@@ -98,4 +130,49 @@
 }
 .picture-tools--item.export .item--icon {
   background-image: url(@/assets/img/icons/icons-data_grid.png);
+}
+.picture-tools--item.align-left .item--icon {
+  background-image: url(@/assets/img/icons/icons-align-left-60.png);
+}
+.picture-tools--item.align-top .item--icon {
+  background-image: url(@/assets/img/icons/icons-align-top-60.png);
+}
+.picture-tools--item.align-right .item--icon {
+  background-image: url(@/assets/img/icons/icons-align-right-60.png);
+}
+.picture-tools--item.align-bottom .item--icon {
+  background-image: url(@/assets/img/icons/icons-align-bottom-60.png);
+}
+.picture-tools--item.align-vertical .item--icon {
+  background-image: url(@/assets/img/icons/icons-align-vertically-30.png);
+}
+.picture-tools--item.align-horizontal .item--icon {
+  background-image: url(@/assets/img/icons/icons-align-horizontally-60.png);
+}
+.picture-tools--item.distribute-horizontal .item--icon {
+  background-image: url(@/assets/img/icons/icons-distribute-horizontal.png);
+}
+.picture-tools--item.distribute-vertical .item--icon {
+  background-image: url(@/assets/img/icons/icons-distribute-vertical.png);
+}
+.picture-tools--item.group .item--icon {
+  background-image: url(@/assets/img/icons/icons-group-objects-50.png);
+}
+.picture-tools--item.ungroup .item--icon {
+  background-image: url(@/assets/img/icons/icons-ungroup-50.png);
+}
+.picture-tools--item.undo .item--icon {
+  background-image: url(@/assets/img/icons/icons-undo.png);
+}
+.picture-tools--item.redo .item--icon {
+  background-image: url(@/assets/img/icons/icons-redo.png);
+}
+.picture-tools--item.copy .item--icon {
+  background-image: url(@/assets/img/icons/icons-copy.png);
+}
+.picture-tools--item.paste .item--icon {
+  background-image: url(@/assets/img/icons/icons-paste.png);
+}
+.picture-tools--item.remove .item--icon {
+  background-image: url(@/assets/img/icons/icons-remove.png);
 }

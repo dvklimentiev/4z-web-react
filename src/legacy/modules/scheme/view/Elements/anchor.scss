@@ -1,0 +1,53 @@
+div.holder-anchor {
+  height: 6px;
+  width: 6px;
+  border-radius: 50%;
+  position: absolute;
+  z-index: 10;
+  display: none;
+}
+div.holder-anchor._position--center {
+  left: calc(50% - 4px);
+  top: calc(50% - 4px);
+}
+
+div.holder-anchor._position--top-left {
+  top: -4px;
+  left: -4px;
+  cursor: nw-resize;
+}
+div.holder-anchor._position--top-center {
+  top: -4px;
+  left: calc(50% - 4px);
+  cursor: n-resize;
+}
+div.holder-anchor._position--top-right {
+  top: -4px;
+  right: -4px;
+  cursor: ne-resize;
+}
+div.holder-anchor._position--left-center {
+  left: -4px;
+  top: calc(50% - 4px);
+  cursor: w-resize;
+}
+div.holder-anchor._position--right-center {
+  right: -4px;
+  top: calc(50% - 4px);
+  cursor: e-resize;
+}
+div.holder-anchor._position--bottom-left {
+  bottom: -4px;
+  left: -4px;
+  cursor: sw-resize;
+}
+div.holder-anchor._position--bottom-center {
+  bottom: -4px;
+  left: calc(50% - 4px);
+  cursor: s-resize;
+}
+div.holder-anchor._position--bottom-right {
+  bottom: -4px;
+  right: -4px;
+  cursor: se-resize;
+}

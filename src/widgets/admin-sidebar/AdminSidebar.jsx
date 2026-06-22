@@ -7,20 +7,35 @@ import {
 import { wsQuery } from '../../shared/api/wsClient'
 import './adminSidebar.css'
 
+function getRoles(user) {
+  if (Array.isArray(user?.roles)) {
+    return user.roles
+  }
+
+  return String(user?.roles || '')
+    .split(',')
+    .map((role) => role.trim())
+    .filter(Boolean)
+}
+
+function isSuperAdmin(user) {
+  return getRoles(user).includes('super')
+}
+
 const menuItems = [
-  { label: 'Профили', to: '/admin/profiles' },
+  { label: 'Профиль', to: '/admin/profiles' },
   { label: 'Датчики', to: '/admin/sensors' },
   { label: 'Оборудование', to: '/admin/equipment' },
   { label: 'Пользователи', to: '/admin/users' },
-  { label: 'Организации', to: '/admin/organizations' },
+  { label: 'Организации', to: '/admin/organizations', superOnly: true },
   { label: 'Журнал безопасности', to: '/admin/security-log' },
   { label: 'Настройки', to: '/admin/settings' },
 ]
 
-export default function AdminSidebar() {
+export default function AdminSidebar({ authData: authDataProp }) {
   const navigate = useNavigate()
 
-  const authData = getAdminAuthData()
+  const authData = authDataProp ?? getAdminAuthData()
   const adminName = authData?.user?.name || authData?.login || 'Администратор'
   const adminEmail =
     authData?.user?.email || authData?.user?.login || authData?.login || ''
@@ -75,19 +90,21 @@ export default function AdminSidebar() {
       </div>
 
       <nav className="admin-sidebar__nav">
-        {menuItems.map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            className={({ isActive }) =>
-              isActive
-                ? 'admin-sidebar__link admin-sidebar__link--active'
-                : 'admin-sidebar__link'
-            }
-          >
-            {item.label}
-          </NavLink>
-        ))}
+        {menuItems
+          .filter((item) => !item.superOnly || isSuperAdmin(authData?.user))
+          .map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              className={({ isActive }) =>
+                isActive
+                  ? 'admin-sidebar__link admin-sidebar__link--active'
+                  : 'admin-sidebar__link'
+              }
+            >
+              {item.label}
+            </NavLink>
+          ))}
       </nav>
 
       <div className="admin-sidebar__footer">
