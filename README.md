@@ -1,16 +1,49 @@
-# React + Vite
+# 4Z React App
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Веб-приложение на React и Vite.
 
-Currently, two official plugins are available:
+## Требования
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Node.js 20.19+ или 22.12+
+- npm
 
-## React Compiler
+## Установка
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+git clone https://github.com/1lyushken/4Z-react-app.git
+cd 4Z-react-app
+npm ci
+```
 
-## Expanding the ESLint configuration
+## Настройка окружения
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Создайте файл `.env` в корне проекта:
+
+```env
+VITE_WS_URL=ws://localhost:8080
+```
+
+Укажите актуальный адрес WebSocket-сервера. Не добавляйте `.env` в Git.
+
+## Запуск
+
+```bash
+npm run dev
+```
+
+По умолчанию приложение доступно по адресу:
+
+```text
+http://localhost:5173
+```
+
+## Доступные команды
+
+```bash
+npm run dev      # запуск в режиме разработки
+npm run build    # создание production-сборки
+npm run preview  # просмотр production-сборки
+npm run lint     # проверка кода ESLint
+```
+
+Готовая production-сборка создаётся в каталоге `dist`.
