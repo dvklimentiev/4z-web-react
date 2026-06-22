@@ -28,7 +28,7 @@ export default class UIChartElementBreaker extends UIChartNode {
 
       svg.appendChild(el.it)
 
-      el.appendChild(svg)
+      el.append(svg)
       el.classList.add("element-holder")
       el.style.width = 30 + 'px'
       el.style.height = 50 + 'px'

@@ -4,6 +4,7 @@ import UISchemeDetailViewerView from 'Modules/scheme/view/SchemeDetailViewerView
 import { GChartRes } from 'Modules/scheme/model/res/index.js'
 import UIElementsSVGLibraly from 'Modules/scheme/view/ElementsSVGLibraly/index.js'
 import { fetchCurrentSchemeValues } from '../api/schemesApi.js'
+import { subscribeWsEvent } from '../../../shared/api/wsClient.js'
 
 function parseValue(value, fallback) {
   if (value && typeof value === 'object') {
@@ -92,6 +93,32 @@ export default function SchemeViewer({ model, proxy, onEvent }) {
   }, [])
 
   useEffect(() => {
+    return subscribeWsEvent('node.onEvent', (event) => {
+      console.log('node.onEvent:', event)
+      const values = Array.isArray(event.data) ? event.data : []
+
+      const rows = values.flatMap((item) => {
+        const data = item?.__data ?? item
+        const id = String(data?.id ?? data?.parameterId ?? '')
+        const mappedRows = proxyMap[id]
+
+        if (!mappedRows) {
+          return []
+        }
+
+        return mappedRows.map((row) => ({
+          ...row,
+          value: normalizeValue(data),
+        }))
+      })
+
+      if (rows.length) {
+        viewerRef.current?.publish(rows)
+      }
+    })
+  }, [proxyMap])
+
+  useEffect(() => {
     viewerRef.current?.load(parseValue(model, '{"nodes":[]}'))
   }, [model])
 
@@ -107,23 +134,32 @@ export default function SchemeViewer({ model, proxy, onEvent }) {
       try {
         const values = await fetchCurrentSchemeValues(parameterIds)
 
+        console.log('scheme parameterIds:', parameterIds)
+        console.log('scheme values:', values)
+        console.log('scheme first value:', values[0])
+        console.log('scheme first keys:', Object.keys(values[0] || {}))
+
         if (isCancelled) {
           return
         }
 
-        const valueById = new Map(values.map((item) => [String(item.id), item]))
+        const rows = values.flatMap((item) => {
+          const id = String(item.id ?? item.parameterId ?? '')
+          const mappedRows = proxyMap[id]
 
-        const rows = parameterIds.flatMap((id) => {
-          const value = valueById.get(id)
-          const normalizedValue = value ? normalizeValue(value) : '?'
+          if (!mappedRows) {
+            return []
+          }
 
-          return proxyMap[id].map((row) => ({
+          return mappedRows.map((row) => ({
             ...row,
-            value: normalizedValue,
+            value: normalizeValue(item),
           }))
         })
 
-        viewerRef.current?.publish(rows)
+        if (rows.length) {
+          viewerRef.current?.publish(rows)
+        }
       } catch (error) {
         console.error('Не удалось обновить значения схемы', error)
       } finally {

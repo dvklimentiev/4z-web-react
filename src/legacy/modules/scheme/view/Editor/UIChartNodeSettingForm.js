@@ -66,42 +66,38 @@ export default class UIChartNodeSettingForm extends UIUserFormView {
       let lblMaintain = UIText.Label({ caption: 'Maintain proportions' })
       let inpMaintain = UISwitch.Switcher({ name: 'maintain' })
 
-      let fsetGeneral = UIForm.fieldset({ caption: 'General' })
-      fsetGeneral.classList.add('fieldset')
-      let fsetFrame = UIForm.fieldset({ caption: 'Frame' })
-      fsetFrame.classList.add('fieldset')
-      let fsetParameters = UIForm.fieldset({ caption: 'Parameters' })
-      fsetParameters.classList.add('fieldset')
-      let fsetInfo = UIForm.fieldset({ caption: 'Object Info' })
-      fsetInfo.classList.add('fieldset')
+      let fsetSettings = new UIAccordionView()
+      let mGeneral = fsetSettings.addSection({caption: 'General'})
+      let mFrame = fsetSettings.addSection({caption: 'Frame'})
+      let mParameters = fsetSettings.addSection({caption: 'Parameters'})
+      let mExportParameters = fsetSettings.addSection({caption: GChartRes.settingsForm.fieldsets.manifest.fieldsets.incoming.caption[locale]})
+      let mInvocations = fsetSettings.addSection({caption: GChartRes.settingsForm.fieldsets.manifest.fieldsets.outgoing.caption[locale]})
 
-      formBody.appendChild(fsetGeneral)
-      formBody.appendChild(fsetParameters)
-      formBody.appendChild(fsetFrame)
-      formBody.appendChild(fsetInfo)
+      mGeneral.expand()
+      mFrame.expand()
+      mParameters.expand()
+      mExportParameters.expand()
+      mInvocations.expand()
 
-      fsetGeneral.appendChild(wrapNode([lblType, inpType], 'setting-field'))
-
-      fsetFrame.appendChild(wrapNode([lblX, inpX], 'setting-field'))
-      fsetFrame.appendChild(wrapNode([lblY, inpY], 'setting-field'))
-
-      fsetFrame.appendChild(wrapNode([lblWidth, inpWidth], 'setting-field'))
-      fsetFrame.appendChild(wrapNode([lblHeight, inpHeight], 'setting-field'))
-
-      fsetFrame.appendChild(wrapNode([lblMaintain, inpMaintain], 'setting-field'))
+      formBody.appendChild(fsetSettings.element)
+      
+      mGeneral.addSubView(wrapNode([lblType, inpType], 'setting-field'))
+      mFrame.addSubView(wrapNode([lblX, inpX], 'setting-field'))
+      mFrame.addSubView(wrapNode([lblY, inpY], 'setting-field'))
+      mFrame.addSubView(wrapNode([lblWidth, inpWidth], 'setting-field'))
+      mFrame.addSubView(wrapNode([lblHeight, inpHeight], 'setting-field'))
+      mFrame.addSubView(wrapNode([lblMaintain, inpMaintain], 'setting-field'))
 
       elementBound.addEventListener('change', function (e) {
         bundle.emit('update', _toData(elementBound))
         e.preventDefault()
         return false
       })
-
       elementBound.addEventListener('submit', function (e) {
         bundle.emit('update', _toData(elementBound))
         e.preventDefault()
         return false
       })
-
       function _toData(form) {
         let data = UIForm.toObject(form, (key) => ~['type'].indexOf(key))
         data.frame = UIForm.toObject(form, (key) => ~['x', 'y', 'width', 'height', 'maintain'].indexOf(key))
@@ -111,7 +107,6 @@ export default class UIChartNodeSettingForm extends UIUserFormView {
         )
         return data
       }
-
       elementBound.configure = function (node) {
         if (node instanceof UIChartNode) {
           let parameters = node.parameters
@@ -148,14 +143,9 @@ export default class UIChartNodeSettingForm extends UIUserFormView {
               break
             }
 
-            fsetParameters.appendChild(wrapNode([lblFeld, inpFeld], "setting-field"))
+            mParameters.addSubView(wrapNode([lblFeld, inpFeld], "setting-field"))
           })
 
-
-          let manifest = new UIAccordionView()
-          let mParams = manifest.addSection({caption: GChartRes.settingsForm.fieldsets.manifest.fieldsets.incoming.caption[locale]})
-          let mInvocations = manifest.addSection({caption: GChartRes.settingsForm.fieldsets.manifest.fieldsets.outgoing.caption[locale]})
-          fsetInfo.appendChild(manifest.element)
 
           Object.keys(parameters).forEach((key, index)=>{
             let param = parameters[key]
@@ -163,7 +153,7 @@ export default class UIChartNodeSettingForm extends UIUserFormView {
             let lblInfoKey = UIText.Label({caption: key})
             let lblInfoType = UIText.Label({caption: param.type})
             
-            mParams.addSubView(wrapNode([lblInfoName, lblInfoKey, lblInfoType], "manifest-field"))
+            mExportParameters.addSubView(wrapNode([lblInfoName, lblInfoKey, lblInfoType], "manifest-field"))
           })
           
           Object.keys(invocations).forEach(key =>{
@@ -174,9 +164,6 @@ export default class UIChartNodeSettingForm extends UIUserFormView {
 
             mInvocations.addSubView(wrapNode([lblInfoName, lblInfoKey, lblInfoType], "manifest-field"))
           })
-
-          mParams.expand()
-          mInvocations.expand()
         }
       }
       elementBound.setFrame = function(data){

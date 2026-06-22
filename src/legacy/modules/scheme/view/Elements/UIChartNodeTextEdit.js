@@ -18,7 +18,7 @@ export default class UIChartNodeTextEdit extends UIChartNode {
 
     function updateElement(el) {
       const node = UIText.editText({ name: name })
-      el.appendChild(node)
+      el.append(node)
       node.addEventListener("change", e => {
         let data = Object()
         data[bundle.target.name] = node.getText()

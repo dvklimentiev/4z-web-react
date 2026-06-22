@@ -26,7 +26,7 @@ export default class UIChartElementCablineps extends UIChartNode {
 
       svg.appendChild(elemment)
 
-      el.appendChild(svg)
+      el.append(svg)
       el.classList.add("element-holder")
       el.style.width = 104 + 'px'
       el.style.height = 8 + 'px'

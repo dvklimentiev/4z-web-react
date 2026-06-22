@@ -34,7 +34,7 @@ export default class UIChartElementPulloutbreaker extends UIChartNode {
       Control.setAttribute('href', '#ptrolley')
       el.Control = svg.appendChild(Control)
 
-      el.appendChild(svg)
+      el.append(svg)
       el.classList.add("equipment-holder")
       el.style.width = 60 + 'px'
       el.style.height = 119 + 'px'

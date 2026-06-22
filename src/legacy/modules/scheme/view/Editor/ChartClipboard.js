@@ -18,8 +18,8 @@ export default class ChartClipboard {
 
       Object.seal(bundle)
     }
-    write(a) {
-      if (a instanceof UIChartNode) this.items.push(a)
+    write(val) {
+      this.items.push(val)
     }
     read() {
       return this.items.slice(-1).pop()

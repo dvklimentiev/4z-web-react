@@ -25,7 +25,7 @@ export default class UIChartNodeRealtimeGraphView extends UIChartNode {
       // chart.style.border = '2px solid #0985FF'
       chart.style.borderRadius = '10px'
 
-      el.appendChild(chart)
+      el.append(chart)
       el.configure = function (config) {
         if (!(config instanceof Object)) return
         bound.onMessage(config.parameterValue)

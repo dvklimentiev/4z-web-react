@@ -1,0 +1,223 @@
+import { GChartRes } from '../../model/res'
+import UIChartNode from '../../view/Elements/UIChartNode.js'
+import UIUserFormView from 'UIKit/UserFormView/UIUserFormView.js'
+import UIText from 'UIKit/Text'
+import Preferences from 'Lib/preferences/index.js'
+import UISwitch from 'UIKit/Switch'
+import UIForm from 'UIKit/Form'
+import UIAccordionView from 'UIKit/AccordionView/UIAccordionView.js'
+import { wrapNode } from '@/helpers/utils/index.js'
+
+import '../main.scss'
+import './editor.scss'
+
+export default class UIChartNodeSettingForm extends UIUserFormView {
+  constructor(data, locale) {
+    super()
+    let bundle = this
+
+    bundle.element = new ElementForm(data)
+    // bundle.configure = function (data) {
+    //   bundle.element.setData(data)
+    // }
+    bundle.afterUpdate = function (e) {
+      bundle.element.afterUpdate(e)
+    }
+    function ElementForm(data) {
+      let elementBound = UIForm.create({ name: 'nodeSetting' })
+      elementBound.classList.add('form--right-setting')
+
+      let formHeader = document.createElement('div')
+      formHeader.classList.add('form-header')
+      elementBound.appendChild(formHeader)
+      let _title = document.createElement('h3')
+      _title.classList.add('settings--h3')
+      _title.innerHTML = GChartRes.settingsForm.caption[locale]
+      formHeader.appendChild(_title)
+
+      let formBody = document.createElement('div')
+      formBody.classList.add('form-body')
+      elementBound.appendChild(formBody)
+
+      let formFooter = document.createElement('div')
+      formFooter.classList.add('form-footer')
+
+      elementBound.appendChild(formFooter)
+
+      let lblName = UIText.Label({ caption: 'Name' })
+      let inpName = UIText.editText({ name: 'name' })
+
+      let lblType = UIText.Label({ caption: 'Type' })
+      let inpType = UIText.editText({ name: 'type' })
+      inpType.disable()
+
+      let lblX = UIText.Label({ caption: 'X:' })
+      let inpX = UIText.editNumber({ name: 'x', max: 2000 })
+
+      let lblY = UIText.Label({ caption: 'Y:' })
+      let inpY = UIText.editNumber({ name: 'y', max: 2000 })
+
+      let lblWidth = UIText.Label({ caption: 'Width:' })
+      let inpWidth = UIText.editNumber({ name: 'width', max: 2000 })
+
+      let lblHeight = UIText.Label({ caption: 'Height:' })
+      let inpHeight = UIText.editNumber({ name: 'height', max: 2000 })
+
+      let lblMaintain = UIText.Label({ caption: 'Maintain proportions' })
+      let inpMaintain = UISwitch.Switcher({ name: 'maintain' })
+
+      let fsetGeneral = UIForm.fieldset({ caption: 'General' })
+      fsetGeneral.classList.add('fieldset')
+      let fsetFrame = UIForm.fieldset({ caption: 'Frame' })
+      fsetFrame.classList.add('fieldset')
+      let fsetParameters = UIForm.fieldset({ caption: 'Parameters' })
+      fsetParameters.classList.add('fieldset')
+      let fsetInfo = UIForm.fieldset({ caption: 'Object Info' })
+      fsetInfo.classList.add('fieldset')
+
+      formBody.appendChild(fsetGeneral)
+      formBody.appendChild(fsetParameters)
+      formBody.appendChild(fsetFrame)
+      formBody.appendChild(fsetInfo)
+
+      fsetGeneral.appendChild(wrapNode([lblType, inpType], 'setting-field'))
+
+      fsetFrame.appendChild(wrapNode([lblX, inpX], 'setting-field'))
+      fsetFrame.appendChild(wrapNode([lblY, inpY], 'setting-field'))
+
+      fsetFrame.appendChild(wrapNode([lblWidth, inpWidth], 'setting-field'))
+      fsetFrame.appendChild(wrapNode([lblHeight, inpHeight], 'setting-field'))
+
+      fsetFrame.appendChild(wrapNode([lblMaintain, inpMaintain], 'setting-field'))
+
+      elementBound.addEventListener('change', function (e) {
+        bundle.emit('update', _toData(elementBound))
+        e.preventDefault()
+        return false
+      })
+
+      elementBound.addEventListener('submit', function (e) {
+        bundle.emit('update', _toData(elementBound))
+        e.preventDefault()
+        return false
+      })
+
+      function _toData(form) {
+        let data = UIForm.toObject(form, (key) => ~['type'].indexOf(key))
+        data.frame = UIForm.toObject(form, (key) => ~['x', 'y', 'width', 'height', 'maintain'].indexOf(key))
+        data.parameters = UIForm.toObject(
+          form,
+          (key) => !~['type', 'x', 'y', 'width', 'height', 'maintain'].indexOf(key),
+        )
+        return data
+      }
+
+      elementBound.configure = function (node) {
+        if (node instanceof UIChartNode) {
+          let parameters = node.parameters
+          let invocations = node.invocations
+         
+          inpType.setText(node.type)
+
+          Object.keys(parameters).forEach((key, index)=>{
+            let param = parameters[key]
+            let lblFeld = UIText.Label({caption: param.caption[locale]}) 
+            let inpFeld = null
+            
+            switch(param.type) {
+              case "boolean":
+                inpFeld = UISwitch.Switcher({name: key})
+                inpFeld.setChecked(param.value)
+              break
+              case "number":
+                inpFeld = UIText.editNumber({name: key, max: 9999})
+                inpFeld.setValue(param.value)
+              break  
+              case "int":
+                inpFeld = UIText.editNumber({name: key, max: param.max || 999, min: param.min || 0})
+                inpFeld.setValue(param.value)
+              break 
+              case "float": 
+                inpFeld = UIText.editText({name: key})
+                inpFeld.setText(param.value)
+              break
+              case "string":
+              default:
+                inpFeld = UIText.editText({name: key})
+                inpFeld.setText(param.value)
+              break
+            }
+
+            fsetParameters.appendChild(wrapNode([lblFeld, inpFeld], "setting-field"))
+          })
+
+
+          let manifest = new UIAccordionView()
+          let mParams = manifest.addSection({caption: GChartRes.settingsForm.fieldsets.manifest.fieldsets.incoming.caption[locale]})
+          let mInvocations = manifest.addSection({caption: GChartRes.settingsForm.fieldsets.manifest.fieldsets.outgoing.caption[locale]})
+          fsetInfo.appendChild(manifest.element)
+
+          Object.keys(parameters).forEach((key, index)=>{
+            let param = parameters[key]
+            let lblInfoName = UIText.Label({caption: param.caption[locale]})
+            let lblInfoKey = UIText.Label({caption: key})
+            let lblInfoType = UIText.Label({caption: param.type})
+            
+            mParams.addSubView(wrapNode([lblInfoName, lblInfoKey, lblInfoType], "manifest-field"))
+          })
+          
+          Object.keys(invocations).forEach(key =>{
+            let it = invocations[key]
+            let lblInfoName = UIText.Label({caption: key})
+            let lblInfoKey = UIText.Label({caption: ""})
+            let lblInfoType = UIText.Label({caption: it.type})
+
+            mInvocations.addSubView(wrapNode([lblInfoName, lblInfoKey, lblInfoType], "manifest-field"))
+          })
+
+          mParams.expand()
+          mInvocations.expand()
+        }
+      }
+      elementBound.setFrame = function(data){
+        if (!data) return
+        inpX.setText(data.x)
+        inpY.setText(data.y)
+        inpWidth.setText(data.width)
+        inpHeight.setText(data.height)
+        inpMaintain.setChecked(true)
+      }
+      elementBound.afterUpdate = function (e) {
+        setTimeout(function () {
+          //UIToast.showShortBottom(GRes.Form.update[Preferences.G_LOC])
+          //btnOk.loading(false)
+        }, 100)
+      }
+      if (data) elementBound.setData(data)
+      return elementBound
+    }
+  }
+  get frame() {
+    return GForm.toObject(form, key=>~["x","y","width","height","maintain"].indexOf(key))
+  }
+  set frame(data) {
+    let bundle = this
+    if (bundle.element) bundle.element.setFrame(data)
+  }
+  configure(node){
+    let bundle = this
+    if (bundle.element) bundle.element.configure(node)
+  }
+  hide() {
+    let bundle = this
+    if (bundle.element) {
+      bundle.element.classList.remove("__visible")
+    }
+  }
+  show() {
+    let bundle = this
+    if (bundle.element) {
+      bundle.element.classList.add("__visible")
+    }
+  }
+}

@@ -1,0 +1,12 @@
+.chart-node-indicator--element {
+    display: flex;
+    padding: 0 5px !important;
+    border-radius: 10px;
+    font-size: 1.5rem;
+    justify-content: center;
+    align-items: center;
+}
+.chart-node-indicator--element.disabled {
+    background-color: #fafafa !important;
+    color: #bababa !important;
+}

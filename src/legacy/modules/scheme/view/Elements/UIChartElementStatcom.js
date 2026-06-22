@@ -26,7 +26,7 @@ export default class UIChartElementStatcom extends UIChartNode {
 
       svg.appendChild(elemment)
 
-      el.appendChild(svg)
+      el.append(svg)
       el.classList.add("element-holder")
       el.style.width = 100 + 'px'
       el.style.height = 35 + 'px'

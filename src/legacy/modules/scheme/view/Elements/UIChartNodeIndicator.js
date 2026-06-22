@@ -56,7 +56,7 @@ export default class UIChartNodeIndicator extends UIChartNode {
     function updateElement(el) {
       const label = UIText.Label({ caption: text })
       label.classList.add('chart-node-indicator--element')
-      el.appendChild(label)
+      el.append(label)
       return el
     }
   }

@@ -22,7 +22,7 @@ export default class UIChartNodeLabel extends UIChartNode {
     function updateElement(el) {
       const label = UIText.Label({ caption: text })
       label.classList.add("chart-node-label--element")
-      el.appendChild(label)
+      el.append(label)
       return el
     }
   }

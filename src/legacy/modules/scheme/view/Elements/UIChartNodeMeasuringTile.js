@@ -19,7 +19,7 @@ export default class UIChartNodeMeasuringTile extends UIChartNode {
 
     function updateElement(el) {
       const tile = new UIMeasuringTileItem({ caption: text });
-      el.appendChild(tile.element)
+      el.append(tile.element)
 
 
       el.configure = function (config) {

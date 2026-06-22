@@ -13,11 +13,21 @@ import {
   saveAuthData,
   saveLocalAccount,
 } from '../../features/auth/model/authStorage'
+import GreetingModal from '../../features/greeting/ui/GreetingModal'
+import {
+  getApplicationSettings,
+  saveApplicationSettings,
+} from '../../features/settings/model/settingsStorage'
 
 export default function AppLayout() {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
   const [activeModal, setActiveModal] = useState(null)
   const [authData, setAuthData] = useState(() => getAuthData())
+  const [isGreetingOpen, setIsGreetingOpen] = useState(() => {
+    const settings = getApplicationSettings()
+
+    return !settings.togreet
+  })
 
   function handleDrawerAction(action) {
     setActiveModal(action)
@@ -77,6 +87,17 @@ export default function AppLayout() {
     setAuthData(nextAuthData)
   }
 
+  function handleGreetingClose(doNotShowAgain) {
+    if (doNotShowAgain) {
+      saveApplicationSettings({
+        ...getApplicationSettings(),
+        togreet: true,
+      })
+    }
+
+    setIsGreetingOpen(false)
+  }
+
   return (
     <div className="min-h-screen bg-[var(--color-bg)] text-[var(--color-text)]">
       <MobileNotice />
@@ -123,6 +144,7 @@ export default function AppLayout() {
           onClose={() => setActiveModal(null)}
         />
       )}
+      {isGreetingOpen && <GreetingModal onClose={handleGreetingClose} />}
     </div>
   )
 }

@@ -39,7 +39,7 @@ class UISVGGraph {
   }
   static groupAt(data) {
     let bound = this
-    if (!(data instanceof Object) || !(data.attr instanceof Object)) throw Error("Svg Group create Error: Invalid data")
+    if (!(data instanceof Object) || !(data.attr instanceof Object)) throw new Error("Svg Group create Error: Invalid data")
     let element = this.group(data.attr)
     if (data.content instanceof Array) {
       data.content.forEach(it=>{

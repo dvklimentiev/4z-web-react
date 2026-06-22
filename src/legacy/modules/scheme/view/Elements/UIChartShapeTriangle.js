@@ -18,10 +18,16 @@ export default class UIChartShapeTriangle extends UIChartNode {
             "mirror":     {caption: {ru: "Отраженрие", en: "Mirror"},   type: "boolean",  value: false,  export: false},
         })
 
-	    bundle.element = updateElement(bundle.element)    
+        bundle.redraw()
+    }
+    redraw(){
+        let bundle = this
+        bundle.element = updateElement.apply(bundle, [bundle.element])    
         function updateElement(el){
+            let bundle = this
             let str = bundle.getParameter("strWidth")
-
+            bundle.frame = new VFrame(null, null, 100, 100)
+            console.log("===>", bundle.frame)
             const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
             svg.setAttribute('width', bundle.frame.width)
             svg.setAttribute('height', bundle.frame.height) 
@@ -47,21 +53,24 @@ export default class UIChartShapeTriangle extends UIChartNode {
             svg.appendChild(polygon)
             svg.appendChild(caption)
 			
-            el.appendChild(svg)
+            el.append(svg)
 			el.classList.add("element-holder")
 			  
             function handleResizeElement(e){
                 let w=0, h=0
+
+                if (!(e instanceof VFrame)) throw new Error("Wrong value parameter")
+                w = e.width
+                h = e.height
+          
+                el.style.left = e.x + 'px'
+                el.style.top = e.y + 'px'
+                el.style.width = w + 'px'   
+                el.style.height = h + 'px'      
+          
                 let m = bundle.getParameter("mirror")
                 let str = bundle.getParameter("strWidth")
-
-                if (e instanceof VFrame) {
-                    w = e.width
-                    h = e.height
-                } else {
-                    w = el.offsetWidth
-                    h = el.offsetHeight
-                }
+                
                 svg.setAttribute('width', w)
                 svg.setAttribute('height', h) 
                 svg.setAttribute('viewBox', `0 0 ${w} ${h}`) 
@@ -97,13 +106,12 @@ export default class UIChartShapeTriangle extends UIChartNode {
 
                 _rebuild(bundle.frame.width, bundle.frame.height, strWidth, m)
             }
-
             return el
         }
     }
     configure(){
-      super.configure()
-		  let bundle = this
-		  if (bundle.element)  bundle.element.configure()
-		}
-  }
+        super.configure()
+	    let bundle = this
+		if (bundle.element)  bundle.element.configure()
+	}
+}

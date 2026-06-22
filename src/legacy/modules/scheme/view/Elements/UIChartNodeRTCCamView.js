@@ -19,7 +19,7 @@ export default class UIChartNodeRTCCamView extends UIChartNode {
 
     function updateElement(el) {
       const tile = new UIRTCCamView({ caption: text });
-      el.appendChild(tile.element)
+      el.append(tile.element)
 
 
       el.configure = function (config) {

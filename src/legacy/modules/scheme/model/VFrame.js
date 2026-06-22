@@ -1,11 +1,28 @@
 import VPoint from "./VPoint"
 
 export default class VFrame {
+  static from(obj) {
+    let bundle = this
+    return new bundle(
+      'x' in obj ? obj.x : 0,
+      'y' in obj ? obj.y : 0,
+      'width' in obj ? obj.width : 0,
+      'height' in obj ? obj.height : 0
+    )
+  }
   constructor(x, y, width, height) {
     this.x        = isNaN(parseFloat(x)) ? 0.0 : parseFloat(x)
     this.y        = isNaN(parseFloat(y)) ? 0.0 : parseFloat(y)
     this.width    = isNaN(parseFloat(width)) ? 0.0 : parseFloat(width)
     this.height   = isNaN(parseFloat(height)) ? 0.0 : parseFloat(height)
+  }
+  get data() {
+    return {
+      x: this.x,
+      y: this.y,
+      width: this.width,
+      height: this.height
+    }
   }
   get top() {
       return this.y

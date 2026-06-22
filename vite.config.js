@@ -18,6 +18,7 @@ export default defineConfig({
       Core: `${legacySrc}/core`,
       Lib: `${legacySrc}/lib`,
       GRes: `${legacySrc}/gres/index.js`,
+      Helpers: `${legacySrc}/helpers`,
     },
   },
 })
