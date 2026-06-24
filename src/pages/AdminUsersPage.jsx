@@ -10,6 +10,8 @@ import {
 } from '../features/admin-users/api/adminUsersApi'
 import './adminUsersPage.css'
 import { findAdminOrganizations } from '../features/admin-organizations/api/adminOrganizationsApi'
+import eyeIcon from '../assets/img/svg/eye.svg'
+import eyeClosedIcon from '../assets/img/svg/eye-closed.svg'
 
 function getUserId(user) {
   return user?.uId ?? user?.id
@@ -279,6 +281,11 @@ export default function AdminUsersPage() {
   const [form, setForm] = useState(() => createForm())
   const [password, setPassword] = useState('')
   const [repeatedPassword, setRepeatedPassword] = useState('')
+  const [isPasswordShown, setIsPasswordShown] = useState(false)
+  const [isRepeatedPasswordShown, setIsRepeatedPasswordShown] = useState(false)
+  const [isCreatePasswordShown, setIsCreatePasswordShown] = useState(false)
+  const [isCreateRepeatedPasswordShown, setIsCreateRepeatedPasswordShown] =
+    useState(false)
   const [isSaving, setIsSaving] = useState(false)
   const [isPasswordSaving, setIsPasswordSaving] = useState(false)
   const [result, setResult] = useState(null)
@@ -373,6 +380,8 @@ export default function AdminUsersPage() {
     setForm(createForm(user))
     setPassword('')
     setRepeatedPassword('')
+    setIsPasswordShown(false)
+    setIsRepeatedPasswordShown(false)
   }
 
   function closeUser() {
@@ -559,6 +568,8 @@ export default function AdminUsersPage() {
             ? unitId
             : '',
     })
+    setIsCreatePasswordShown(false)
+    setIsCreateRepeatedPasswordShown(false)
     setIsCreateOpen(true)
   }
 
@@ -567,6 +578,8 @@ export default function AdminUsersPage() {
   }
 
   function handleCreateChange(event) {
+    const { name, value, type, checked } = event.target
+
     if (name === 'unit') {
       setCreateFormData((current) => ({
         ...current,
@@ -574,7 +587,6 @@ export default function AdminUsersPage() {
       }))
       return
     }
-    const { name, value, type, checked } = event.target
 
     setCreateFormData((current) => ({
       ...current,
@@ -586,7 +598,6 @@ export default function AdminUsersPage() {
             : value,
     }))
   }
-
   async function handleCreateSubmit(event) {
     event.preventDefault()
 
@@ -857,19 +868,63 @@ export default function AdminUsersPage() {
             className="admin-user-form__password"
             onSubmit={handlePasswordSubmit}
           >
-            <input
-              type="password"
-              placeholder="Новый пароль"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-            />
+            <div className="admin-user-form__password-control">
+              <input
+                type={isPasswordShown ? 'text' : 'password'}
+                placeholder="Новый пароль"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+              />
 
-            <input
-              type="password"
-              placeholder="Повторите пароль"
-              value={repeatedPassword}
-              onChange={(event) => setRepeatedPassword(event.target.value)}
-            />
+              <button
+                type="button"
+                className="admin-user-form__password-toggle"
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => setIsPasswordShown((value) => !value)}
+                aria-label={
+                  isPasswordShown ? 'Скрыть пароль' : 'Показать пароль'
+                }
+                aria-pressed={isPasswordShown}
+                title={isPasswordShown ? 'Скрыть пароль' : 'Показать пароль'}
+              >
+                <img
+                  src={isPasswordShown ? eyeIcon : eyeClosedIcon}
+                  alt=""
+                  width="20"
+                  height="20"
+                />
+              </button>
+            </div>
+
+            <div className="admin-user-form__password-control">
+              <input
+                type={isRepeatedPasswordShown ? 'text' : 'password'}
+                placeholder="Повторите пароль"
+                value={repeatedPassword}
+                onChange={(event) => setRepeatedPassword(event.target.value)}
+              />
+
+              <button
+                type="button"
+                className="admin-user-form__password-toggle"
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => setIsRepeatedPasswordShown((value) => !value)}
+                aria-label={
+                  isRepeatedPasswordShown ? 'Скрыть пароль' : 'Показать пароль'
+                }
+                aria-pressed={isRepeatedPasswordShown}
+                title={
+                  isRepeatedPasswordShown ? 'Скрыть пароль' : 'Показать пароль'
+                }
+              >
+                <img
+                  src={isRepeatedPasswordShown ? eyeIcon : eyeClosedIcon}
+                  alt=""
+                  width="20"
+                  height="20"
+                />
+              </button>
+            </div>
 
             <button type="submit" disabled={isPasswordSaving}>
               {isPasswordSaving ? 'Сохранение...' : 'Сменить пароль'}
@@ -939,22 +994,80 @@ export default function AdminUsersPage() {
 
               <label>
                 Пароль
-                <input
-                  type="password"
-                  name="password"
-                  value={createFormData.password}
-                  onChange={handleCreateChange}
-                />
+                <div className="admin-user-form__password-control">
+                  <input
+                    type={isCreatePasswordShown ? 'text' : 'password'}
+                    name="password"
+                    value={createFormData.password}
+                    onChange={handleCreateChange}
+                  />
+
+                  <button
+                    type="button"
+                    className="admin-user-form__password-toggle"
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => setIsCreatePasswordShown((value) => !value)}
+                    aria-label={
+                      isCreatePasswordShown
+                        ? 'Скрыть пароль'
+                        : 'Показать пароль'
+                    }
+                    aria-pressed={isCreatePasswordShown}
+                    title={
+                      isCreatePasswordShown
+                        ? 'Скрыть пароль'
+                        : 'Показать пароль'
+                    }
+                  >
+                    <img
+                      src={isCreatePasswordShown ? eyeIcon : eyeClosedIcon}
+                      alt=""
+                      width="20"
+                      height="20"
+                    />
+                  </button>
+                </div>
               </label>
 
               <label>
                 Повторите пароль
-                <input
-                  type="password"
-                  name="repeatedPassword"
-                  value={createFormData.repeatedPassword}
-                  onChange={handleCreateChange}
-                />
+                <div className="admin-user-form__password-control">
+                  <input
+                    type={isCreateRepeatedPasswordShown ? 'text' : 'password'}
+                    name="repeatedPassword"
+                    value={createFormData.repeatedPassword}
+                    onChange={handleCreateChange}
+                  />
+
+                  <button
+                    type="button"
+                    className="admin-user-form__password-toggle"
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() =>
+                      setIsCreateRepeatedPasswordShown((value) => !value)
+                    }
+                    aria-label={
+                      isCreateRepeatedPasswordShown
+                        ? 'Скрыть пароль'
+                        : 'Показать пароль'
+                    }
+                    aria-pressed={isCreateRepeatedPasswordShown}
+                    title={
+                      isCreateRepeatedPasswordShown
+                        ? 'Скрыть пароль'
+                        : 'Показать пароль'
+                    }
+                  >
+                    <img
+                      src={
+                        isCreateRepeatedPasswordShown ? eyeIcon : eyeClosedIcon
+                      }
+                      alt=""
+                      width="20"
+                      height="20"
+                    />
+                  </button>
+                </div>
               </label>
 
               <label className="admin-user-form__checkbox">

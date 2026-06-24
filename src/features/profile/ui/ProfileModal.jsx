@@ -4,6 +4,8 @@ import './profile.css'
 import { changeUserPassword, updateUserProfile } from '../api/profileApi'
 import CompanyProfileForm from './CompanyProfileForm'
 import ProfileResultModal from './ProfileResultModal'
+import eyeIcon from '../../../assets/img/svg/eye.svg'
+import eyeClosedIcon from '../../../assets/img/svg/eye-closed.svg'
 
 function resizeAvatar(file) {
   return new Promise((resolve, reject) => {
@@ -67,6 +69,8 @@ export default function ProfileModal({
   const [isPasswordOpen, setIsPasswordOpen] = useState(false)
   const [password, setPassword] = useState('')
   const [repeatedPassword, setRepeatedPassword] = useState('')
+  const [isPasswordShown, setIsPasswordShown] = useState(false)
+  const [isRepeatedPasswordShown, setIsRepeatedPasswordShown] = useState(false)
   const [isPasswordSaving, setIsPasswordSaving] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
   const [result, setResult] = useState(null)
@@ -180,6 +184,8 @@ export default function ProfileModal({
       setPassword('')
       setRepeatedPassword('')
       setIsPasswordOpen(false)
+      setIsPasswordShown(false)
+      setIsRepeatedPasswordShown(false)
       setResult({ type: 'success' })
     } catch (requestError) {
       setResult({
@@ -275,21 +281,73 @@ export default function ProfileModal({
                   className="profile-modal__password"
                   onSubmit={handlePasswordSubmit}
                 >
-                  <input
-                    type="password"
-                    placeholder="Новый пароль"
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                  />
+                  <div className="profile-modal__password-control">
+                    <input
+                      type={isPasswordShown ? 'text' : 'password'}
+                      placeholder="Новый пароль"
+                      value={password}
+                      onChange={(event) => setPassword(event.target.value)}
+                    />
 
-                  <input
-                    type="password"
-                    placeholder="Повторите пароль"
-                    value={repeatedPassword}
-                    onChange={(event) =>
-                      setRepeatedPassword(event.target.value)
-                    }
-                  />
+                    <button
+                      type="button"
+                      className="profile-modal__password-eye"
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => setIsPasswordShown((value) => !value)}
+                      aria-label={
+                        isPasswordShown ? 'Скрыть пароль' : 'Показать пароль'
+                      }
+                      aria-pressed={isPasswordShown}
+                      title={
+                        isPasswordShown ? 'Скрыть пароль' : 'Показать пароль'
+                      }
+                    >
+                      <img
+                        src={isPasswordShown ? eyeIcon : eyeClosedIcon}
+                        alt=""
+                        width="20"
+                        height="20"
+                      />
+                    </button>
+                  </div>
+
+                  <div className="profile-modal__password-control">
+                    <input
+                      type={isRepeatedPasswordShown ? 'text' : 'password'}
+                      placeholder="Повторите пароль"
+                      value={repeatedPassword}
+                      onChange={(event) =>
+                        setRepeatedPassword(event.target.value)
+                      }
+                    />
+
+                    <button
+                      type="button"
+                      className="profile-modal__password-eye"
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() =>
+                        setIsRepeatedPasswordShown((value) => !value)
+                      }
+                      aria-label={
+                        isRepeatedPasswordShown
+                          ? 'Скрыть пароль'
+                          : 'Показать пароль'
+                      }
+                      aria-pressed={isRepeatedPasswordShown}
+                      title={
+                        isRepeatedPasswordShown
+                          ? 'Скрыть пароль'
+                          : 'Показать пароль'
+                      }
+                    >
+                      <img
+                        src={isRepeatedPasswordShown ? eyeIcon : eyeClosedIcon}
+                        alt=""
+                        width="20"
+                        height="20"
+                      />
+                    </button>
+                  </div>
 
                   <button type="submit" disabled={isPasswordSaving}>
                     {isPasswordSaving ? 'Сохранение...' : 'Сохранить пароль'}
@@ -299,7 +357,11 @@ export default function ProfileModal({
               <div className="profile-modal__footer-actions">
                 <button
                   type="button"
-                  onClick={() => setIsPasswordOpen((value) => !value)}
+                  onClick={() => {
+                    setIsPasswordOpen((value) => !value)
+                    setIsPasswordShown(false)
+                    setIsRepeatedPasswordShown(false)
+                  }}
                 >
                   {isPasswordOpen ? 'Скрыть пароль' : 'Изменить пароль'}
                 </button>

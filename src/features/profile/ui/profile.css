@@ -71,6 +71,46 @@
   font: inherit;
 }
 
+.profile-modal__password-control {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.profile-modal__password-control input {
+  padding-right: 44px;
+}
+
+.profile-modal__password-eye {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  display: flex;
+  width: 24px;
+  height: 24px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.profile-modal__password-eye img {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+[data-theme='dark'] .profile-modal__password-eye img {
+  filter: brightness(0) invert(1);
+}
+
+.profile-modal__password-eye:focus {
+  outline: none;
+}
+
 .profile-modal__fields input:focus,
 .profile-modal__password input:focus {
   border-color: var(--color-primary);
@@ -102,12 +142,12 @@
   background: var(--color-surface-hover);
 }
 
-.profile-modal__password button {
+.profile-modal__password > button {
   grid-column: 1 / -1;
   justify-self: end;
 }
 
-.profile-modal__password button,
+.profile-modal__password > button,
 .profile-modal__actions button {
   padding: 10px 20px;
   border: 1px solid var(--color-primary);
