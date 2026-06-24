@@ -380,16 +380,15 @@ export default function AdminUsersPage() {
   }
 
   function handleChange(event) {
+    const { name, value, type, checked } = event.target
+
     if (name === 'unit') {
       setForm((current) => ({
         ...current,
         unit: value,
-        company: getOrganizationName(organizations, value, current.company),
       }))
       return
     }
-
-    const { name, value, type, checked } = event.target
 
     setForm((current) => ({
       ...current,
@@ -479,7 +478,6 @@ export default function AdminUsersPage() {
       String(form.unit) !== String(savedForm.unit)
     ) {
       attr.unit = Number(form.unit)
-      attr.company = getOrganizationName(organizations, form.unit, form.company)
     }
 
     if (nextPhone !== savedPhone) {
