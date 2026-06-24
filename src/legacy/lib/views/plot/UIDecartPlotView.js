@@ -20,25 +20,120 @@ export default class UIDecartPlotView extends UIPlotView {
         font: '10px Arial',
         lim: { min: 0, max: 100 },
       },
+      limits: {
+        min: null,
+        max: null,
+        med: null,
+      },
     })
     bundle._data = []
     function updatePlotArea(element) {
       let bundle = this
       let step = bundle.config.step
       let context = element.getContext('2d')
-      element.getX = (x) => {
+      function getX(x) {
         return (
           bundle.plottingArea.x0 +
           Math.abs(x - bundle.config.axisX.lim.min) * bundle.scaleX
         )
       }
-      element.getY = (y) => {
+      function getY(y) {
         let coordY =
           bundle.plottingArea.y0 +
           (bundle.config.axisY.lim.min - y) * bundle.scaleY
         return coordY
       }
-
+      element.drawAxes = (config = {}) => {
+        //Ось X
+        element.drawAxie(
+          config.padding.left - 1,
+          config.height - config.padding.bottom,
+          config.width - config.padding.right,
+          config.height - config.padding.bottom,
+          '#000000',
+          1.0,
+        )
+        //Ось Y
+        element.drawAxie(
+          config.padding.left,
+          config.padding.top,
+          config.padding.left,
+          config.height - config.padding.bottom + 1,
+          '#000000',
+          1.0,
+        )
+      }
+      element.drawDashAxie = (x0, y0, x1, y1, c, w) => {
+        context.beginPath()
+        context.setLineDash([10, 5])
+        context.strokeStyle = c
+        context.lineWidth = w
+        context.moveTo(x0, y0)
+        context.lineTo(x1, y1)
+        context.stroke()
+        context.closePath()
+        context.setLineDash([])
+      }
+      element.drawAxie = (x0, y0, x1, y1, c, w) => {
+        context.beginPath()
+        context.strokeStyle = c
+        context.lineWidth = w
+        context.moveTo(x0, y0)
+        context.lineTo(x1, y1)
+        context.stroke()
+        context.closePath()
+      }
+      element.drawLimAxes = (config = {}) => {
+        if (config?.max) {
+          //--== MAX ==--
+          let cMaxY = getY(config.max)
+          element.drawDashAxie(
+            config.padding.left,
+            cMaxY,
+            config.width - config.padding.right,
+            cMaxY,
+            'red',
+            0.5,
+          )
+        }
+        if (config?.min) {
+          //--== MIN ==--
+          let cMinY = getY(config.min)
+          element.drawDashAxie(
+            config.padding.left,
+            cMinY,
+            config.width - config.padding.right,
+            cMinY,
+            'blue',
+            0.5,
+          )
+        }
+        if (config?.med) {
+          //--==| MEDIANE |==--
+          let cMedY = getY(config.med)
+          element.drawDashAxie(
+            config.padding.left,
+            cMedY,
+            config.width - config.padding.right,
+            cMedY,
+            'gray',
+            0.5,
+          )
+        }
+      }
+      element.drawBasal = (config = {}) => {
+        if (config?.basal) {
+          let basalY = getY(config.basal)
+          element.drawAxie(
+            config.padding.left,
+            basalY - 1.5,
+            config.width - config.padding.right,
+            basalY - 1.5,
+            'grey',
+            1.0,
+          )
+        }
+      }
       element.drawLabel = (position, config = {}) => {
         const x = position.x
         const y = position.y
@@ -48,36 +143,59 @@ export default class UIDecartPlotView extends UIPlotView {
         context.textAlign = config.align
         context.fillText(config.title, x, y) // Draw the text
       }
-      element.drawGrid = (config = {}) => {
-        context.strokeStyle = '#0aa'
-        context.lineWidth = 0.1
+      element.axisPointsLegentY = (position = {}, config = {}) => {
+        let stepY = bundle.config.stepY
+        context.fillStyle = config?.color ?? 'black'
+        context.textAlign = config?.align ?? 'center' // Center alignment to draw exactly at the new origin
+        context.textBaseline = config?.baseline ?? 'middle'
+        context.font = config?.font ?? '10px Arial'
 
-        for (
-          var i = config.padding.left;
-          i <= config.width - config.padding.right;
-          i += step
-        ) {
-          //Вертикальные
-          context.beginPath()
-          context.moveTo(i, config.padding.top)
-          context.lineTo(i, config.height - config.padding.bottom)
-          context.closePath()
-          context.stroke()
-        }
-        for (
-          var i = config.padding.bottom;
-          i <= config.height - config.padding.top;
-          i += step
-        ) {
-          //Горизонтальные
-          context.beginPath()
-          context.moveTo(config.padding.left, config.height - i)
-          context.lineTo(config.width - config.padding.right, config.height - i)
-          context.closePath()
-          context.stroke()
+        let n = Math.ceil(
+          (position.height - position.padding.top - position.padding.bottom) /
+            stepY,
+        )
+        let min = position?.min ?? 0,
+          max = position?.max ?? 100
+
+        let valStep = Math.ceil((max - min) / n)
+
+        for (var i = 0; i <= n; i++) {
+          let posX = (position.padding.left * 3) / 4
+          let val = min + i * valStep
+          let posY = getY(val)
+          if (posY > position.padding.top) {
+            context.fillText(val, posX, posY)
+          }
         }
       }
-      element.axisLegent = (position, config = {}) => {
+
+      element.axisPointsLegentX = (position = {}, config = {}) => {
+        let stepX = bundle.config.stepX
+        context.fillStyle = config?.color ?? 'black'
+        context.textAlign = config?.align ?? 'center' //Center alignment to draw exactly at the new origin
+        context.textBaseline = config?.baseline ?? 'middle'
+        context.font = config?.font ?? '10px Arial'
+
+        // let min = config?.lim?.min ?? 0,
+        // max = config?.lim?.max ?? 100
+
+        let intervals =
+          (position.width - (position.padding.left + position.padding.right)) /
+          stepX
+
+        for (var i = 1; i < bundle.currentDataFrame.length; i++) {
+          if (i % 10 == 0) {
+            //Тут мы будем проводить страшную проверку координаты X
+            //Что это? Строка, число или дата?
+            let x = bundle.currentDataFrame[i]?.x
+            let valX = bundle.parseX(x)
+            let posX = getX(i) //position.padding.left + i * stepX
+            let posY = position.height - (position.padding.bottom * 3) / 4
+            context.fillText(valX, posX, posY)
+          }
+        }
+      }
+      element.axisLegend = (position, config = {}) => {
         const x = position.x
         const y = position.y
 
@@ -87,152 +205,89 @@ export default class UIDecartPlotView extends UIPlotView {
           context.save()
           context.rotate(Math.PI * (position.rotate / 180)) // or simply Math.PI / 2
 
-          context.textAlign = 'center' // Center alignment to draw exactly at the new origin
+          context.textAlign = 'center' //Center alignment to draw exactly at the new origin
           context.textBaseline = 'middle'
-          context.fillText(config.legend, x, y) // Draw the text
+          context.fillText(config.legend, x, y) //Draw the text
           context.restore()
         } else {
-          context.textAlign = 'center' // Center alignment to draw exactly at the new origin
+          context.textAlign = 'center' //Center alignment to draw exactly at the new origin
           context.textBaseline = 'middle'
           context.fillText(config.legend, x, y)
         }
       }
-      element.axisPointsLegentY = (position = {}, config = {}) => {
-        context.fillStyle = config?.color ?? 'black'
-        context.textAlign = config?.align ?? 'center' // Center alignment to draw exactly at the new origin
-        context.textBaseline = config?.baseline ?? 'middle'
-        context.font = config?.font ?? '10px Arial'
-        let min = config?.lim?.min ?? 0,
-          max = config?.lim?.max ?? 100
+      element.drawGrid = (config = {}) => {
+        let stepX = bundle.config.stepX
+        let stepY = bundle.config.stepY
+        context.strokeStyle = '#0aa'
+        context.lineWidth = 0.1
 
-        let intervals =
-          (position.height - (position.padding.top + position.padding.bottom)) /
-          step
+        let nX = Math.ceil(
+          (config.width - (config.padding.left + config.padding.right)) / stepX,
+        )
+       
+        for (
+          //Вертикальные
+          var i = 1;
+          i < nX;
+          i++
+        ) {
+          let min = config.padding.left
+          let posX = min + i * stepX
+          
+          element.drawAxie(
+            posX,
+            config.padding.top,
+            posX,
+            config.height - config.padding.bottom,
+            '#0aa',
+            0.1,
+          )
+        }
 
-        for (var i = 1; i <= intervals; i++) {
-          let posX = (position.padding.left * 3) / 4
-          let posY = position.height - (position.padding.bottom + i * step)
-          let label = parseInt(min + (i * (max - min)) / intervals)
+        let nY = Math.ceil(
+          (config.height - config.padding.top - config.padding.bottom) / stepY,
+        )
 
-          context.fillText(label, posX, posY)
+        let min = config?.min ?? 0,
+          max = config?.max ?? 100
+        let valStep = Math.ceil((max - min) / nY)
+
+        for (
+          //Горизонтальные
+          var i = 0;
+          i <= nY; //config.height - config.padding.top;
+          i++
+        ) {
+          let posY = getY(min + i * valStep)
+          if (posY > config.padding.top) {
+            element.drawAxie(
+              config.padding.left,
+              posY,
+              config.width - config.padding.right,
+              posY,
+              '#0aa',
+              0.1,
+            )
+          }
         }
       }
-      element.axisPointsLegentX = (position = {}, config = {}) => {
-        context.fillStyle = config?.color ?? 'black'
-        context.textAlign = config?.align ?? 'center' // Center alignment to draw exactly at the new origin
-        context.textBaseline = config?.baseline ?? 'middle'
-        context.font = config?.font ?? '10px Arial'
-        let min = config?.lim?.min ?? 0,
-          max = config?.lim?.max ?? 100
-
-        let intervals =
-          (position.width - (position.padding.left + position.padding.right)) /
-          step
-
-        for (var i = 1; i <= intervals; i++) {
-          let posX = position.padding.left + i * step
-          let posY = position.height - (position.padding.bottom * 3) / 4
-          let label = parseInt(min + (i * (max - min)) / intervals)
-
-          context.fillText(label, posX, posY)
-        }
-      }
-      element.drawAxes = (config = {}) => {
-        //Ось X
-        context.beginPath()
-        context.moveTo(
-          config.padding.left,
-          config.height - config.padding.bottom,
-        )
-        context.lineTo(
-          config.width - config.padding.right,
-          config.height - config.padding.bottom,
-        )
-        context.strokeStyle = 'black'
-        context.lineWidth = 0.5
-        context.closePath()
-        context.stroke()
-
-        //Ось Y
-        context.beginPath()
-        context.moveTo(config.padding.left, config.padding.top)
-        context.lineTo(
-          config.padding.left,
-          config.height - config.padding.bottom,
-        )
-        context.strokeStyle = 'black'
-        context.lineWidth = 0.5
-        context.closePath()
-        context.stroke()
-      }
-      element.clear = () => {
-        let config = this._config
-        element.width = config.width
-        element.height = config.height
-        context.clearRect(0, 0, config.width, config.height)
-
-        element.drawAxes({
-          width: config.width,
-          height: config.height,
-          padding: config.padding,
-        })
-        element.axisLegent(
-          {
-            x: config.width / 2,
-            y: config.height - config.padding.bottom / 4,
-          },
-          config.axisX,
-        )
-        element.axisLegent(
-          {
-            x: -config.height / 2,
-            y: config.padding.left / 4,
-            rotate: -90.0,
-          },
-          config.axisY,
-        )
-        element.axisPointsLegentX(
-          {
-            width: config.width,
-            height: config.height,
-            padding: config.padding,
-          },
-          config.axisX,
-        )
-        element.axisPointsLegentY(
-          {
-            width: config.width,
-            height: config.height,
-            padding: config.padding,
-          },
-          config.axisY,
-        )
-        element.drawGrid({
-          width: config.width,
-          height: config.height,
-          padding: config.padding,
-        })
-        element.drawLabel(
-          {
-            x: config.width / 2,
-            y: config.padding.top / 2,
-          },
-          config.label,
-        )
-      }
+      
       element.draw = (data) => {
+        //
+      }
+      element.clear = (data) => {
         //
       }
       return element
     }
-    
+
     bundle.plotArea = updatePlotArea.apply(this, [bundle.plotArea])
     bundle.plotArea.clear()
-    
+
     if (config instanceof Object) {
       bundle.config = config
     }
-    
+
     //bundle.element.appendChild(bundle.plotArea)
   }
   set config(val) {
@@ -241,6 +296,13 @@ export default class UIDecartPlotView extends UIPlotView {
     if ('step' in val) this._config.step = val.step
     if ('axisXlegend' in val) this._config.axisX.legend = val.axisXlegend
     if ('axisYlegend' in val) this._config.axisY.legend = val.axisYlegend
+    
+    if ('stepX' in val) this._config.stepX = val.stepX
+    if ('stepY' in val) this._config.stepY = val.stepY
+    if ('basal' in val) this._config.basal = val.basal
+    if ('limMax' in val) this._config.limits.max = val.limMax
+    if ('limMin' in val) this._config.limits.min = val.limMin
+    if ('limMed' in val) this._config.limits.med = val.limMed
   }
   get config() {
     return this._config
@@ -250,6 +312,31 @@ export default class UIDecartPlotView extends UIPlotView {
   }
   set dataSource(val) {
     this._data = val
+  }
+  drawLimAxes() {
+    let bundle = this
+    let config = bundle._config
+
+    bundle.plotArea.drawLimAxes({
+      max: config.limits.max,
+      min: config.limits.min,
+      med: config.limits.med,
+      width: config.width,
+      height: config.height,
+      padding: config.padding,
+    })
+  }
+  drawBasal() {
+    let bundle = this
+    let config = bundle._config
+    let basal = parseFloat(config.basal)
+    if (typeof basal == 'number' && basal !== -Infinity && basal !== Infinity)
+      bundle.plotArea.drawBasal({
+        basal: config.basal,
+        width: config.width,
+        height: config.height,
+        padding: config.padding,
+      })
   }
   draw(data) {
     let bundle = this
@@ -284,6 +371,19 @@ export default class UIDecartPlotView extends UIPlotView {
       this.plottingArea.height /
       Math.abs(this.config.axisY.lim.max - this.config.axisY.lim.min)
     )
+  }
+  get currentDataFrame() {
+    let bundle = this
+    // let ixStart =
+    //   bundle._data.length - bundle.shift - bundle.offset >= 0
+    //     ? bundle._data.length - bundle.shift - bundle.offset
+    //     : 0
+    // let ixFinish =
+    //   ixStart + bundle.shift >= bundle._data.length
+    //     ? bundle._data.length
+    //     : ixStart + bundle.shift
+
+    return bundle._data //.slice(ixStart, ixFinish)
   }
   reload() {
     let bundle = this

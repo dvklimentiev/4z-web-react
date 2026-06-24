@@ -28,12 +28,43 @@ export default class UIChartNodeScatterPlotView extends UIChartNode {
         value: 'Ось Y',
         export: false,
       },
+      stepX: {
+        caption: { ru: 'Шаг оси X', en: 'X-Axis Step' },
+        type: 'integer',
+        value: '50',
+        export: false,
+      },
+      stepY: {
+        caption: { ru: 'Шаг оси Y', en: 'Y-Axis Step' },
+        type: 'integer',
+        value: '20',
+        export: false,
+      },
+      limMax: {
+        caption: { ru: 'Верхний предел', en: 'Max Limit' },
+        type: 'integer',
+        value: '12',
+        export: false,
+      },
+      limMin: {
+        caption: { ru: 'Нижний предел', en: 'Min Limit' },
+        type: 'integer',
+        value: '3',
+        export: false,
+      },
+      basal: {
+        caption: { ru: 'Базальная линия', en: 'Basal' },
+        type: 'integer',
+        value: '-Infinity',
+        export: false,
+      },
       dataSource: {
         caption: { ru: 'Источник данных', en: 'Data Sourse' },
         type: 'array',
         value: [],
         export: true,
       },
+      
     })
 
     bundle.element = updateElement(bundle.element)
@@ -69,6 +100,11 @@ export default class UIChartNodeScatterPlotView extends UIChartNode {
           label: options.label,
           axisXlegend: options.axisXlegend,
           axisYlegend: options.axisYlegend,
+          stepX: options.stepX,
+          stepY: options.stepY,
+          limMin: options.limMin,
+          limMax: options.limMax,
+          basal: options.basal
         }
         plot.clear()
       }
@@ -101,6 +137,11 @@ export default class UIChartNodeScatterPlotView extends UIChartNode {
     let label = bundle.getParameter('label')
     let axisXlegend = bundle.getParameter('axisXlegend')
     let axisYlegend = bundle.getParameter('axisYlegend')
+    let stepX = bundle.getParameter('stepX')
+    let stepY = bundle.getParameter('stepY')
+    let limMin = bundle.getParameter('limMin')
+    let limMax = bundle.getParameter('limMax')
+    let basal = bundle.getParameter('basal')
 
     let dataSource = bundle.getParameter('dataSource')
     console.log("--->", dataSource)
@@ -110,6 +151,11 @@ export default class UIChartNodeScatterPlotView extends UIChartNode {
         label: label,
         axisXlegend: axisXlegend,
         axisYlegend: axisYlegend,
+        stepX: stepX,
+        stepY: stepY,
+        limMin: limMin,
+        limMax: limMax,
+        basal: basal
       })
 
       bundle.element.setDataSource(dataSource)

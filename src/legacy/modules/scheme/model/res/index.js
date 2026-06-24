@@ -49,7 +49,10 @@ import UIChartElementStk from '../../view/Elements/UIChartElementStk.js'
 import UIChartElementStatcom from '../../view/Elements/UIChartElementStatcom.js'
 import UIChartNodeMeasuringTile from '../../view/Elements/UIChartNodeMeasuringTile.js'
 import UIChartNodeScatterPlotView from '../../view/Elements/UIChartNodeScatterPlotView.js'
+import UIChartNodeBarChartView from '../../view/Elements/UIChartNodeBarChartView.js'
 import UIChartNodeLineGraphPlotView from '../../view/Elements/UIChartNodeLineGraphPlotView.js'
+import UIChartNodePieChartView from '../../view/Elements/UIChartNodePieChartView.js'
+import UIChartNodeCircularProgressIndicatorView from '../../view/Elements/UIChartNodeCircularProgressIndicatorView.js'
 import UIChartNodeRTCCamView from '../../view/Elements/UIChartNodeRTCCamView.js'
 import UIChartNodeMeasuringControlTile from '../../view/Elements/UIChartNodeMeasuringControlTile.js'
 import UIChartNodeCell from '../../view/Elements/UIChartNodeCell.js'
@@ -538,18 +541,38 @@ export const GChartRes = {
         class: UIChartNodeRTCCamView,
         icon: null,
       },
+    ],
+    Plot: [
       {
         name: 'ScatterPlot',
         caption: { ru: 'Точечный график', en: 'Scatter Plot' },
         class: UIChartNodeScatterPlotView,
-        icon: null,
+        icon: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAADeUlEQVR4AdXBX2jUdQAA8M9++z7s4ZIFexix8Ohp0QKFPQxauYdBGkJCFiuCRggpKPTHaGKQI3uIBg0yFBIyEAwyGozQYJLCoosmGFwwasGQCyb4cA/3cNWBDW5w3n673W+7nds+n1bsxzW8jT/xh60h4CUcRAm3raAVN/AIduAZfGpr+B4jGMDr+AfTlonQqaLL1jCIvap9gJRlIltTh7g2tFsmSCaNYbThAmY113UUkFJxEznLtOKUaqOqpfErnkM/hnEFC5qngB/xJB7CD3gFBcsE9R1Fh4oU3sSw+vbjedzBGPKSy6BPHUF9KXHt6hvGlypewG4UbaBIfRfFXVDfcdW6sd8GC+qbxos4joAzmFBfEBdssCCZy7hsbS7iQxULuCouhRE8hQw+QkFCQfOcRgEHsYAR5MVNYkDZAPrxtISC5hrHuNp6MKBaP3oxI4HINheszRDeQAmfY0JjsriBPSp+woyEWnFKtVErO4BvkMZjGMI13NaYy7iH/3AJh/GvhILkDol7FdMaU8D71imSXFFcySaLJDeGkooCztlkQXIZ7MZhZeeQtcmCtcniqAdrAJ8gjSm8hQVLgq2tE5NIKRvCw9hrSVBbH86iB9dxBHNqS+EzDOEuRnFeYwaRUu1ZBJQsiqwshSvYhYBBfGd1YxhGG7rwBfo1Ji8uj5IlkZX1ol21HqTVtlfcoMZcxQ3VTrhPsLK74orIq20BO1W7q7Z25K2uhEEcRDemMO0+wcqy+AqvqTiBvNpGMImUst9xQVw3LmEXcngZ02or4Ws1tOCeai0qBtGDDDLqS+MAFjCBorif0acij0dRsA7B6qYwJbl5jKutDX2qtaMX161D5MEqYkG1EuasU+TBO4KiilHkrFOQTAfSuIWSxkzgcfTjFrIaENR3Gu8hYB77MKsx85i3ASKr68NJBGVpnLd50uhHmyXB6rrFPWVznMZJZTnsQzayullxv0guhQF0a0wvTqrowjmLgtVl8DHeQUAOw5LpxSQ6lY3hXevTI+4Ji4L6RnAGXbiFomTG0aniOL5FxtrNiLtpUSSZHDIoSm6nuG7rk8UxlJT9haMWBc3zG7pUm7F+Z3ARHZizJNI8h3BTWRHHkNWYPObcJ2ieBfSiC3kUNEHQfDlNFNnmWnDP9pTDkcj21YWzEe7YvlpaMYs92GF7+RuH/wdOOMh7rjdPQwAAAABJRU5ErkJggg==',
       },
       {
         name: 'LineGraph',
         caption: { ru: 'Линейный график', en: 'Line Graph' },
         class: UIChartNodeLineGraphPlotView,
-        icon: null,
+        icon: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAACoElEQVR4AdXBMWhcZQAA4C/Xf7jhKDcEWiHSDoInBJKh2Speh0KGDhkiLkJOcAjYoYPoJLmig4OCg4s4NE5206FDQpVGDNihQwKHJNIhYoQMN2S44YaAHjiU8N5d/v/Fd8193yXcwc/4CPv4wwSZwl+Y8Z8jvGL8ZvCaeF10DATMeOGq8VvED6hK8yU+rHj5VlGV7gMDFS9fXTH7BoKLZxfHRnuOzwwEaWpYRE28LRyIdw9bIgXxqvgNs9L0sIA9JaiIN4tZ6WpYUpKKeDXFVZUkyGrLd91pR9iUbw7zxiDIWhNnHy352pg3BkFxJ+K9hbZ815xDUNwj8ZpoKkGQdd/ZdvCj4fqKO5EgyGo7v0dYQ1WaQ+xIEJSjgwUsoiZOFw/RkyAoTwcdJQvSBNxAVbwdHCtJEC/gMZrSdLGAAyUI4s2iKd00lvGF4Rq4gSDOAbYMBPHqiqsZbhnfI0jzDVaD4o6xK981XBfnXQTpVrAaZLXkazhtF0352lgTp66YXQNB1gP/vzm05LvitE0cGa2LrwwE47GEJXE+x5ZIFcVtGK5vTIKs74x2gqdYN9xP+BRBmi6eSRBktZzfM9zCMuriHGIdPQmC8mxjW8mCrKbRTtDBsdECZlEXp4uOREHWE2fr4W1syFfDr5iXZhu30Repopga7hnuDualu4lFCSqKqxquqri6BEHWL/LVMaeYI+zL9zquKijIasrXxBPFbKIl3zpWvPAxVox2jE/QCS6eBhrO1sAbQXFX0JLvpng9xcwYCIpr4IHz+xrvYFqa+waCeH3F9Q23h1cxj6o4z3FoIIjXQRfT0m0ZrY+nCgji9fAm7qIm3gYeKkmQZg93XSAVE24K/5hMh3ivYnLN4NsK/ja5pi7hd9zCZZPlT7z/L56KfhDUWC9xAAAAAElFTkSuQmCC',
       },
+      {
+        name: 'BarChart',
+        caption: { ru: 'Столбчатая диаграмма', en: 'Bar Chart' },
+        class: UIChartNodeBarChartView,
+        icon: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABBElEQVR4Ae3BMYrbQBQA0OfPFHOAlD5OQIUM8gFU5lgpVegCKXIflVuqcLlbLAhjT6MFoYF5T9M0TfMTF+eVMeLq2YIJD1+S85oxeO+Guy/hvHplnW/hvJKy7FuoXKhcqFyoXKhcqFyyX8aIq2cLJjwcINlvxuC9G+4OEPbrlXUOEvZLyrKDJMfJGHH1bMGEhx2S48wYvHfD3Q7hOL2yzk7hOElZtlOoXKhcsskYcfVswYSHE0o2Mwbv3XB3QmHTK+ucVNgkZdlJhcqFyoXNqmz1alW2erUqW71ala2ak7gg4w9+qcsH/ibMGNTpd6BXry7wT73+X5Ax4qouCyZN0zTNT3wCkpkj/Yi6rlcAAAAASUVORK5CYII=',
+      },
+      {
+        name: 'PieChart',
+        caption: { ru: 'Круговая диаграмма', en: 'Pie Chart' },
+        class: UIChartNodePieChartView,
+        icon: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAADOUlEQVR4AdXBQWiVdQAA8N++9yfe4YNGeniHHYIWPMRoJx24UyR42GHQxCUeRgk+WIcNhAYeTDy0keCkRgkKiymr1JPCIAQlNBYhKXmo2HHQKwwe8g6j3qHBG3ybc7739j0/5+/XoT260Ie92I0uXMQZdcfxIZbwEPdwE2UpBVvXiWG8hz4bxRIxiijiXYkFXMYlVGxB0LoCPkYJeen0ohef4StMoqwFQfMCxnECee2VxyhKOIUzqGlC0Jwi5tDj+crjUxzCQSxqINJYP35Gj+z04BcMaCDybKO4jlj2YlxByTNENvcRznqxAr5EySYiTzeAs7aPzzHgKSIbFTGLYPsImEW3J0TWC5hDbPuJcQXBGpH1jqPH9tWD49aIJAo4Yfs7iYJVkcQ4YttfHuNWReo6cczL4xg6rYjUDSPv5ZHHESsidYe8fI5YEVBAr/YpYxozEhdQwwgK2mMvCjn0Y1B7fIv9uInHEo/xAy7iTezSHj/lUMIe6V3GYfxrc8v4Dm9hl/T+jNAtvTJKmncUZentjtAtvWlUNa+Cael1BbwqvRtaN4MgnWrATuktat0SPpFSpD2WvSAB/2CHdHbjvtZ04ah0qgEV7JBOP+5rzTBOSuf3CIvSG0HQvBgj0luKsCi9SdQ0bxYF6T2McEc6Y5iSCDbXiTkMaI87Abdt3RimJIZwFtO4gYfIoxv9GEFB+ywElHEX+7RmDFMSg5hFwGmc9nzdxVKk7qrWTGJKYhBzCLLzjRWRuhksa845jEsMYg5BdpZxyYpIXQXnNXYOoxIHMIcgW+dRsSKSmEDV5s5hVKIPVxBkq4oJq3ISVeTwjo2+RkmiD/OIZe8Evrcqst4EHljvGo5K9GEesew9wJQ1IuvVMISqumsYQk1dL+YRy14VQ6hZI2ejR/gVORxGTV0R83hN9mo4iB89oUNziriFghdjDFOeokNjRdxCQfZqGMMXNhE01o1Y9qp4Hzc8Q05jf+A69qEgG/ewHwsayGnO37iA/7AHr3g+KjiFD/BIEzq0roBxHENee1RxERMoa0GHrduJYRzB27bmLq5iBhVb0KE9XscB9KIHbyCW+AtVLOI3LOA2ylL6H/nQrP4aor8OAAAAAElFTkSuQmCC',
+      },
+      {
+        name: 'CircularProgressIndicator',
+        caption: { ru: 'Круговой индикатор', en: 'Circular Indicator' },
+        class: UIChartNodeCircularProgressIndicatorView,
+        icon: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAD80lEQVR4Ae3BYWhUBQAA4G93jzhi0AqDI6/Yj0VDNMwMVi0yNDIwXLBCceGgKA3/FP2RBK0MCgQLrVkZFSgWpM6kUBw0yx8aBg78sWzGjBVXhI0acdDLEp7wfL0373YbtGDfZ8aMGTP+Uw2mXgHNKEoqYxgVU6jB5JWwBA9gIVpc2RBO4jD6MGISGtQnQAeewiIE6hOiH2+hF6EJajBxXdiIFlNrCC9glwloULu56EG76n5CiNkiZfyF2ao7hrU4rQYNarMGW1GQbQC96MdJjKEb74l8gG4U0IZFWIbbZavgGexQReDKAvTgCWkhduM1nFKbCvrRj01YiHVYhUCsgB7cjrUIjSNvfAH2oEu2M3gQP8o2Hx0iA+iV9iN6sQe3oEXSAszBflyQIS9bgD3olDQqEmAWfsVx2eajQ2QAvcZ3HrtwDktwldgczMF+XPAvOdk2o1PSIO7Ay2IbUZStIjaqNu/jTpQldWKzDHlpHdgmaRD34Xt8hZW4DgVci0+kDeFGnMMG/CbtHbyNH3Ba5GfsxjLMEmvHAAZdJi+piCMoiI3gbpRFQpxBl8gCvIE/JIXoxYf4TVo3XkQjrsf7YmM4jEfRKLYUH2DMJTlJW9AkVsFDKEs6hL0iIxgzMSVsFftY2hAeRijWhC0ukxdrx1ZJ67FPtn04glcxamLexQKRE3gaF6SN4E8sEbsVB1B2UU7sOWnLMVe2EMdQNjGd6BQJ0Y1QtoVYLm2TS/Iic/G6tJvwJK7DCVRMThMO42qRl/CxtCK24U2UpLViL37OizyLdrFhFBAghzZ0YwDfqd8O3CUygC5ckNSNg2gTq+AXNIr9jr6cyCpJ6zEPB8SK2K5+S7FaJMQahNJ60CT2EW7Gy5JWuSiHVpTExtCLIXTgfnwjckh9GtEj9jqOy3ZUZAD3YAVGsAuhWAmtAZZIOoyKWB9aUcKI2gVoRgHr0CxyFhuMbxlaMChpFEexWGxRgPmSjsk2onZr8BJmSXsCFeMLMShbPxaLzQ/QKumUydmEjbJ9in71OyVpbg4lScPq14znje8BlNTvtKRSgGsktaBZ0iDKqluKwPgCdOI11RXRKqkg6ZoATZKOSKvgPhx3ZUXVNaquDZ+j4MqacmpTQLvqTqrulOraUVCDQNpRaWXsVF0fhtEs21n0qW4nFqIo7V6XCaQtUr8KHsFBFCWVsQIV1Y1ihWx/u0xg6p3EbViHdpFj2I6yKRZIK6BicsrYYOoV/EsO5yStMH11STrXgJ14XNJxVEwvBbRJeivAK1iNQKzN9BdiSx7n8S06kPP/EOIxfJEXOY0vMQ83mN6+xkp85qIGac1oNj0NY9iMGTNmTBv/AOf98wf18MvnAAAAAElFTkSuQmCC',
+      }
     ],
     Control: [
       {

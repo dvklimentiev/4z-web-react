@@ -61,6 +61,29 @@ export default class UIPlotView extends UIView {
       bundle.config = config
     }
   }
+  parseX(val) {
+    //Применяем регулярные выражения
+    if (typeof val == 'number') return val.toString()
+    else if (typeof val == 'string') {
+      //Мы ожидаем либо число, либо дату
+      const isIntReg = /^[-+]?\d+$/
+      const isFloatReg = /^-?\d+(\.\d+)?$/
+      const isDateRegex = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/
+  
+      if (isIntReg.test(val) || isFloatReg.test(val)) return val
+      else if (isDateRegex.test(x)) {
+        let timestamp = Date.parse(bundle.currentDataFrame[i]?.x)
+        if (!isNaN(timestamp) && timestamp > 0) {
+          let date = new Date(timestamp)
+          return new Intl.DateTimeFormat('en-US', {
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false,
+          }).format(date)
+        } else return 0
+      }
+    }
+  }
   set config(val) {
     if ('width' in val) this._config.width = val.width
     if ('height' in val) this._config.height = val.height

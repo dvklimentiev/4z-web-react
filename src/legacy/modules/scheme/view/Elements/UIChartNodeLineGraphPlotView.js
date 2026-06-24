@@ -30,6 +30,37 @@ export default class UIChartNodeLineGraphPlotView extends UIChartNode {
         value: 'Ось Y',
         export: false,
       },
+      stepX: {
+        caption: { ru: 'Шаг оси X', en: 'X-Axis Step' },
+        type: 'integer',
+        value: '50',
+        export: false,
+      },
+      stepY: {
+        caption: { ru: 'Шаг оси Y', en: 'Y-Axis Step' },
+        type: 'integer',
+        value: '20',
+        export: false,
+      },
+      limMax: {
+        caption: { ru: 'Верхний предел', en: 'Max Limit' },
+        type: 'integer',
+        value: '10',
+        export: false,
+      },
+      limMin: {
+        caption: { ru: 'Нижний предел', en: 'Min Limit' },
+        type: 'integer',
+        value: '5',
+        export: false,
+      },
+      basal: {
+        caption: { ru: 'Базальная линия', en: 'Basal line' },
+        type: 'integer',
+        value: '-Infinity',
+        export: false,
+      },
+      //limMed
       dataSource: {
         caption: { ru: 'Источник данных', en: 'Data Sourse' },
         type: 'array',
@@ -47,7 +78,7 @@ export default class UIChartNodeLineGraphPlotView extends UIChartNode {
         with: bundle.frame.width,
         height: bundle.frame.height,
       })
-      
+
       el.append(plot.element)
       el.classList.add('element-holder')
 
@@ -72,21 +103,25 @@ export default class UIChartNodeLineGraphPlotView extends UIChartNode {
           label: options.label,
           axisXlegend: options.axisXlegend,
           axisYlegend: options.axisYlegend,
+          stepX: options.stepX,
+          stepY: options.stepY,
+          limMin: options.limMin,
+          limMax: options.limMax,
+          basal: options.basal
         }
         plot.clear()
       }
 
-      el.setDataSource = function(data) {
+      el.setDataSource = function (data) {
         console.log(data)
         plot.dataSource = data
       }
 
-      el.reload = function() {
+      el.reload = function () {
         plot.reload()
       }
 
       el.onresize = handleResizeElement //.apply(plot)
-
       return el
     }
   }
@@ -95,7 +130,11 @@ export default class UIChartNodeLineGraphPlotView extends UIChartNode {
     return this._data
   }
   set dataSource(val) {
-    return (this._data = val)
+    if (val instanceof Array) {
+      return (this._data = val)
+    } else {
+      throw new Error('Wrong value type')
+    }
   }
 
   configure() {
@@ -104,15 +143,24 @@ export default class UIChartNodeLineGraphPlotView extends UIChartNode {
     let label = bundle.getParameter('label')
     let axisXlegend = bundle.getParameter('axisXlegend')
     let axisYlegend = bundle.getParameter('axisYlegend')
+    let stepX = bundle.getParameter('stepX')
+    let stepY = bundle.getParameter('stepY')
+    let limMin = bundle.getParameter('limMin')
+    let limMax = bundle.getParameter('limMax')
+    let basal = bundle.getParameter('basal')
 
     let dataSource = bundle.getParameter('dataSource')
-    console.log("--->", dataSource)
 
     if (bundle.element) {
       bundle.element.configure({
         label: label,
         axisXlegend: axisXlegend,
         axisYlegend: axisYlegend,
+        stepX: stepX,
+        stepY: stepY,
+        limMin: limMin,
+        limMax: limMax,
+        basal: basal
       })
 
       bundle.element.setDataSource(dataSource)
