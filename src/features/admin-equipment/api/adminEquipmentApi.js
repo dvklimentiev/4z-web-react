@@ -208,8 +208,42 @@ export function setAdminEquipmentPaired(id, sensors) {
   })
 }
 
-export function removeAdminEquipmentPaired(sensor) {
-  return request('equipments.paired.remove', {
+export async function removeAdminEquipmentPaired(sensor) {
+  const response = await wsQuery('equipments.paired.remove', {
     sensor: Number(sensor),
   })
+
+  const hasRealError =
+    response?.error &&
+    (response.error.code ||
+      response.error.message ||
+      Object.keys(response.error).length)
+
+  if (!response || hasRealError) {
+    throw new Error(response?.error?.message || 'Не удалось убрать сопряжение')
+  }
+
+  return response
+}
+
+export async function fetchAdminEquipmentPaired(id) {
+  const response = await wsQuery('equipments.paired.get', {
+    id: Number(id),
+  })
+
+  if (response?.error?.code === 302) {
+    return []
+  }
+
+  if (!response || response.error) {
+    throw new Error(
+      response?.error?.message || 'Не удалось загрузить сопряженные датчики',
+    )
+  }
+
+  if (Array.isArray(response.responseData)) {
+    return response.responseData
+  }
+
+  return response.responseData ? Object.values(response.responseData) : []
 }

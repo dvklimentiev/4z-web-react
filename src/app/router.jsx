@@ -20,6 +20,7 @@ import AdminEquipmentPage from '../pages/AdminEquipmentPage'
 import AdminSettingsPage from '../pages/AdminSettingsPage'
 import AdminSecurityLogPage from '../pages/AdminSecurityLogPage'
 import AdminOrganizationsPage from '../pages/AdminOrganizationsPage'
+import AdminSensorsPage from '../pages/AdminSensorsPage'
 
 export const router = createBrowserRouter([
   {
@@ -67,6 +68,10 @@ export const router = createBrowserRouter([
           {
             path: 'organizations',
             element: <AdminOrganizationsPage />,
+          },
+          {
+            path: 'sensors',
+            element: <AdminSensorsPage />,
           },
         ],
       },

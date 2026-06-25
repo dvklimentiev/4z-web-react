@@ -1,0 +1,256 @@
+.admin-sensors-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.admin-sensors-page__header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.admin-sensors-page__header h1 {
+  margin: 0;
+  font-size: 28px;
+}
+
+.admin-sensors-page__header p {
+  margin: 6px 0 0;
+  color: var(--text-muted, #667085);
+}
+
+.admin-sensors-page button {
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 14px;
+  background: #1f6feb;
+  color: #fff;
+  cursor: pointer;
+}
+
+.admin-sensors-page button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.admin-sensors-page__filters {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.admin-sensors-page__filters input,
+.admin-sensors-page__filters select,
+.admin-sensors-form input {
+  min-height: 40px;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  padding: 0 12px;
+  background: #fff;
+  color: #101828;
+}
+
+.admin-sensors-page__filters input {
+  flex: 1;
+}
+
+.admin-sensors-page__error {
+  border: 1px solid #fecdca;
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: #fffbfa;
+  color: #b42318;
+}
+
+.admin-sensors-table {
+  overflow: hidden;
+  border: 1px solid #eaecf0;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.admin-sensors-table__head,
+.admin-sensors-table__row {
+  display: grid;
+  grid-template-columns: 80px 160px 1.4fr 80px 1fr 100px 130px 100px;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+}
+
+.admin-sensors-table__head {
+  background: #f9fafb;
+  color: #667085;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.admin-sensors-table__row {
+  border-top: 1px solid #eaecf0;
+  cursor: pointer;
+}
+
+.admin-sensors-table__row:hover {
+  background: #f9fafb;
+}
+
+.admin-sensors-table__row button {
+  padding: 8px 10px;
+  background: #f04438;
+}
+
+.admin-sensors-table__empty {
+  padding: 22px;
+  color: #667085;
+  text-align: center;
+}
+
+.admin-sensors-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgb(16 24 40 / 52%);
+}
+
+.admin-sensors-modal__dialog {
+  width: min(720px, 100%);
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 24px 80px rgb(16 24 40 / 24%);
+}
+
+.admin-sensors-modal__dialog--wide {
+  width: min(980px, 100%);
+}
+
+.admin-sensors-modal__dialog > header,
+.admin-sensors-modal__dialog > footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px;
+  border-bottom: 1px solid #eaecf0;
+}
+
+.admin-sensors-modal__dialog > footer {
+  border-top: 1px solid #eaecf0;
+  border-bottom: 0;
+  justify-content: flex-end;
+}
+
+.admin-sensors-modal__dialog h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.admin-sensors-modal__dialog header button,
+.admin-sensors-modal__dialog footer button:first-child {
+  background: #f2f4f7;
+  color: #344054;
+}
+
+.admin-sensors-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding: 20px;
+}
+
+.admin-sensors-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #344054;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.admin-sensors-form__actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.admin-sensors-tabs {
+  display: flex;
+  gap: 8px;
+  padding: 16px 20px 0;
+  border-top: 1px solid #eaecf0;
+}
+
+.admin-sensors-tabs button {
+  background: #f2f4f7;
+  color: #344054;
+}
+
+.admin-sensors-tabs button.is-active {
+  background: #1f6feb;
+  color: #fff;
+}
+
+.admin-sensors-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 20px;
+}
+
+.admin-sensors-detail-grid div,
+.admin-sensors-simple-table div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  border: 1px solid #eaecf0;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.admin-sensors-detail-grid span,
+.admin-sensors-simple-table span {
+  color: #667085;
+}
+
+.admin-sensors-detail-grid strong,
+.admin-sensors-simple-table strong {
+  color: #101828;
+  text-align: right;
+}
+
+.admin-sensors-simple-table {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+}
+
+@media (max-width: 900px) {
+  .admin-sensors-table__head,
+  .admin-sensors-table__row {
+    grid-template-columns: 70px 1fr 1fr;
+  }
+
+  .admin-sensors-table__head span:nth-child(n + 4),
+  .admin-sensors-table__row span:nth-child(n + 4) {
+    display: none;
+  }
+
+  .admin-sensors-page__header,
+  .admin-sensors-page__filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin-sensors-form,
+  .admin-sensors-detail-grid {
+    grid-template-columns: 1fr;
+  }
+}

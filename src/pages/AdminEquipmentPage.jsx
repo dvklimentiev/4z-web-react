@@ -14,8 +14,12 @@ import {
   removeAdminEquipmentPermission,
   fetchAdminEquipmentEvents,
   fetchAdminEquipmentCertificates,
+  fetchAdminEquipmentPaired,
+  setAdminEquipmentPaired,
+  removeAdminEquipmentPaired,
 } from '../features/admin-equipment/api/adminEquipmentApi'
 import { findAdminUsers } from '../features/admin-users/api/adminUsersApi'
+import { findAdminSensors } from '../features/admin-sensors/api/adminSensorsApi'
 import './adminEquipmentPage.css'
 
 const ownedOptions = [
@@ -181,6 +185,22 @@ function getPermissionUserId(item) {
   )
 }
 
+function getSensorId(sensor) {
+  return sensor?.id ?? sensor?.sensor ?? sensor?.sensor_id ?? sensor?.sensorId
+}
+
+function isSensorPaired(sensor) {
+  return (
+    Number(sensor?.owner) > 0 ||
+    Number(sensor?.device) > 0 ||
+    Number(sensor?.permission) > 0
+  )
+}
+
+function formatSensorName(sensor) {
+  return sensor?.name || sensor?.address || `Датчик ${getSensorId(sensor)}`
+}
+
 function formatUserName(user) {
   return (
     user?.name ||
@@ -265,6 +285,15 @@ export default function AdminEquipmentPage() {
   const [userPickerSearch, setUserPickerSearch] = useState('')
   const [selectedPermissionUserIds, setSelectedPermissionUserIds] = useState([])
   const [isUsersLoading, setIsUsersLoading] = useState(false)
+  const [pairedSensors, setPairedSensors] = useState([])
+  const [pairedError, setPairedError] = useState('')
+  const [isPairedLoading, setIsPairedLoading] = useState(false)
+  const [isPairedSaving, setIsPairedSaving] = useState(false)
+  const [isSensorPickerOpen, setIsSensorPickerOpen] = useState(false)
+  const [sensors, setSensors] = useState([])
+  const [sensorPickerSearch, setSensorPickerSearch] = useState('')
+  const [selectedSensorIds, setSelectedSensorIds] = useState([])
+  const [isSensorsLoading, setIsSensorsLoading] = useState(false)
 
   const filters = useMemo(
     () => ({
@@ -347,6 +376,33 @@ export default function AdminEquipmentPage() {
         .some((value) => String(value).toLowerCase().includes(query)),
     )
   }, [availableUsers, userPickerSearch])
+
+  const pairedSensorIds = useMemo(
+    () =>
+      new Set(
+        pairedSensors
+          .map(getSensorId)
+          .filter(Boolean)
+          .map((id) => String(id)),
+      ),
+    [pairedSensors],
+  )
+
+  const availableSensors = sensors
+
+  const filteredAvailableSensors = useMemo(() => {
+    const query = sensorPickerSearch.trim().toLowerCase()
+
+    if (!query) {
+      return availableSensors
+    }
+
+    return availableSensors.filter((sensor) =>
+      [sensor.name, sensor.address, sensor.manufacturer, sensor.firmware]
+        .filter(Boolean)
+        .some((value) => String(value).toLowerCase().includes(query)),
+    )
+  }, [availableSensors, sensorPickerSearch])
 
   async function loadEquipment(nextFilters = filters) {
     if (!unitId && !isCurrentSuperAdmin) {
@@ -504,6 +560,10 @@ export default function AdminEquipmentPage() {
     if (tab === 'certificates') {
       loadCertificates()
     }
+
+    if (tab === 'paired') {
+      loadPairedSensors()
+    }
   }
 
   async function loadPermissionUsers() {
@@ -640,6 +700,115 @@ export default function AdminEquipmentPage() {
       setPermissionsError(error.message)
     } finally {
       setIsPermissionsSaving(false)
+    }
+  }
+
+  async function loadPairedSensors(equipment = selectedEquipment) {
+    const id = getEquipmentId(equipment)
+
+    if (!id) {
+      return []
+    }
+
+    setIsPairedLoading(true)
+    setPairedError('')
+
+    try {
+      const data = await fetchAdminEquipmentPaired(id)
+
+      setPairedSensors(data)
+      return data
+    } catch (error) {
+      setPairedError(error.message)
+      return []
+    } finally {
+      setIsPairedLoading(false)
+    }
+  }
+
+  async function loadAvailableSensors(currentPairedSensors = pairedSensors) {
+    setIsSensorsLoading(true)
+    setPairedError('')
+
+    try {
+      const data = await findAdminSensors({ owned: 0, page: 0 })
+
+      setSensors(data)
+    } catch (error) {
+      setPairedError(error.message)
+    } finally {
+      setIsSensorsLoading(false)
+    }
+  }
+
+  async function openSensorPicker() {
+    setSelectedSensorIds([])
+    setSensorPickerSearch('')
+    setIsSensorPickerOpen(true)
+
+    const currentPairedSensors = pairedSensors.length
+      ? pairedSensors
+      : await loadPairedSensors()
+
+    await loadAvailableSensors(currentPairedSensors)
+  }
+
+  function closeSensorPicker() {
+    setIsSensorPickerOpen(false)
+    setSelectedSensorIds([])
+    setSensorPickerSearch('')
+  }
+
+  function handleTogglePickerSensor(sensorId) {
+    setSelectedSensorIds((current) => {
+      const id = String(sensorId)
+
+      if (current.includes(id)) {
+        return current.filter((item) => item !== id)
+      }
+
+      return [...current, id]
+    })
+  }
+
+  async function handleAddSelectedSensors() {
+    if (!selectedEquipment?.id || !selectedSensorIds.length) {
+      return
+    }
+
+    setIsPairedSaving(true)
+    setPairedError('')
+
+    try {
+      await setAdminEquipmentPaired(
+        selectedEquipment.id,
+        selectedSensorIds.map(Number),
+      )
+
+      closeSensorPicker()
+      await loadPairedSensors(selectedEquipment)
+    } catch (error) {
+      setPairedError(error.message)
+    } finally {
+      setIsPairedSaving(false)
+    }
+  }
+
+  async function handleRemovePairedSensor(sensorId) {
+    if (!sensorId) {
+      return
+    }
+
+    setIsPairedSaving(true)
+    setPairedError('')
+
+    try {
+      await removeAdminEquipmentPaired(sensorId)
+      await loadPairedSensors(selectedEquipment)
+    } catch (error) {
+      setPairedError(error.message)
+    } finally {
+      setIsPairedSaving(false)
     }
   }
 
@@ -786,6 +955,12 @@ export default function AdminEquipmentPage() {
     setUserPickerSearch('')
     setPermissionsError('')
     setIsDetailLoading(true)
+    setPairedSensors([])
+    setSensors([])
+    setIsSensorPickerOpen(false)
+    setSelectedSensorIds([])
+    setSensorPickerSearch('')
+    setPairedError('')
 
     try {
       const data = await getAdminEquipment(id)
@@ -816,6 +991,12 @@ export default function AdminEquipmentPage() {
     setSelectedPermissionUserIds([])
     setUserPickerSearch('')
     setPermissionsError('')
+    setPairedSensors([])
+    setSensors([])
+    setIsSensorPickerOpen(false)
+    setSelectedSensorIds([])
+    setSensorPickerSearch('')
+    setPairedError('')
   }
 
   function handleOptionsChange(event) {
@@ -1158,7 +1339,11 @@ export default function AdminEquipmentPage() {
                     Разрешения
                   </button>
 
-                  <button type="button" disabled>
+                  <button
+                    type="button"
+                    className={activeTab === 'paired' ? 'is-active' : ''}
+                    onClick={() => handleDetailTabChange('paired')}
+                  >
                     Сопряжение
                   </button>
                 </nav>
@@ -1488,6 +1673,165 @@ export default function AdminEquipmentPage() {
                         Разрешения не назначены
                       </div>
                     )}
+                  </div>
+                )}
+
+                {activeTab === 'paired' && (
+                  <div className="admin-equipment-paired">
+                    <div className="admin-equipment-paired__toolbar">
+                      <button
+                        type="button"
+                        className="admin-equipment-permissions__add"
+                        disabled={isPairedSaving || isSensorsLoading}
+                        onClick={openSensorPicker}
+                      >
+                        {isSensorsLoading ? 'Загрузка...' : 'Добавить датчики'}
+                      </button>
+                    </div>
+
+                    {pairedError && (
+                      <div className="admin-equipment-page__error">
+                        {pairedError}
+                      </div>
+                    )}
+
+                    {isPairedLoading ? (
+                      <div className="admin-equipment-table__empty">
+                        Загрузка сопряжения...
+                      </div>
+                    ) : pairedSensors.length ? (
+                      <div className="admin-equipment-paired__table">
+                        <div className="admin-equipment-paired__head">
+                          <span>ID</span>
+                          <span>MAC адрес</span>
+                          <span>Название</span>
+                          <span>Производитель</span>
+                          <span>ПО</span>
+                          <span></span>
+                        </div>
+
+                        {pairedSensors.map((sensor) => {
+                          const sensorId = getSensorId(sensor)
+
+                          return (
+                            <div
+                              className="admin-equipment-paired__row"
+                              key={sensorId}
+                            >
+                              <span>{formatValue(sensorId)}</span>
+                              <span>{formatValue(sensor.address)}</span>
+                              <span>{formatSensorName(sensor)}</span>
+                              <span>{formatValue(sensor.manufacturer)}</span>
+                              <span>{formatValue(sensor.firmware)}</span>
+
+                              <button
+                                type="button"
+                                disabled={isPairedSaving || !sensorId}
+                                onClick={() =>
+                                  handleRemovePairedSensor(sensorId)
+                                }
+                              >
+                                Убрать
+                              </button>
+                            </div>
+                          )
+                        })}
+                      </div>
+                    ) : (
+                      <div className="admin-equipment-table__empty">
+                        Сопряженные датчики не найдены
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {isSensorPickerOpen && (
+                  <div className="admin-equipment-picker-modal">
+                    <div className="admin-equipment-picker-modal__dialog">
+                      <div className="admin-equipment-picker-modal__header">
+                        <div>
+                          <h3>Добавить датчики</h3>
+                          <p>{selectedSensorIds.length} выбрано</p>
+                        </div>
+
+                        <button type="button" onClick={closeSensorPicker}>
+                          Закрыть
+                        </button>
+                      </div>
+
+                      <input
+                        className="admin-equipment-picker-modal__search"
+                        value={sensorPickerSearch}
+                        onChange={(event) =>
+                          setSensorPickerSearch(event.target.value)
+                        }
+                        placeholder="Поиск по названию, MAC, производителю или версии ПО"
+                      />
+
+                      <div className="admin-equipment-picker-modal__list">
+                        {isSensorsLoading && (
+                          <div className="admin-equipment-table__empty">
+                            Загрузка датчиков...
+                          </div>
+                        )}
+
+                        {filteredAvailableSensors.map((sensor) => {
+                          const sensorId = getSensorId(sensor)
+                          const isSelected = selectedSensorIds.includes(
+                            String(sensorId),
+                          )
+
+                          return (
+                            <label
+                              className="admin-equipment-picker-modal__item"
+                              key={sensorId}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={isSelected}
+                                onChange={() =>
+                                  handleTogglePickerSensor(sensorId)
+                                }
+                              />
+
+                              <span>
+                                <strong>{formatSensorName(sensor)}</strong>
+                                <small>
+                                  {[
+                                    sensor.address,
+                                    sensor.manufacturer,
+                                    sensor.firmware,
+                                  ]
+                                    .filter(Boolean)
+                                    .join(' / ') || '-'}
+                                </small>
+                              </span>
+                            </label>
+                          )
+                        })}
+
+                        {!isSensorsLoading &&
+                          !filteredAvailableSensors.length && (
+                            <div className="admin-equipment-table__empty">
+                              Доступные датчики не найдены
+                            </div>
+                          )}
+                      </div>
+
+                      <div className="admin-equipment-picker-modal__actions">
+                        <button type="button" onClick={closeSensorPicker}>
+                          Отмена
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={!selectedSensorIds.length || isPairedSaving}
+                          onClick={handleAddSelectedSensors}
+                        >
+                          {isPairedSaving ? 'Добавление...' : 'Добавить'}
+                        </button>
+                      </div>
+                    </div>
                   </div>
                 )}
 
