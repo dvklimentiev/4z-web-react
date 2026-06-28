@@ -11,10 +11,8 @@
 .greeting-modal__window {
   display: flex;
   flex-direction: column;
-  width: min(72vw, 1280px);
-  height: min(72vh, 760px);
-  min-width: 860px;
-  min-height: 520px;
+  width: min(1280px, calc(100vw - 40px));
+  max-height: calc(100vh - 40px);
   border-radius: 18px;
   background:
     radial-gradient(
@@ -37,6 +35,7 @@
 .greeting-modal__header {
   display: flex;
   align-items: center;
+  flex-shrink: 0;
   gap: 22px;
   min-height: 58px;
   padding: 0 22px;
@@ -63,11 +62,13 @@
 
 .greeting-modal__body {
   display: grid;
-  grid-template-columns: minmax(360px, 0.95fr) minmax(420px, 1fr);
+  grid-template-columns: minmax(280px, 0.95fr) minmax(320px, 1fr);
   align-items: center;
-  flex: 1;
-  gap: 54px;
-  padding: 24px 64px 10px;
+  flex: 1 1 auto;
+  min-height: 0;
+  gap: 40px;
+  padding: 20px 48px 16px;
+  overflow-y: auto;
 }
 
 .greeting-modal__image-wrap {
@@ -136,8 +137,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 78px;
-  padding: 0 48px 28px;
+  flex-shrink: 0;
+  gap: 16px;
+  padding: 16px 48px 24px;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
 }
 
 .greeting-modal__checkbox {
@@ -179,11 +182,10 @@
     grid-template-columns: 1fr;
     gap: 24px;
     padding: 20px 36px;
-    overflow-y: auto;
   }
 
   .greeting-modal__image {
-    max-height: 42vh;
+    max-height: 36vh;
   }
 
   .greeting-modal__content h1 {

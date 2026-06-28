@@ -30,6 +30,7 @@ export default function SchemesPage() {
   const [isDetailLoading, setIsDetailLoading] = useState(false)
   const [isProfileOpen, setIsProfileOpen] = useState(false)
   const [isCreateOpen, setIsCreateOpen] = useState(false)
+  const [createParentScheme, setCreateParentScheme] = useState(null)
   const [contextMenu, setContextMenu] = useState(null)
   const [editorScheme, setEditorScheme] = useState(null)
   const pageRef = useRef(null)
@@ -54,7 +55,10 @@ export default function SchemesPage() {
     return authData?.unit?.id ?? authData?.unit ?? authData?.user?.unit ?? 1
   }
 
-  function handleOpenContextMenu(event, item) {
+  function handleOpenContextMenu(event, item = null) {
+    event.preventDefault()
+    event.stopPropagation()
+
     setContextMenu({
       x: event.clientX,
       y: event.clientY,
@@ -65,6 +69,15 @@ export default function SchemesPage() {
   async function handleContextAction(action, item) {
     setContextMenu(null)
 
+    if (!item) {
+      if (action === 'create') {
+        setCreateParentScheme(null)
+        setIsCreateOpen(true)
+      }
+
+      return
+    }
+
     let scheme = selectedId === item.id ? selectedScheme : null
 
     if (!scheme) {
@@ -74,6 +87,7 @@ export default function SchemesPage() {
     }
 
     if (action === 'create') {
+      setCreateParentScheme(scheme)
       setIsCreateOpen(true)
     }
 
@@ -138,16 +152,17 @@ export default function SchemesPage() {
     const authData = getAuthData()
 
     const result = await createScheme({
-      parent: selectedScheme.id,
+      parent: createParentScheme?.id ?? null,
       name: profile.name,
       description: profile.description,
       // unit: authData?.unit?.id ?? authData?.unit ?? selectedScheme.unit,
       unit: getUnitId(),
-      author: authData?.user?.uId ?? selectedScheme.author,
+      author: authData?.user?.uId ?? createParentScheme?.author,
     })
 
     await reloadSchemes()
     setIsCreateOpen(false)
+    setCreateParentScheme(null)
 
     if (result?.insertId) {
       await handleSelectScheme({ id: result.insertId })
@@ -304,7 +319,10 @@ export default function SchemesPage() {
           onChange={(event) => setSearch(event.target.value)}
         />
 
-        <div className="schemes-list">
+        <div
+          className="schemes-list"
+          onContextMenu={(event) => handleOpenContextMenu(event)}
+        >
           {isLoading && <Loader />}
           {error && <p>{error}</p>}
 
@@ -344,11 +362,18 @@ export default function SchemesPage() {
         />
       )}
 
-      {isCreateOpen && selectedScheme && (
+      {isCreateOpen && (
         <SchemeProfileModal
           scheme={{ name: '', description: '' }}
-          title={`Новая схема в «${selectedScheme.name}»`}
-          onClose={() => setIsCreateOpen(false)}
+          title={
+            createParentScheme
+              ? `Новая схема в «${createParentScheme.name}»`
+              : 'Новая схема'
+          }
+          onClose={() => {
+            setCreateParentScheme(null)
+            setIsCreateOpen(false)
+          }}
           onSave={handleCreateScheme}
         />
       )}
