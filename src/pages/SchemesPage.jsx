@@ -33,8 +33,20 @@ export default function SchemesPage() {
   const [contextMenu, setContextMenu] = useState(null)
   const [editorScheme, setEditorScheme] = useState(null)
   const pageRef = useRef(null)
+  const dataSourceWindowRef = useRef(null)
   const [sidebarWidth, setSidebarWidth] = useState(265)
   const [isSidebarResizing, setIsSidebarResizing] = useState(false)
+
+  function closeDataSourceWindow() {
+    dataSourceWindowRef.current?.close?.()
+    dataSourceWindowRef.current = null
+
+    document
+      .querySelectorAll(
+        '.scheme-data-source-window, .scheme-parameter-picker-window',
+      )
+      .forEach((element) => element.remove())
+  }
 
   function getUnitId() {
     const authData = getAuthData()
@@ -86,14 +98,16 @@ export default function SchemesPage() {
     if (selectedId === updatedScheme.id) {
       setSelectedScheme(updatedScheme)
     }
-
+    closeDataSourceWindow()
     setEditorScheme(null)
   }
 
   function handleOpenDataSource(node) {
     // const authData = getAuthData()
 
-    openSchemeDataSourceWindow({
+    closeDataSourceWindow()
+
+    dataSourceWindowRef.current = openSchemeDataSourceWindow({
       node,
       proxy: editorScheme.proxy,
       // unitId: authData?.unit?.id ?? authData?.unit ?? 1,
@@ -350,7 +364,10 @@ export default function SchemesPage() {
       {editorScheme && (
         <SchemeEditor
           scheme={editorScheme}
-          onClose={() => setEditorScheme(null)}
+          onClose={() => {
+            closeDataSourceWindow()
+            setEditorScheme(null)
+          }}
           onSave={handleSaveSchemeModel}
           onDataSource={handleOpenDataSource}
           onExport={handleExportScheme}

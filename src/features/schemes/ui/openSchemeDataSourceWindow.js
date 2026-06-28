@@ -31,6 +31,8 @@ function openParameterPicker(windowManager, target, unitId) {
     mode: 'FULL',
     width: '800px',
   })
+  pickerWindow.element.classList.add('scheme-parameter-picker-window')
+  pickerWindow.element.style.zIndex = '120'
 
   const picker = new UIParametersPicker()
 
@@ -74,11 +76,19 @@ export function openSchemeDataSourceWindow({
 }) {
   Preferences.G_LOC = 'ru'
 
+  document
+    .querySelectorAll(
+      '.scheme-data-source-window, .scheme-parameter-picker-window',
+    )
+    .forEach((element) => element.remove())
+
   const windowManager = new UIWindowManager(document.body)
   const dataSourceWindow = windowManager.build('Источник данных', '', {
     mode: 'FULL',
     width: '800px',
   })
+  dataSourceWindow.element.classList.add('scheme-data-source-window')
+  dataSourceWindow.element.style.zIndex = '110'
 
   const form = new UIGChartDataProxyConfiguratorView()
   const currentProxy = new SchemaProxy(parseProxy(proxy))
@@ -148,4 +158,6 @@ export function openSchemeDataSourceWindow({
   })
 
   dataSourceWindow.setContent(form.element)
+
+  return dataSourceWindow
 }
