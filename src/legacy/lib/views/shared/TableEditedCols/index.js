@@ -93,15 +93,15 @@ export default class UITableEditedCols {
       Object.keys(options).forEach((id, i) => {
         let _item = options[id]
         let tHeadTh = tHeadTr.appendChild(
-          new UITableEditedCols.hCell(
+          UITableEditedCols.hCell(
             {
               index: i,
               caption: _item.caption[Preferences.G_LOC],
               sortable: _item.sortable,
               name: _item.name,
             },
-            cbs
-          )
+            cbs,
+          ),
         )
         tHeadTh.on('change', _handleClearExcept.bind(tHeadTh))
         tHeadTh.on('change', _handleSortRows.bind(this))
