@@ -23,6 +23,8 @@ import DatasetInfoPanel from '../features/archive/ui/DatasetInfoPanel'
 import DatasetTopBar from '../features/archive/ui/DatasetTopBar'
 import Modal from '../shared/ui/modal/Modal'
 import exportErrorIcon from '../assets/img/svg/folder-xmark-svgrepo-com.svg'
+import { getApplicationSettings } from '../features/settings/model/settingsStorage'
+import { isCtrlHotkey, isEditableTarget } from '../shared/lib/hotkeys'
 
 function parseDatasetProxy(value) {
   if (value && typeof value === 'object') {
@@ -47,6 +49,76 @@ function formatDatasetDate(value) {
     `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}.` +
     pad(date.getMilliseconds(), 3)
   )
+}
+
+const DATASET_ROOT_KEY = '__root__'
+
+function getDatasetParentKey(parent) {
+  return parent == null || Number(parent) === 0
+    ? DATASET_ROOT_KEY
+    : String(parent)
+}
+
+function getOrderedDatasetItems(items, query) {
+  const normalizedQuery = query.trim().toLowerCase()
+  const childrenByParent = new Map()
+  const itemById = new Map()
+
+  items.forEach((item) => {
+    itemById.set(String(item.id), item)
+
+    const key = getDatasetParentKey(item.parent)
+    const children = childrenByParent.get(key) || []
+
+    children.push(item)
+    childrenByParent.set(key, children)
+  })
+
+  let visibleIds = null
+
+  if (normalizedQuery) {
+    visibleIds = new Set()
+
+    items.forEach((item) => {
+      if (!item.name?.toLowerCase().includes(normalizedQuery)) return
+
+      visibleIds.add(String(item.id))
+
+      let parent = item.parent
+      while (parent != null && Number(parent) !== 0) {
+        visibleIds.add(String(parent))
+        parent = itemById.get(String(parent))?.parent
+      }
+    })
+  }
+
+  const result = []
+
+  function walk(parent = null) {
+    ;(childrenByParent.get(getDatasetParentKey(parent)) || []).forEach(
+      (item) => {
+        if (!visibleIds || visibleIds.has(String(item.id))) {
+          result.push(item)
+          walk(item.id)
+        }
+      },
+    )
+  }
+
+  walk()
+
+  return result
+}
+
+function isDatasetHotkey(event, settings) {
+  return [
+    settings.hotKeyDatasetCreate,
+    settings.hotKeyDatasetEdit,
+    settings.hotKeyDatasetPrev,
+    settings.hotKeyDatasetNext,
+    settings.hotKeyDatasetRename,
+    settings.hotKeyDatasetRemove,
+  ].some((code) => isCtrlHotkey(event, code))
 }
 
 export default function ArchivePage() {
@@ -574,6 +646,76 @@ export default function ArchivePage() {
       return next
     })
   }
+
+  useEffect(() => {
+    function handleKeyDown(event) {
+      const settings = getApplicationSettings()
+
+      if (!isDatasetHotkey(event, settings)) return
+
+      event.preventDefault()
+
+      if (isEditableTarget(event.target)) return
+
+      const orderedDatasets = getOrderedDatasetItems(datasets, search)
+      const currentIndex = orderedDatasets.findIndex(
+        (item) => String(item.id) === String(selectedId),
+      )
+
+      function selectByIndex(index) {
+        const nextDataset = orderedDatasets[index]
+
+        if (!nextDataset) return
+
+        handleSelect(nextDataset)
+      }
+
+      if (isCtrlHotkey(event, settings.hotKeyDatasetCreate)) {
+        setCreateParent(selectedDataset ?? {})
+        return
+      }
+
+      if (isCtrlHotkey(event, settings.hotKeyDatasetEdit)) {
+        if (!selectedDataset) return
+
+        setProfileDataset(selectedDataset)
+        return
+      }
+
+      if (isCtrlHotkey(event, settings.hotKeyDatasetRename)) {
+        if (!selectedDataset) return
+
+        setProfileDataset(selectedDataset)
+        return
+      }
+
+      if (isCtrlHotkey(event, settings.hotKeyDatasetRemove)) {
+        if (!selectedDataset) return
+
+        handleRemoveDataset(selectedDataset)
+        return
+      }
+
+      if (isCtrlHotkey(event, settings.hotKeyDatasetPrev)) {
+        selectByIndex(currentIndex > 0 ? currentIndex - 1 : 0)
+        return
+      }
+
+      if (isCtrlHotkey(event, settings.hotKeyDatasetNext)) {
+        selectByIndex(
+          currentIndex >= 0
+            ? Math.min(currentIndex + 1, orderedDatasets.length - 1)
+            : 0,
+        )
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown, true)
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown, true)
+    }
+  }, [datasets, search, selectedId, selectedDataset])
 
   return (
     <section

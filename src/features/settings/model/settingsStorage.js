@@ -12,14 +12,19 @@ export const defaultSettings = {
   notice: false,
   noticeaccept: true,
   togreet: false,
-  hotKeyDialogThink: 'KeyQ',
-  hotKeyDialogOpen: 'KeyD',
-  hotKeyDialogLeft: 'KeyL',
-  hotKeyVisitorBlocked: 'KeyB',
-  hotKeyDialogTransfer: 'KeyX',
-  hotKeyDialogResend: 'KeyI',
-  hotKeyDialogPrev: 'ArrowUp',
-  hotKeyDialogNext: 'ArrowDown',
+  hotKeySchemeCreate: 'KeyN',
+  hotKeySchemeEdit: 'KeyE',
+  hotKeySchemePrev: 'ArrowUp',
+  hotKeySchemeNext: 'ArrowDown',
+  hotKeySchemeRename: 'KeyR',
+  hotKeySchemeRemove: 'KeyD',
+
+  hotKeyDatasetCreate: 'KeyN',
+  hotKeyDatasetEdit: 'KeyE',
+  hotKeyDatasetPrev: 'ArrowUp',
+  hotKeyDatasetNext: 'ArrowDown',
+  hotKeyDatasetRename: 'KeyR',
+  hotKeyDatasetRemove: 'KeyD',
 }
 
 export function getApplicationSettings() {

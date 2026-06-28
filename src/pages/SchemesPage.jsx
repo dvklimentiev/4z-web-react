@@ -18,6 +18,73 @@ import SchemeEditor from '../features/schemes/ui/SchemeEditor'
 import Loader from '../shared/ui/loader/Loader'
 import { openSchemeDataSourceWindow } from '../features/schemes/ui/openSchemeDataSourceWindow'
 import { openSchemeExportWindow } from '../features/schemes/ui/openSchemeExportWindow'
+import { getApplicationSettings } from '../features/settings/model/settingsStorage'
+import { isCtrlHotkey, isEditableTarget } from '../shared/lib/hotkeys'
+
+const ROOT_KEY = '__root__'
+
+function getParentKey(parent) {
+  return parent == null ? ROOT_KEY : String(parent)
+}
+
+function getOrderedSchemeItems(items, query) {
+  const normalizedQuery = query.trim().toLowerCase()
+  const childrenByParent = new Map()
+  const itemById = new Map()
+
+  items.forEach((item) => {
+    itemById.set(String(item.id), item)
+
+    const key = getParentKey(item.parent)
+    const children = childrenByParent.get(key) || []
+    children.push(item)
+    childrenByParent.set(key, children)
+  })
+
+  let visibleIds = null
+
+  if (normalizedQuery) {
+    visibleIds = new Set()
+
+    items.forEach((item) => {
+      if (!item.name?.toLowerCase().includes(normalizedQuery)) return
+
+      visibleIds.add(String(item.id))
+
+      let parent = item.parent
+      while (parent != null) {
+        visibleIds.add(String(parent))
+        parent = itemById.get(String(parent))?.parent
+      }
+    })
+  }
+
+  const result = []
+
+  function walk(parent = null) {
+    ;(childrenByParent.get(getParentKey(parent)) || []).forEach((item) => {
+      if (!visibleIds || visibleIds.has(String(item.id))) {
+        result.push(item)
+        walk(item.id)
+      }
+    })
+  }
+
+  walk()
+
+  return result
+}
+
+function isSchemeHotkey(event, settings) {
+  return [
+    settings.hotKeySchemeCreate,
+    settings.hotKeySchemeEdit,
+    settings.hotKeySchemePrev,
+    settings.hotKeySchemeNext,
+    settings.hotKeySchemeRename,
+    settings.hotKeySchemeRemove,
+  ].some((code) => isCtrlHotkey(event, code))
+}
 
 export default function SchemesPage() {
   const [schemes, setSchemes] = useState([])
@@ -294,6 +361,81 @@ export default function SchemesPage() {
       window.removeEventListener('mouseup', handleMouseUp)
     }
   }, [isSidebarResizing])
+
+  useEffect(() => {
+    function handleKeyDown(event) {
+      const settings = getApplicationSettings()
+
+      if (!isSchemeHotkey(event, settings)) return
+
+      event.preventDefault()
+
+      if (isEditableTarget(event.target)) return
+      const orderedSchemes = getOrderedSchemeItems(schemes, search)
+      const currentIndex = orderedSchemes.findIndex(
+        (item) => String(item.id) === String(selectedId),
+      )
+
+      function selectByIndex(index) {
+        const nextScheme = orderedSchemes[index]
+
+        if (!nextScheme) return
+
+        event.preventDefault()
+        handleSelectScheme(nextScheme)
+      }
+
+      if (isCtrlHotkey(event, settings.hotKeySchemeCreate)) {
+        event.preventDefault()
+        setCreateParentScheme(selectedScheme ?? null)
+        setIsCreateOpen(true)
+        return
+      }
+
+      if (isCtrlHotkey(event, settings.hotKeySchemeEdit)) {
+        if (!selectedScheme) return
+
+        event.preventDefault()
+        setEditorScheme(selectedScheme)
+        return
+      }
+
+      if (isCtrlHotkey(event, settings.hotKeySchemeRename)) {
+        if (!selectedScheme) return
+
+        event.preventDefault()
+        setIsProfileOpen(true)
+        return
+      }
+
+      if (isCtrlHotkey(event, settings.hotKeySchemeRemove)) {
+        if (!selectedScheme) return
+
+        event.preventDefault()
+        handleRemoveScheme(selectedScheme)
+        return
+      }
+
+      if (isCtrlHotkey(event, settings.hotKeySchemePrev)) {
+        selectByIndex(currentIndex > 0 ? currentIndex - 1 : 0)
+        return
+      }
+
+      if (isCtrlHotkey(event, settings.hotKeySchemeNext)) {
+        selectByIndex(
+          currentIndex >= 0
+            ? Math.min(currentIndex + 1, orderedSchemes.length - 1)
+            : 0,
+        )
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown, true)
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown, true)
+    }
+  }, [schemes, search, selectedId, selectedScheme])
 
   return (
     <section
