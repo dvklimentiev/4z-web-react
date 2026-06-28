@@ -2121,6 +2121,7 @@ export default function startApplication(params) {
   }
   function signIn(data) {
     lockAutoLogout = true
+    console.log('user.signIn', data)
     return new Promise((resolve, reject) => {
       ajwsx.query('user.signIn', data, function (response) {
         if (response?.error || !response) {
