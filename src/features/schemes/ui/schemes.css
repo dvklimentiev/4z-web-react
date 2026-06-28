@@ -122,6 +122,10 @@
   display: block;
 }
 
+.scheme-tree__content strong {
+  font-weight: 400;
+}
+
 .scheme-tree__content small,
 .scheme-tree__empty {
   color: var(--color-text-muted);

@@ -87,6 +87,7 @@
 
 .dataset-tree__content strong {
   overflow: hidden;
+  font-weight: 400;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

@@ -122,13 +122,16 @@
   display: block;
 }
 
+.equipment-tree__content strong {
+  font-weight: 400;
+}
+
 .equipment-tree__content small {
   color: var(--color-text-muted);
 }
 
 .equipment-tree__content--active {
   background: var(--color-surface-muted);
-  font-weight: 700;
 }
 
 .equipment-tree__empty {

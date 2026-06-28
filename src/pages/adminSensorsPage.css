@@ -1,7 +1,5 @@
 .admin-sensors-page {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
+  padding: 32px;
 }
 
 .admin-sensors-page__header {
@@ -9,6 +7,7 @@
   justify-content: space-between;
   gap: 16px;
   align-items: flex-start;
+  margin-bottom: 18px;
 }
 
 .admin-sensors-page__header h1 {
@@ -37,8 +36,9 @@
 
 .admin-sensors-page__filters {
   display: flex;
-  gap: 12px;
+  gap: 10px;
   align-items: center;
+  margin-bottom: 18px;
 }
 
 .admin-sensors-page__filters input,
@@ -57,6 +57,7 @@
 }
 
 .admin-sensors-page__error {
+  margin-bottom: 12px;
   border: 1px solid #fecdca;
   border-radius: 8px;
   padding: 10px 12px;
@@ -67,7 +68,7 @@
 .admin-sensors-table {
   overflow: hidden;
   border: 1px solid #eaecf0;
-  border-radius: 10px;
+  border-radius: 8px;
   background: #fff;
 }
 
@@ -77,7 +78,7 @@
   grid-template-columns: 80px 160px 1.4fr 80px 1fr 100px 130px 100px;
   gap: 12px;
   align-items: center;
-  padding: 12px 14px;
+  padding: 13px 16px;
 }
 
 .admin-sensors-table__head {
