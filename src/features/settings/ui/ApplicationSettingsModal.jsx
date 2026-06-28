@@ -5,6 +5,7 @@ import {
   saveApplicationSettings,
 } from '../model/settingsStorage'
 import './settings.css'
+import { formatHotkey } from '../../../shared/lib/hotkeys'
 
 const switches = [
   ['currentinterrupt', 'Закрывать текущий диалог, если посетитель ушел'],
@@ -17,20 +18,46 @@ const switches = [
   ['noticeaccept', 'Другой оператор принял диалог'],
 ]
 
-const hotkeys = [
-  ['hotKeyDialogThink', 'Быстрые фразы'],
-  ['hotKeyDialogOpen', 'Открыть диалог'],
-  ['hotKeyDialogLeft', 'Покинуть диалог'],
-  ['hotKeyVisitorBlocked', 'Заблокировать посетителя'],
-  ['hotKeyDialogTransfer', 'Передать диалог'],
-  ['hotKeyDialogResend', 'Отправить копию диалога'],
-  ['hotKeyDialogPrev', 'Предыдущий диалог'],
-  ['hotKeyDialogNext', 'Следующий диалог'],
+const schemeHotkeys = [
+  ['hotKeySchemeCreate', 'Новая схема'],
+  ['hotKeySchemeEdit', 'Редактор схем'],
+  ['hotKeySchemePrev', 'Предыдущая схема'],
+  ['hotKeySchemeNext', 'Следующая схема'],
+  ['hotKeySchemeRename', 'Переименовать схему'],
+  ['hotKeySchemeRemove', 'Удалить схему'],
+]
+
+const datasetHotkeys = [
+  ['hotKeyDatasetCreate', 'Новый dataset'],
+  ['hotKeyDatasetEdit', 'Редактор dataset'],
+  ['hotKeyDatasetPrev', 'Предыдущий dataset'],
+  ['hotKeyDatasetNext', 'Следующий dataset'],
+  ['hotKeyDatasetRename', 'Переименовать dataset'],
+  ['hotKeyDatasetRemove', 'Удалить dataset'],
 ]
 
 export default function ApplicationSettingsModal({ onClose }) {
   const [settings, setSettings] = useState(getApplicationSettings)
   const [status, setStatus] = useState('')
+
+  function handleHotkeyChange(name, event) {
+    event.preventDefault()
+
+    if (
+      event.code === 'ControlLeft' ||
+      event.code === 'ControlRight' ||
+      event.code === 'ShiftLeft' ||
+      event.code === 'ShiftRight' ||
+      event.code === 'AltLeft' ||
+      event.code === 'AltRight' ||
+      event.code === 'MetaLeft' ||
+      event.code === 'MetaRight'
+    ) {
+      return
+    }
+
+    updateSetting(name, event.code)
+  }
 
   function updateSetting(name, value) {
     const nextSettings = saveApplicationSettings({
@@ -113,13 +140,32 @@ export default function ApplicationSettingsModal({ onClose }) {
           ))}
         </fieldset>
 
-        <fieldset>
-          <legend>Горячие клавиши</legend>
+        <fieldset className="application-settings__fieldset">
+          <legend>Горячие клавиши: Схемы</legend>
 
-          {hotkeys.map(([name, label]) => (
+          {schemeHotkeys.map(([name, label]) => (
             <label className="application-settings__hotkey" key={name}>
               <span>{label}</span>
-              <input value={`Ctrl + ${settings[name]}`} disabled />
+              <input
+                value={formatHotkey(settings[name])}
+                readOnly
+                onKeyDown={(event) => handleHotkeyChange(name, event)}
+              />
+            </label>
+          ))}
+        </fieldset>
+
+        <fieldset className="application-settings__fieldset">
+          <legend>Горячие клавиши: Аналитика / datasets</legend>
+
+          {datasetHotkeys.map(([name, label]) => (
+            <label className="application-settings__hotkey" key={name}>
+              <span>{label}</span>
+              <input
+                value={formatHotkey(settings[name])}
+                readOnly
+                onKeyDown={(event) => handleHotkeyChange(name, event)}
+              />
             </label>
           ))}
         </fieldset>
