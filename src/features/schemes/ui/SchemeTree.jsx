@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
 import strokeBackIcon from '../../../assets/img/svg/stroke-back.svg'
+import equipmentSchemesTreeIcon from '../../../assets/img/svg/equipmentSchemes-icon-tree.png'
+import schemesTreeIcon from '../../../assets/img/svg/schemes-icon-tree.png'
 
 const ROOT_KEY = '__root__'
 const STORAGE_KEY = 'schemes.openIds'
@@ -138,6 +140,8 @@ function SchemeTreeItem({
   const hasChildren = children.length > 0
   const isSelected = selectedId === item.id
   const shouldShowChildren = hasChildren && (isOpen || forceOpen)
+  const isRootItem = item.parent == null
+  const treeIcon = isRootItem ? equipmentSchemesTreeIcon : schemesTreeIcon
 
   return (
     <li>
@@ -180,8 +184,11 @@ function SchemeTreeItem({
             onContextMenu(event, item)
           }}
         >
-          <span className="scheme-tree__avatar">
+          {/* <span className="scheme-tree__avatar">
             {item.name?.trim().charAt(0).toUpperCase() || '?'}
+          </span> */}
+          <span className="scheme-tree__avatar">
+            <img src={treeIcon} alt="" />
           </span>
 
           <span>

@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
 import strokeBackIcon from '../../../assets/img/svg/stroke-back.svg'
+import equipmentTreeIcon from '../../../assets/img/svg/equipment-icon-tree.png'
+import sensorTreeIcon from '../../../assets/img/svg/sensor-icon-tree.png'
 
 const ROOT_KEY = '__root__'
 
@@ -176,8 +178,14 @@ function EquipmentTreeItem({
           type="button"
           onClick={() => onSelect(item, isEquipment ? 'equipment' : 'sensor')}
         >
-          <span className="equipment-tree__avatar">
+          {/* <span className="equipment-tree__avatar">
             {item.name?.trim().charAt(0).toUpperCase() || '?'}
+          </span> */}
+          <span className="equipment-tree__avatar">
+            <img
+              src={isEquipment ? equipmentTreeIcon : sensorTreeIcon}
+              alt=""
+            />
           </span>
 
           <span>

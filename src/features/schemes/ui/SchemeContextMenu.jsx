@@ -38,22 +38,29 @@ export default function SchemeContextMenu({ menu, onAction, onClose }) {
       }
     }
 
-    document.addEventListener('click', handleClose)
-    document.addEventListener('contextmenu', handleClose)
-    document.addEventListener('keydown', handleKeyDown)
+    const timerId = window.setTimeout(() => {
+      document.addEventListener('click', handleClose)
+      document.addEventListener('contextmenu', handleClose)
+      document.addEventListener('keydown', handleKeyDown)
+    }, 0)
 
     return () => {
+      window.clearTimeout(timerId)
       document.removeEventListener('click', handleClose)
       document.removeEventListener('contextmenu', handleClose)
       document.removeEventListener('keydown', handleKeyDown)
     }
   }, [onClose])
 
+  const visibleItems = menu.item
+    ? items
+    : items.filter((item) => item.action === 'create')
+
   return createPortal(
     <div ref={menuRef} className="gfw__popup-menu __enabled">
       <div className="__menu--feed">
         <div className="__menu--list">
-          {items.map((item, index) =>
+          {visibleItems.map((item, index) =>
             item.separator ? (
               <div className="__list-item--selector" key={index}>
                 <div className="__list-item--hr" />
