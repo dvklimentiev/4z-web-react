@@ -21,6 +21,15 @@
   pointer-events: auto;
 }
 
+.navigation-drawer__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 18;
+  border: 0;
+  background: transparent;
+  cursor: default;
+}
+
 .navigation-drawer__container {
   position: absolute;
   inset: 0;
