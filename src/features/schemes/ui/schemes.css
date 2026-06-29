@@ -1567,3 +1567,60 @@
   width: 74px;
   height: 74px;
 }
+
+.scheme-editor-window .area--editor-right,
+.scheme-editor-window .area--editor-right * {
+  text-align: left;
+}
+
+.scheme-editor-window .area--editor-right .settings--h3,
+.scheme-editor-window .area--editor-right .gwf__fieldset legend,
+.scheme-editor-window .area--editor-right .gwf_section-header--caption,
+.scheme-editor-window .area--editor-right .setting-field label,
+.scheme-editor-window .area--editor-right .manifest-field label {
+  text-align: left;
+}
+
+.scheme-editor-window .area--editor-right .setting-field {
+  justify-items: stretch;
+}
+
+.scheme-editor-window .area--editor-right .setting-field label {
+  justify-self: stretch;
+  align-self: center;
+}
+
+.scheme-editor-window .area--editor-right input,
+.scheme-editor-window .area--editor-right textarea,
+.scheme-editor-window .area--editor-right select {
+  text-align: left;
+}
+.scheme-editor-window .area--editor-right .setting-field label,
+.scheme-editor-window .area--editor-right .manifest-field label,
+.scheme-editor-window .area--editor-right .gwf_section-header--caption,
+.scheme-editor-window .area--editor-right .settings--h3,
+.scheme-editor-window .area--editor-right .gwf__fieldset legend {
+  text-align: left !important;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+.scheme-editor-window .area--editor-right .setting-field {
+  align-items: start;
+}
+
+.scheme-editor-window .area--editor-right .setting-field label {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  line-height: 1.25;
+}
+
+.scheme-editor-window .area--editor-right .gwf_section-header--caption {
+  min-width: 0;
+  max-width: 100%;
+  line-height: 1.25;
+}
