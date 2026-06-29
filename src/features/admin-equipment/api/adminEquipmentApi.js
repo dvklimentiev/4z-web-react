@@ -1,4 +1,11 @@
 import { wsQuery } from '../../../shared/api/wsClient'
+import {
+  cachedApiCall,
+  clearCacheNamespace,
+} from '../../../shared/lib/apiCache'
+
+const LIST_TTL = 60 * 1000
+const DETAIL_TTL = 24 * 60 * 60 * 1000
 
 async function request(type, data) {
   const response = await wsQuery(type, data)
@@ -11,7 +18,7 @@ async function request(type, data) {
 }
 
 export async function findAdminEquipment(filter = {}) {
-  const response = await wsQuery('equipments.find', {
+  const requestData = {
     id: null,
     dateStart: null,
     dateFinish: null,
@@ -21,7 +28,14 @@ export async function findAdminEquipment(filter = {}) {
     owned: filter.owned ?? null,
     sort: filter.sort || null,
     page: filter.page || 0,
-  })
+  }
+
+  const response = await cachedApiCall(
+    'admin.equipments.find',
+    requestData,
+    () => wsQuery('equipments.find', requestData),
+    LIST_TTL,
+  )
 
   if (response?.error?.code === 302) {
     return []
@@ -37,7 +51,12 @@ export async function findAdminEquipment(filter = {}) {
 }
 
 export async function findAdminEquipmentModels() {
-  const response = await wsQuery('models.find', null)
+  const response = await cachedApiCall(
+    'admin.models.find',
+    null,
+    () => wsQuery('models.find', null),
+    DETAIL_TTL,
+  )
 
   if (response?.error?.code === 302) {
     return []
@@ -51,9 +70,16 @@ export async function findAdminEquipmentModels() {
 }
 
 export async function getAdminEquipment(id) {
-  const response = await request('equipments.get', {
+  const requestData = {
     id: Number(id),
-  })
+  }
+
+  const response = await cachedApiCall(
+    'admin.equipments.get',
+    requestData,
+    () => request('equipments.get', requestData),
+    DETAIL_TTL,
+  )
 
   return response.responseData
 }
@@ -64,8 +90,8 @@ export function checkAdminEquipment(uid) {
   })
 }
 
-export function createAdminEquipment(data) {
-  return request('equipments.create', {
+export async function createAdminEquipment(data) {
+  const response = await request('equipments.create', {
     uid: data.uid,
     unit: data.unit ? Number(data.unit) : null,
     name: '',
@@ -76,31 +102,55 @@ export function createAdminEquipment(data) {
     date_activate: null,
     enable: true,
   })
+
+  clearCacheNamespace('admin.equipments.find')
+
+  return response
 }
 
-export function updateAdminEquipmentOptions(id, options) {
-  return request('equipments.update', {
+export async function updateAdminEquipmentOptions(id, options) {
+  const response = await request('equipments.update', {
     id: Number(id),
     options,
   })
+
+  clearCacheNamespace('admin.equipments.find')
+  clearCacheNamespace('admin.equipments.get')
+
+  return response
 }
 
-export function blockAdminEquipment(id) {
-  return request('equipments.block', {
+export async function blockAdminEquipment(id) {
+  const response = await request('equipments.block', {
     id: Number(id),
   })
+
+  clearCacheNamespace('admin.equipments.find')
+  clearCacheNamespace('admin.equipments.get')
+
+  return response
 }
 
-export function unblockAdminEquipment(id) {
-  return request('equipments.unblock', {
+export async function unblockAdminEquipment(id) {
+  const response = await request('equipments.unblock', {
     id: Number(id),
   })
+
+  clearCacheNamespace('admin.equipments.find')
+  clearCacheNamespace('admin.equipments.get')
+
+  return response
 }
 
-export function removeAdminEquipment(id) {
-  return request('equipments.remove', {
+export async function removeAdminEquipment(id) {
+  const response = await request('equipments.remove', {
     id: Number(id),
   })
+
+  clearCacheNamespace('admin.equipments.find')
+  clearCacheNamespace('admin.equipments.get')
+
+  return response
 }
 
 export async function fetchAdminEquipmentEvents(id, filter = {}) {
@@ -129,10 +179,17 @@ export async function fetchAdminEquipmentEvents(id, filter = {}) {
 }
 
 export async function fetchAdminEquipmentCertificates(uid) {
-  const response = await wsQuery('ca.certificate.public', {
+  const requestData = {
     node: uid,
     period: null,
-  })
+  }
+
+  const response = await cachedApiCall(
+    'admin.ca.certificate.public',
+    requestData,
+    () => wsQuery('ca.certificate.public', requestData),
+    DETAIL_TTL,
+  )
 
   if (response?.error?.code === 302) {
     return []
@@ -152,9 +209,16 @@ export async function fetchAdminEquipmentCertificates(uid) {
 }
 
 export async function fetchAdminEquipmentPermissions(id) {
-  const response = await wsQuery('equipments.permissions.get', {
+  const requestData = {
     id: Number(id),
-  })
+  }
+
+  const response = await cachedApiCall(
+    'admin.equipments.permissions.get',
+    requestData,
+    () => wsQuery('equipments.permissions.get', requestData),
+    DETAIL_TTL,
+  )
 
   if (response?.error?.code === 302) {
     return []
@@ -173,11 +237,15 @@ export async function fetchAdminEquipmentPermissions(id) {
   return response.responseData ? Object.values(response.responseData) : []
 }
 
-export function addAdminEquipmentPermissions(id, users) {
-  return request('equipments.permissions.add', {
+export async function addAdminEquipmentPermissions(id, users) {
+  const response = await request('equipments.permissions.add', {
     id: Number(id),
     users,
   })
+
+  clearCacheNamespace('admin.equipments.permissions.get')
+
+  return response
 }
 
 export async function removeAdminEquipmentPermission(id, user) {
@@ -197,15 +265,19 @@ export async function removeAdminEquipmentPermission(id, user) {
   if (!response || hasRealError) {
     throw new Error(response?.error?.message || 'Не удалось убрать разрешение')
   }
-
+  clearCacheNamespace('admin.equipments.permissions.get')
   return response
 }
 
-export function setAdminEquipmentPaired(id, sensors) {
-  return request('equipments.paired.set', {
+export async function setAdminEquipmentPaired(id, sensors) {
+  const response = await request('equipments.paired.set', {
     equipment: Number(id),
     sensors,
   })
+
+  clearCacheNamespace('admin.equipments.paired.get')
+
+  return response
 }
 
 export async function removeAdminEquipmentPaired(sensor) {
@@ -222,14 +294,21 @@ export async function removeAdminEquipmentPaired(sensor) {
   if (!response || hasRealError) {
     throw new Error(response?.error?.message || 'Не удалось убрать сопряжение')
   }
-
+  clearCacheNamespace('admin.equipments.paired.get')
   return response
 }
 
 export async function fetchAdminEquipmentPaired(id) {
-  const response = await wsQuery('equipments.paired.get', {
+  const requestData = {
     id: Number(id),
-  })
+  }
+
+  const response = await cachedApiCall(
+    'admin.equipments.paired.get',
+    requestData,
+    () => wsQuery('equipments.paired.get', requestData),
+    DETAIL_TTL,
+  )
 
   if (response?.error?.code === 302) {
     return []

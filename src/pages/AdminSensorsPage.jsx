@@ -300,7 +300,7 @@ export default function AdminSensorsPage() {
     setPairedError('')
 
     try {
-      const data = await fetchAdminSensorPairedEquipment(sensor.id)
+      const data = await fetchAdminSensorPairedEquipment(sensor)
       setPairedEquipment(data)
     } catch (error) {
       setPairedError(error.message)

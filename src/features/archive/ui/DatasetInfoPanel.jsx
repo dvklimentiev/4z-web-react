@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react'
 import 'Legacy/prototypeExtensions.js'
 import UIArchiveSettings from 'UI/archive/ArchiveSettings/index.js'
 import Preferences from 'Lib/preferences/index.js'
+import archiveParentIcon from '../../../assets/img/svg/arhive-parent.png'
+import archiveChildIcon from '../../../assets/img/svg/archive-child.png'
 
 export default function DatasetInfoPanel({ dataset, onUpdate, onResizeStart }) {
   const hostRef = useRef(null)
@@ -38,8 +40,14 @@ export default function DatasetInfoPanel({ dataset, onUpdate, onResizeStart }) {
     panelRef.current?.setData(dataset)
   }, [dataset])
 
+  const isRootItem = dataset.parent == null || Number(dataset.parent) === 0
+  const infoIcon = isRootItem ? archiveParentIcon : archiveChildIcon
+
   return (
-    <aside className="dataset-info-panel">
+    <aside
+      className="dataset-info-panel"
+      style={{ '--dataset-info-icon': `url(${infoIcon})` }}
+    >
       <div
         className="dataset-info-panel__resizer"
         onMouseDown={onResizeStart}

@@ -1,4 +1,11 @@
 import { wsQuery } from '../../../shared/api/wsClient'
+import {
+  cachedApiCall,
+  clearCacheNamespace,
+} from '../../../shared/lib/apiCache'
+
+const LIST_TTL = 60 * 1000
+const DETAIL_TTL = 24 * 60 * 60 * 1000
 
 function toArray(data) {
   if (Array.isArray(data)) return data
@@ -15,15 +22,33 @@ async function request(type, data) {
   return response
 }
 
+function getSensorEquipmentId(sensor) {
+  return (
+    sensor?.owner ??
+    sensor?.device ??
+    sensor?.equipment ??
+    sensor?.equipment_id ??
+    sensor?.equipmentId ??
+    null
+  )
+}
+
 export async function findAdminSensors(filter = {}) {
-  const response = await wsQuery('sensors.find', {
+  const requestData = {
     owned: filter.owned ?? null,
     dateStart: filter.dateStart || null,
     dateFinish: filter.dateFinish || null,
     search: filter.search || null,
     sort: filter.sort || null,
     page: filter.page || 0,
-  })
+  }
+
+  const response = await cachedApiCall(
+    'admin.sensors.find',
+    requestData,
+    () => wsQuery('sensors.find', requestData),
+    LIST_TTL,
+  )
 
   if (response?.error?.code === 302) {
     return []
@@ -37,9 +62,16 @@ export async function findAdminSensors(filter = {}) {
 }
 
 export async function getAdminSensor(id) {
-  const response = await request('sensors.get', {
+  const requestData = {
     id: Number(id),
-  })
+  }
+
+  const response = await cachedApiCall(
+    'admin.sensors.get',
+    requestData,
+    () => request('sensors.get', requestData),
+    DETAIL_TTL,
+  )
 
   return response.responseData
 }
@@ -50,8 +82,8 @@ export function checkAdminSensor(address) {
   })
 }
 
-export function createAdminSensor(data) {
-  return request('sensors.create', {
+export async function createAdminSensor(data) {
+  const response = await request('sensors.create', {
     id: data.id ? Number(data.id) : null,
     address: data.address,
     num: data.num ? Number(data.num) : null,
@@ -61,10 +93,14 @@ export function createAdminSensor(data) {
     date_made: data.date_made || null,
     date_distrib: data.date_distrib || null,
   })
+
+  clearCacheNamespace('admin.sensors.find')
+
+  return response
 }
 
-export function updateAdminSensorOptions(id, options) {
-  return request('sensors.update', {
+export async function updateAdminSensorOptions(id, options) {
+  const response = await request('sensors.update', {
     id: Number(id),
     options: {
       num: options.num ? Number(options.num) : null,
@@ -73,18 +109,37 @@ export function updateAdminSensorOptions(id, options) {
       firmware: options.firmware || '',
     },
   })
+
+  clearCacheNamespace('admin.sensors.find')
+  clearCacheNamespace('admin.sensors.get')
+
+  return response
 }
 
-export function removeAdminSensor(id) {
-  return request('sensors.remove', {
+export async function removeAdminSensor(id) {
+  const response = await request('sensors.remove', {
     id: Number(id),
   })
+
+  clearCacheNamespace('admin.sensors.find')
+  clearCacheNamespace('admin.sensors.get')
+  clearCacheNamespace('admin.sensors.parameters.get')
+  clearCacheNamespace('admin.equipments.get')
+
+  return response
 }
 
 export async function fetchAdminSensorParameters(id) {
-  const response = await wsQuery('sensors.parameters.get', {
+  const requestData = {
     id: Number(id),
-  })
+  }
+
+  const response = await cachedApiCall(
+    'admin.sensors.parameters.get',
+    requestData,
+    () => wsQuery('sensors.parameters.get', requestData),
+    DETAIL_TTL,
+  )
 
   if (response?.error?.code === 302) {
     return []
@@ -122,10 +177,23 @@ export async function fetchAdminSensorEvents(id, filter = {}) {
   return toArray(response.responseData)
 }
 
-export async function fetchAdminSensorPairedEquipment(id) {
-  const response = await wsQuery('peers.get', {
-    id: Number(id),
-  })
+export async function fetchAdminSensorPairedEquipment(sensor) {
+  const equipmentId = getSensorEquipmentId(sensor)
+
+  if (!equipmentId) {
+    return []
+  }
+
+  const requestData = {
+    id: Number(equipmentId),
+  }
+
+  const response = await cachedApiCall(
+    'admin.equipments.get',
+    requestData,
+    () => wsQuery('equipments.get', requestData),
+    DETAIL_TTL,
+  )
 
   if (response?.error?.code === 302) {
     return []
@@ -137,5 +205,5 @@ export async function fetchAdminSensorPairedEquipment(id) {
     )
   }
 
-  return toArray(response.responseData)
+  return response.responseData ? [response.responseData] : []
 }

@@ -35,14 +35,14 @@ function formatValue(date) {
   )
 }
 
-function combineValue(value, part, nextValue) {
+function combineValue(value, part, nextValue, defaultTime) {
   const current = parseValue(value)
   const date = part === 'date' ? nextValue : current.date
-  const time = part === 'time' ? nextValue : current.time
+  const time = part === 'date' ? defaultTime : nextValue
 
   if (!date) return ''
 
-  return `${date}T${time || '00:00:00'}`
+  return `${date}T${time || defaultTime}`
 }
 
 function clampDate(date, min, max) {
@@ -70,58 +70,26 @@ export default function DatasetFilters({
   const minInputDate = formatValue(minimumDate).slice(0, 10)
   const maxInputDate = formatValue(now).slice(0, 10)
 
-  function updateRange(nextStart, nextFinish) {
-    onChange('dateStart', formatValue(nextStart))
-    onChange('dateFinish', formatValue(nextFinish))
-  }
-
   function handleStartChange(part, value) {
-    const combined = combineValue(proxy.dateStart, part, value)
+    const combined = combineValue(proxy.dateStart, part, value, '00:00:00')
     let nextStart = parseDate(combined)
-    let nextFinish = parseDate(proxy.dateFinish) || now
 
     if (!nextStart) return
 
     nextStart = clampDate(nextStart, minimumDate, now)
-    nextFinish = clampDate(nextFinish, minimumDate, now)
 
-    if (
-      nextStart >= nextFinish ||
-      nextFinish.getTime() - nextStart.getTime() > MAX_PERIOD
-    ) {
-      nextFinish = new Date(
-        Math.min(nextStart.getTime() + MAX_PERIOD, now.getTime()),
-      )
-
-      if (nextFinish <= nextStart) {
-        nextStart = new Date(nextFinish.getTime() - MAX_PERIOD)
-      }
-    }
-
-    updateRange(nextStart, nextFinish)
+    onChange('dateStart', formatValue(nextStart))
   }
 
   function handleFinishChange(part, value) {
-    const combined = combineValue(proxy.dateFinish, part, value)
+    const combined = combineValue(proxy.dateFinish, part, value, '23:59:59')
     let nextFinish = parseDate(combined)
-    let nextStart =
-      parseDate(proxy.dateStart) || new Date(now.getTime() - MAX_PERIOD)
 
     if (!nextFinish) return
 
-    nextStart = clampDate(nextStart, minimumDate, now)
     nextFinish = clampDate(nextFinish, minimumDate, now)
 
-    if (
-      nextFinish <= nextStart ||
-      nextFinish.getTime() - nextStart.getTime() > MAX_PERIOD
-    ) {
-      nextStart = new Date(
-        Math.max(nextFinish.getTime() - MAX_PERIOD, minimumDate.getTime()),
-      )
-    }
-
-    updateRange(nextStart, nextFinish)
+    onChange('dateFinish', formatValue(nextFinish))
   }
 
   function handleLevelChange(event) {
@@ -145,7 +113,8 @@ export default function DatasetFilters({
       nextFinish = nextNow
       nextStart = new Date(nextNow.getTime() - MAX_PERIOD)
 
-      updateRange(nextStart, nextFinish)
+      onChange('dateStart', formatValue(nextStart))
+      onChange('dateFinish', formatValue(nextFinish))
     }
   }
 

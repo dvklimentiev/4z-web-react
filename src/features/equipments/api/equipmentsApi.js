@@ -1,5 +1,9 @@
 import { getAuthData } from '../../auth/model/authStorage'
 import { wsQuery } from '../../../shared/api/wsClient'
+import { cachedApiCall } from '../../../shared/lib/apiCache'
+
+const LIST_TTL = 60 * 1000
+const DETAIL_TTL = 24 * 60 * 60 * 1000
 
 function toArray(data) {
   return Array.isArray(data) ? data : Object.values(data || {})
@@ -20,9 +24,16 @@ function getPermissionUserId(item) {
 }
 
 async function fetchEquipmentPermissions(id) {
-  const response = await wsQuery('equipments.permissions.get', {
+  const request = {
     id: Number(id),
-  })
+  }
+
+  const response = await cachedApiCall(
+    'equipments.permissions.get',
+    request,
+    () => wsQuery('equipments.permissions.get', request),
+    DETAIL_TTL,
+  )
 
   if (response?.error?.code === 302) {
     return []
@@ -68,7 +79,7 @@ async function filterAccessibleEquipments(items) {
 }
 
 async function fetchAccessibleEquipmentIds(unit) {
-  const response = await wsQuery('equipments.find', {
+  const request = {
     id: null,
     dateStart: null,
     dateFinish: null,
@@ -76,7 +87,14 @@ async function fetchAccessibleEquipmentIds(unit) {
     owned: null,
     search: null,
     page: 0,
-  })
+  }
+
+  const response = await cachedApiCall(
+    'equipments.find',
+    request,
+    () => wsQuery('equipments.find', request),
+    LIST_TTL,
+  )
 
   if (response?.error?.code === 302) {
     return new Set()
@@ -140,15 +158,22 @@ function filterEquipmentTree(items, accessibleEquipmentIds) {
 }
 
 export async function fetchEquipmentTree(unit = 1) {
+  const request = {
+    id: null,
+    dateStart: null,
+    dateFinish: null,
+    unit,
+    search: null,
+    page: 0,
+  }
+
   const [response, accessibleEquipmentIds] = await Promise.all([
-    wsQuery('equipments.tree.get', {
-      id: null,
-      dateStart: null,
-      dateFinish: null,
-      unit,
-      search: null,
-      page: 0,
-    }),
+    cachedApiCall(
+      'equipments.tree.get',
+      request,
+      () => wsQuery('equipments.tree.get', request),
+      LIST_TTL,
+    ),
     fetchAccessibleEquipmentIds(unit),
   ])
 
@@ -175,14 +200,19 @@ async function getResponseData(type, data) {
 
 export function fetchEquipment(id) {
   const equipmentId = Number(String(id).split('.')[0])
+  const request = { id: equipmentId }
 
-  return getResponseData('equipments.get', { id: equipmentId })
+  return cachedApiCall(
+    'equipments.get',
+    request,
+    () => getResponseData('equipments.get', request),
+    DETAIL_TTL,
+  )
 }
 
 export function fetchSensor(id) {
   const sensorId = Number(String(id).split('.').at(-1))
-
-  return getResponseData('sensors.get', {
+  const request = {
     id: sensorId,
     owned: null,
     dateStart: null,
@@ -190,13 +220,19 @@ export function fetchSensor(id) {
     search: null,
     sort: null,
     page: 0,
-  })
+  }
+
+  return cachedApiCall(
+    'sensors.get',
+    request,
+    () => getResponseData('sensors.get', request),
+    DETAIL_TTL,
+  )
 }
 
 export async function fetchSensorParameters(id) {
   const sensorId = Number(String(id).split('.').at(-1))
-
-  const data = await getResponseData('sensors.parameters.get', {
+  const request = {
     id: sensorId,
     owned: null,
     dateStart: null,
@@ -204,7 +240,14 @@ export async function fetchSensorParameters(id) {
     search: null,
     sort: null,
     page: 0,
-  })
+  }
+
+  const data = await cachedApiCall(
+    'sensors.parameters.get',
+    request,
+    () => getResponseData('sensors.parameters.get', request),
+    DETAIL_TTL,
+  )
 
   return toArray(data)
 }
@@ -260,7 +303,7 @@ export async function fetchEquipmentCertificates(uid) {
 }
 
 export async function fetchEquipments(unit = 1) {
-  const data = await getResponseData('equipments.find', {
+  const request = {
     id: null,
     dateStart: null,
     dateFinish: null,
@@ -268,20 +311,33 @@ export async function fetchEquipments(unit = 1) {
     owned: null,
     search: null,
     page: 0,
-  })
+  }
+
+  const data = await cachedApiCall(
+    'equipments.find',
+    request,
+    () => getResponseData('equipments.find', request),
+    LIST_TTL,
+  )
 
   return filterAccessibleEquipments(toArray(data))
 }
 
 export function fetchEquipmentParameters(id) {
   const equipmentId = Number(String(id).split('.')[0])
-
-  return getResponseData('equipments.parameters.get', {
+  const request = {
     id: equipmentId,
     dateStart: null,
     dateFinish: null,
     unit: null,
     search: null,
     page: 0,
-  })
+  }
+
+  return cachedApiCall(
+    'equipments.parameters.get',
+    request,
+    () => getResponseData('equipments.parameters.get', request),
+    DETAIL_TTL,
+  )
 }

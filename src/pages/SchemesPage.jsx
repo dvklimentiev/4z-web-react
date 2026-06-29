@@ -180,7 +180,6 @@ export default function SchemesPage() {
       setSelectedScheme(updatedScheme)
     }
     closeDataSourceWindow()
-    setEditorScheme(null)
   }
 
   function handleOpenDataSource(node) {
@@ -304,7 +303,6 @@ export default function SchemesPage() {
 
   async function handleSelectScheme(scheme) {
     setSelectedId(scheme.id)
-    setSelectedScheme(null)
     setDetailError('')
     setIsDetailLoading(true)
 
@@ -485,12 +483,20 @@ export default function SchemesPage() {
       {detailError && <p className="scheme-detail-state">{detailError}</p>}
 
       {selectedScheme ? (
-        <SchemeDetail
-          scheme={selectedScheme}
-          onBack={handleCloseDetail}
-          onEdit={() => setEditorScheme(selectedScheme)}
-          onUpdate={handleUpdateSchemeInfo}
-        />
+        <div className="scheme-detail-wrap">
+          <SchemeDetail
+            scheme={selectedScheme}
+            onBack={handleCloseDetail}
+            onEdit={() => setEditorScheme(selectedScheme)}
+            onUpdate={handleUpdateSchemeInfo}
+          />
+
+          {isDetailLoading && (
+            <div className="scheme-detail-overlay">
+              <Loader />
+            </div>
+          )}
+        </div>
       ) : (
         !isDetailLoading && !detailError && <SchemeEmptyState />
       )}

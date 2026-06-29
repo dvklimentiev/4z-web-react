@@ -228,11 +228,20 @@
 }
 
 .admin-user-form__checkbox {
-  justify-content: center;
+  display: flex;
+  flex-direction: row !important;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: auto;
 }
 
 .admin-user-form__checkbox input {
-  width: auto;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  flex: 0 0 auto;
 }
 
 .admin-user-form__actions,
@@ -274,4 +283,47 @@
 .admin-user-form__password > button:disabled {
   opacity: 0.6;
   cursor: wait;
+}
+
+.admin-user-form__actions button:last-child {
+  border-color: var(--color-primary);
+  background: transparent;
+  color: var(--color-primary);
+}
+
+.admin-user-form__actions .admin-user-form__block {
+  border-color: var(--color-action-danger);
+  background: var(--color-action-danger);
+  color: #fff;
+}
+
+.admin-user-form__actions .admin-user-form__unblock {
+  border-color: var(--color-success);
+  background: var(--color-success);
+  color: #fff;
+}
+
+.admin-user-form__actions .admin-user-form__block:disabled,
+.admin-user-form__actions .admin-user-form__unblock:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.admin-user-form__create-password {
+  grid-column: 1;
+}
+
+.admin-user-form__create-password-repeat {
+  grid-column: 2;
+}
+
+@media (max-width: 720px) {
+  .admin-user-form__fields {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-user-form__create-password,
+  .admin-user-form__create-password-repeat {
+    grid-column: 1;
+  }
 }

@@ -992,7 +992,7 @@ export default function AdminUsersPage() {
                 </label>
               )}
 
-              <label>
+              <label className="admin-user-form__create-password">
                 Пароль
                 <div className="admin-user-form__password-control">
                   <input
@@ -1029,7 +1029,7 @@ export default function AdminUsersPage() {
                 </div>
               </label>
 
-              <label>
+              <label className="admin-user-form__create-password-repeat">
                 Повторите пароль
                 <div className="admin-user-form__password-control">
                   <input

@@ -1,9 +1,15 @@
 import { wsQuery } from '../../../shared/api/wsClient'
-
+import {
+  cachedApiCall,
+  clearCacheNamespace,
+} from '../../../shared/lib/apiCache'
 import {
   fetchEquipmentParameters,
   fetchEquipments,
 } from '../../equipments/api/equipmentsApi'
+
+const LIST_TTL = 60 * 1000
+const DETAIL_TTL = 24 * 60 * 60 * 1000
 
 async function getResponseData(type, data) {
   const response = await wsQuery(type, data)
@@ -104,57 +110,90 @@ async function fetchAccessibleParameterIds(unit) {
 }
 
 export async function fetchSchemes(unit = 1) {
-  const data = await getResponseData('schemes.find', {
+  const request = {
     dateStart: null,
     dateFinish: null,
     unit,
     search: null,
     page: 0,
-  })
+  }
+
+  const data = await cachedApiCall(
+    'schemes.find',
+    request,
+    () => getResponseData('schemes.find', request),
+    LIST_TTL,
+  )
 
   return toArray(data)
 }
 
 export function fetchScheme(id) {
-  return getResponseData('schemes.get', {
+  const request = {
     id: Number(id),
-  })
+  }
+
+  return cachedApiCall(
+    'schemes.get',
+    request,
+    () => getResponseData('schemes.get', request),
+    DETAIL_TTL,
+  )
 }
 
-export function updateSchemeProfile(id, profile) {
-  return getResponseData('schemes.update', {
+export async function updateSchemeProfile(id, profile) {
+  const result = await getResponseData('schemes.update', {
     id: Number(id),
     attr: {
       name: profile.name.trim(),
       description: profile.description.trim(),
     },
   })
+
+  clearCacheNamespace('schemes.find')
+  clearCacheNamespace('schemes.get')
+
+  return result
 }
 
-export function createScheme(attr) {
-  return getResponseData('schemes.create', {
+export async function createScheme(attr) {
+  const result = await getResponseData('schemes.create', {
     attr: {
       ...attr,
       data: JSON.stringify({ nodes: [] }),
       proxy: JSON.stringify({}),
     },
   })
+
+  clearCacheNamespace('schemes.find')
+
+  return result
 }
 
-export function removeScheme(id) {
-  return getResponseData('schemes.remove', {
+export async function removeScheme(id) {
+  const result = await getResponseData('schemes.remove', {
     id: Number(id),
   })
+
+  clearCacheNamespace('schemes.find')
+  clearCacheNamespace('schemes.get')
+
+  return result
 }
 
-export function updateSchemeModel(id, model, proxy) {
-  return getResponseData('schemes.update', {
+export async function updateSchemeModel(id, model, proxy) {
+  const result = await getResponseData('schemes.update', {
     id: Number(id),
     attr: {
       data: JSON.stringify(model),
       proxy: JSON.stringify(proxy || {}),
     },
   })
+
+  clearCacheNamespace('schemes.find')
+  clearCacheNamespace('schemes.get')
+
+  return result
 }
 
 export async function fetchCurrentSchemeValues(ids) {

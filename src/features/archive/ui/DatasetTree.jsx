@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
 import strokeBackIcon from '../../../assets/img/svg/stroke-back.svg'
+import archiveParentIcon from '../../../assets/img/svg/arhive-parent.png'
+import archiveChildIcon from '../../../assets/img/svg/archive-child.png'
 
 const ROOT_KEY = '__root__'
 const STORAGE_KEY = 'archive.openIds'
@@ -125,6 +127,8 @@ function DatasetTreeItem({
 }) {
   const hasChildren = children.length > 0
   const isSelected = selectedId === item.id
+  const isRootItem = item.parent == null || Number(item.parent) === 0
+  const treeIcon = isRootItem ? archiveParentIcon : archiveChildIcon
 
   return (
     <li>
@@ -166,7 +170,7 @@ function DatasetTreeItem({
           }}
         >
           <span className="dataset-tree__avatar">
-            {item.name?.trim().charAt(0).toUpperCase() || '?'}
+            <img src={treeIcon} alt="" />
           </span>
 
           <strong>{item.name || 'Без названия'}</strong>

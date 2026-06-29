@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react'
 import 'Legacy/prototypeExtensions.js'
 import UISchemeSettings from 'UI/scheme/SchemeSettings/index.js'
 import Preferences from 'Lib/preferences/index.js'
+import equipmentSchemesTreeIcon from '../../../assets/img/svg/equipmentSchemes-icon-tree.png'
+import schemesTreeIcon from '../../../assets/img/svg/schemes-icon-tree.png'
 
 export default function SchemeInfoPanel({ scheme, onUpdate, onResizeStart }) {
   const hostRef = useRef(null)
@@ -38,8 +40,14 @@ export default function SchemeInfoPanel({ scheme, onUpdate, onResizeStart }) {
     panelRef.current?.setData(scheme)
   }, [scheme])
 
+  const isRootItem = scheme.parent == null
+  const infoIcon = isRootItem ? equipmentSchemesTreeIcon : schemesTreeIcon
+
   return (
-    <aside className="scheme-info-panel">
+    <aside
+      className="scheme-info-panel"
+      style={{ '--scheme-info-icon': `url(${infoIcon})` }}
+    >
       <div className="scheme-info-panel__resizer" onMouseDown={onResizeStart} />
       <div ref={hostRef} className="scheme-info-panel__content" />
     </aside>
