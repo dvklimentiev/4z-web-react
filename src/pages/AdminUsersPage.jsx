@@ -477,10 +477,6 @@ export default function AdminUsersPage() {
       attr.job = form.job
     }
 
-    if (form.company !== savedForm.company) {
-      attr.company = form.company
-    }
-
     if (
       isCurrentSuperAdmin &&
       form.unit &&
@@ -799,15 +795,6 @@ export default function AdminUsersPage() {
               <label>
                 Email
                 <input name="email" value={form.email} disabled />
-              </label>
-
-              <label>
-                Компания
-                <input
-                  name="company"
-                  value={form.company}
-                  onChange={handleChange}
-                />
               </label>
 
               {isCurrentSuperAdmin && (
