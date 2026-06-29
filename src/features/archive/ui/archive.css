@@ -858,3 +858,170 @@
 .auth-password-strength__text strong {
   color: var(--color-text);
 }
+
+.scheme-info-panel,
+.dataset-info-panel {
+  border: 1px solid var(--color-border-soft);
+  border-radius: 7px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: inherit;
+  line-height: 1.35;
+}
+
+.scheme-info-panel__content,
+.dataset-info-panel__content,
+.scheme-info-panel .chat-info--form,
+.dataset-info-panel .chat-info--form {
+  height: 100%;
+  overflow-y: auto;
+  background: var(--color-surface);
+}
+
+.scheme-info-panel .chat-info,
+.dataset-info-panel .chat-info {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.scheme-info-panel .grv_watch__info-heading,
+.dataset-info-panel .grv_watch__info-heading {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 14px 12px 10px;
+  align-items: center;
+  border-bottom: 1px solid var(--color-border-soft);
+  background: var(--color-surface);
+}
+
+.scheme-info-panel .grv_watch__avatar-wrap,
+.dataset-info-panel .grv_watch__avatar-wrap {
+  margin: 0 0 8px;
+}
+
+.scheme-info-panel .grv_watch__avatar-image,
+.dataset-info-panel .grv_watch__avatar-image {
+  width: 56px;
+  height: 56px;
+}
+
+.scheme-info-panel .grv_watch__avatar-image::before,
+.dataset-info-panel .grv_watch__avatar-image::before {
+  width: 48px;
+  height: 48px;
+}
+
+.scheme-info-panel .grv_watch__info-wrap,
+.dataset-info-panel .grv_watch__info-wrap {
+  width: 100%;
+  text-align: center;
+}
+
+.scheme-info-panel .grv_watch__info-heading input,
+.dataset-info-panel .grv_watch__info-heading input {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: inherit;
+  font-weight: 500;
+  text-align: center;
+}
+
+.scheme-info-panel .chat-info--field-set,
+.dataset-info-panel .chat-info--field-set {
+  margin: 8px;
+  padding: 8px;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 7px;
+  background: var(--color-surface);
+}
+
+.scheme-info-panel .grv_watch__info-container,
+.dataset-info-panel .grv_watch__info-container {
+  display: grid;
+  gap: 6px;
+  color: var(--color-text);
+  font-size: inherit;
+}
+
+.scheme-info-panel .info-form__editable-field,
+.dataset-info-panel .info-form__editable-field,
+.scheme-info-panel .grv_watch__info-container input,
+.dataset-info-panel .grv_watch__info-container input,
+.scheme-info-panel .grv_watch__info-container textarea,
+.dataset-info-panel .grv_watch__info-container textarea,
+.scheme-info-panel .grv_watch__info-container select,
+.dataset-info-panel .grv_watch__info-container select {
+  box-sizing: border-box;
+  min-height: 30px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 6px;
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+  font: inherit;
+  font-size: inherit;
+}
+
+.scheme-info-panel textarea.info-form__editable-field,
+.dataset-info-panel textarea.info-form__editable-field,
+.scheme-info-panel .grv_watch__info-container textarea,
+.dataset-info-panel .grv_watch__info-container textarea {
+  min-height: 70px;
+  resize: vertical;
+}
+
+.scheme-info-panel .info-form__editable-field:focus,
+.dataset-info-panel .info-form__editable-field:focus,
+.scheme-info-panel .grv_watch__info-container input:focus,
+.dataset-info-panel .grv_watch__info-container input:focus,
+.scheme-info-panel .grv_watch__info-container textarea:focus,
+.dataset-info-panel .grv_watch__info-container textarea:focus,
+.scheme-info-panel .grv_watch__info-container select:focus,
+.dataset-info-panel .grv_watch__info-container select:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px
+    color-mix(in srgb, var(--color-primary) 14%, transparent);
+}
+
+.scheme-info-panel .grv_watch__info-heading,
+.dataset-info-panel .grv_watch__info-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.scheme-info-panel .grv_watch__avatar-wrap,
+.dataset-info-panel .grv_watch__avatar-wrap {
+  display: flex !important;
+  width: 100%;
+  margin: 0 0 10px;
+  align-items: center;
+  justify-content: center;
+}
+
+.scheme-info-panel .grv_watch__avatar-image,
+.dataset-info-panel .grv_watch__avatar-image {
+  display: grid;
+  width: 82px;
+  height: 82px;
+  margin: 0 auto;
+  place-items: center;
+}
+
+.scheme-info-panel .grv_watch__avatar-image::before,
+.dataset-info-panel .grv_watch__avatar-image::before {
+  width: 74px;
+  height: 74px;
+}

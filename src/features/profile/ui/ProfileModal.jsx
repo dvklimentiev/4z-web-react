@@ -60,7 +60,6 @@ export default function ProfileModal({
     name: user?.name || '',
     job: user?.job || '',
     email: user?.email || '',
-    company: user?.company || '',
     phone: user?.phone || '',
     avatar: user?.avatar || '',
   })
@@ -255,15 +254,6 @@ export default function ProfileModal({
                 <label>
                   Электронная почта
                   <input name="email" value={form.email} disabled />
-                </label>
-
-                <label>
-                  Компания
-                  <input
-                    name="company"
-                    value={form.company}
-                    onChange={handleChange}
-                  />
                 </label>
 
                 <label>
