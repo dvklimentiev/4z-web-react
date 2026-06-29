@@ -120,9 +120,11 @@
 }
 
 .admin-sensors-modal__dialog {
+  display: flex;
   width: min(720px, 100%);
   max-height: calc(100vh - 48px);
-  overflow: auto;
+  flex-direction: column;
+  overflow: hidden;
   border-radius: 12px;
   background: #fff;
   box-shadow: 0 24px 80px rgb(16 24 40 / 24%);
@@ -157,6 +159,23 @@
 .admin-sensors-modal__dialog footer button:first-child {
   background: #f2f4f7;
   color: #344054;
+}
+
+.admin-sensors-modal__dialog > header,
+.admin-sensors-modal__dialog > footer,
+.admin-sensors-tabs {
+  flex: 0 0 auto;
+}
+
+.admin-sensors-modal__dialog--wide > .admin-sensors-simple-table,
+.admin-sensors-modal__dialog--wide > .admin-sensors-detail-grid,
+.admin-sensors-modal__dialog--wide > .admin-sensors-form {
+  min-height: 0;
+  overflow: auto;
+}
+
+.admin-sensors-modal__dialog--wide > .admin-sensors-simple-table {
+  flex: 1;
 }
 
 .admin-sensors-form {
