@@ -327,3 +327,41 @@
     grid-column: 1;
   }
 }
+
+.admin-users-page__select--status {
+  width: min(210px, 100%);
+}
+
+.admin-users-table__row--blocked {
+  background: color-mix(in srgb, var(--color-danger) 8%, var(--color-surface));
+  color: var(--color-text-muted);
+}
+
+.admin-users-table__row--blocked:hover {
+  background: color-mix(in srgb, var(--color-danger) 12%, var(--color-surface));
+}
+
+.admin-users-table__row--blocked .admin-users-table__avatar {
+  background: var(--color-danger);
+  opacity: 0.75;
+}
+
+.admin-users-table__role {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.admin-users-table__status-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-danger) 14%, transparent);
+  color: var(--color-danger);
+  font-size: 12px;
+  font-weight: 700;
+}

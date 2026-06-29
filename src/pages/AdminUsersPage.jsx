@@ -7,11 +7,21 @@ import {
   createAdminUser,
   findAdminUsers,
   updateAdminUser,
+  blockAdminUser,
+  unblockAdminUser,
 } from '../features/admin-users/api/adminUsersApi'
 import './adminUsersPage.css'
 import { findAdminOrganizations } from '../features/admin-organizations/api/adminOrganizationsApi'
 import eyeIcon from '../assets/img/svg/eye.svg'
 import eyeClosedIcon from '../assets/img/svg/eye-closed.svg'
+
+function isUserBlocked(user) {
+  if (user?.enabled != null) {
+    return !Boolean(Number(user.enabled))
+  }
+
+  return Boolean(user?.blocked || user?.isBlocked)
+}
 
 function getUserId(user) {
   return user?.uId ?? user?.id
@@ -275,6 +285,7 @@ export default function AdminUsersPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
   const [search, setSearch] = useState('')
+  const [statusFilter, setStatusFilter] = useState('all')
   const [organizations, setOrganizations] = useState([])
   const [organizationFilter, setOrganizationFilter] = useState('all')
   const [selectedUser, setSelectedUser] = useState(null)
@@ -287,6 +298,7 @@ export default function AdminUsersPage() {
   const [isCreateRepeatedPasswordShown, setIsCreateRepeatedPasswordShown] =
     useState(false)
   const [isSaving, setIsSaving] = useState(false)
+  const [isStatusSaving, setIsStatusSaving] = useState(false)
   const [isPasswordSaving, setIsPasswordSaving] = useState(false)
   const [result, setResult] = useState(null)
   const [isCreateOpen, setIsCreateOpen] = useState(false)
@@ -364,16 +376,26 @@ export default function AdminUsersPage() {
   const filteredUsers = useMemo(() => {
     const query = search.trim().toLowerCase()
 
-    if (!query) {
-      return users
-    }
+    return users.filter((user) => {
+      const isBlocked = isUserBlocked(user)
 
-    return users.filter((user) =>
-      [user.name, user.job, user.email, user.phone, user.company]
+      if (statusFilter === 'active' && isBlocked) {
+        return false
+      }
+
+      if (statusFilter === 'blocked' && !isBlocked) {
+        return false
+      }
+
+      if (!query) {
+        return true
+      }
+
+      return [user.name, user.job, user.email, user.phone, user.company]
         .filter(Boolean)
-        .some((value) => String(value).toLowerCase().includes(query)),
-    )
-  }, [search, users])
+        .some((value) => String(value).toLowerCase().includes(query))
+    })
+  }, [search, statusFilter, users])
 
   function openUser(user) {
     setSelectedUser(user)
@@ -554,6 +576,40 @@ export default function AdminUsersPage() {
     }
   }
 
+  async function handleToggleUserStatus() {
+    const userId = getUserId(selectedUser)
+
+    if (!userId || Number(userId) === Number(currentUserId)) {
+      return
+    }
+
+    const isBlocked = isUserBlocked(selectedUser)
+
+    setIsStatusSaving(true)
+
+    try {
+      const response = isBlocked
+        ? await unblockAdminUser(userId)
+        : await blockAdminUser(userId)
+
+      if (response.state === false) {
+        throw new Error('Сервер не изменил статус пользователя')
+      }
+
+      const changes = {
+        enabled: isBlocked ? 1 : 0,
+      }
+
+      patchUser(userId, changes)
+      setSelectedUser((current) => ({ ...current, ...changes }))
+      setResult({ type: 'success' })
+    } catch (error) {
+      setResult({ type: 'error', message: error.message })
+    } finally {
+      setIsStatusSaving(false)
+    }
+  }
+
   function openCreateUser() {
     setCreateFormData({
       ...createNewUserForm(),
@@ -706,6 +762,17 @@ export default function AdminUsersPage() {
               ))}
             </select>
           )}
+
+          <select
+            className="admin-users-page__select admin-users-page__select--status"
+            value={statusFilter}
+            onChange={(event) => setStatusFilter(event.target.value)}
+          >
+            <option value="all">Все статусы</option>
+            <option value="active">Активные</option>
+            <option value="blocked">Заблокированные</option>
+          </select>
+
           <input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
@@ -736,7 +803,9 @@ export default function AdminUsersPage() {
           <button
             key={getUserId(user)}
             type="button"
-            className="admin-users-table__row"
+            className={`admin-users-table__row${
+              isUserBlocked(user) ? ' admin-users-table__row--blocked' : ''
+            }`}
             onClick={() => openUser(user)}
           >
             <span className="admin-users-table__person">
@@ -756,7 +825,14 @@ export default function AdminUsersPage() {
             <span>{user.job || '-'}</span>
             <span>{user.email || '-'}</span>
             <span>{user.phone || '-'}</span>
-            <span>{getRoleLabel(user)}</span>
+            <span className="admin-users-table__role">
+              <span>{getRoleLabel(user)}</span>
+              {isUserBlocked(user) && (
+                <span className="admin-users-table__status-badge">
+                  Заблокирован
+                </span>
+              )}
+            </span>
           </button>
         ))}
 
@@ -844,6 +920,25 @@ export default function AdminUsersPage() {
               <button type="submit" disabled={isSaving}>
                 {isSaving ? 'Сохранение...' : 'Сохранить'}
               </button>
+
+              {Number(getUserId(selectedUser)) !== Number(currentUserId) && (
+                <button
+                  type="button"
+                  className={
+                    isUserBlocked(selectedUser)
+                      ? 'admin-user-form__unblock'
+                      : 'admin-user-form__block'
+                  }
+                  disabled={isStatusSaving}
+                  onClick={handleToggleUserStatus}
+                >
+                  {isStatusSaving
+                    ? 'Сохранение...'
+                    : isUserBlocked(selectedUser)
+                      ? 'Разблокировать'
+                      : 'Заблокировать'}
+                </button>
+              )}
 
               <button type="button" onClick={closeUser}>
                 Закрыть
