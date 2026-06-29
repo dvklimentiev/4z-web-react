@@ -108,3 +108,22 @@ body {
   color: var(--color-text);
   font-family: 'Gilroy', sans-serif;
 }
+
+body,
+body * {
+  transition:
+    background-color 180ms ease,
+    background 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    fill 180ms ease,
+    stroke 180ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body,
+  body * {
+    transition: none !important;
+  }
+}
