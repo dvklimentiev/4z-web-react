@@ -119,6 +119,14 @@ export default function UISchemeDetailTopMenu() {
     btnEdit.classList.add('grv_dialog-menu__button')
     btnEdit.classList.add('__edit')
 
+    let btnZoomIn = UIButton.create(GRes.Button.ZoomIn[Preferences.G_LOC])
+    btnZoomIn.classList.add('grv_dialog-menu__button')
+    btnZoomIn.classList.add('__zoom-in')
+
+    let btnZoomOut = UIButton.create(GRes.Button.ZoomOut[Preferences.G_LOC])
+    btnZoomOut.classList.add('grv_dialog-menu__button')
+    btnZoomOut.classList.add('__zoom-out')
+
     cTabInfo.appendChild(lblOnline)
     cTabInfo.appendChild(vHistory)
     cTabInfo.appendChild(vLink)
@@ -131,7 +139,14 @@ export default function UISchemeDetailTopMenu() {
       e.preventDefault()
       UI_Events.emit('select', { target: this, type: 'edit' })
     }
-
+    btnZoomIn.onclick = function (e) {
+      e.preventDefault()
+      UI_Events.emit('select', { target: this, type: 'zoomIn' })
+    }
+    btnZoomOut.onclick = function (e) {
+      e.preventDefault()
+      UI_Events.emit('select', { target: this, type: 'zoomOut' })
+    }
     btnMenu.onclick = function (e) {
       e.preventDefault()
       menuOptons.toggle()
@@ -150,6 +165,8 @@ export default function UISchemeDetailTopMenu() {
     }
 
     menuOptons.add(btnEdit)
+    menuOptons.add(btnZoomIn)
+    menuOptons.add(btnZoomOut)
 
     UI_Element_Bound.setCurrentPage = function (url, title) {
       _cPage.url = url ? url : 'javascript:void(0);'

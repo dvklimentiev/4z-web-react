@@ -1144,6 +1144,8 @@ const GRes = {
     ToPlug: { ru: 'Создать интеграцию', en: 'To Plug' },
     CreateLead: { ru: 'Создать Лид', en: 'Create Lead' },
     Apply: { ru: 'Применить', en: 'Apply' },
+    ZoomIn: { ru: 'Увеличить', en: 'ZoomIn' },
+    ZoomOut: { ru: 'Уменьшить', en: 'ZoomOut' },
   },
   Edit: {
     message: { ru: 'Введите команду', en: 'Enter the command' },

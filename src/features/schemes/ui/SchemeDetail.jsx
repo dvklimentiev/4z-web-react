@@ -23,16 +23,18 @@ function parseProxy(value) {
 
 const preferences = new Preferences()
 
+
 function getInitialInfoState() {
   return preferences.getLocalPreference('dialogRightProfileShow') !== false
 }
 
 export default function SchemeDetail({ scheme, onBack, onEdit, onUpdate }) {
+  
   const [isInfoOpen, setIsInfoOpen] = useState(getInitialInfoState)
-
   const detailRef = useRef(null)
   const [infoWidth, setInfoWidth] = useState(350)
   const [isResizing, setIsResizing] = useState(false)
+  const viewerRef = useRef(null)
 
   useEffect(() => {
     if (!isResizing) {
@@ -73,6 +75,19 @@ export default function SchemeDetail({ scheme, onBack, onEdit, onUpdate }) {
 
       return nextState
     })
+  }
+
+  function zoomIn()  { 
+    console.log('zoomIn', viewerRef.current)
+    viewerRef.current?.zoomIn() 
+  }
+  function zoomOut () { 
+    console.log('zoomOut', viewerRef.current)
+    viewerRef.current?.zoomOut()
+  }
+  function zoom() {
+    console.log('zoom', viewerRef.current)
+    viewerRef.current?.zoom(1.0)
   }
 
   async function handleSchemeEvent(event) {
@@ -142,8 +157,11 @@ export default function SchemeDetail({ scheme, onBack, onEdit, onUpdate }) {
           onBack={onBack}
           onToggleInfo={handleToggleInfo}
           onEdit={onEdit}
+          onZoomIn={zoomIn}
+          onZoomOut={zoomOut}
         />
         <SchemeViewer
+          ref={viewerRef}
           model={scheme.data}
           proxy={scheme.proxy}
           onEvent={handleSchemeEvent}

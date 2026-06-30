@@ -17,14 +17,14 @@ function getCurrentPage(scheme) {
   }
 }
 
-export default function SchemeTopBar({ scheme, onBack, onToggleInfo, onEdit }) {
+export default function SchemeTopBar({ scheme, onBack, onToggleInfo, onEdit, onZoomIn, onZoomOut }) {
   const hostRef = useRef(null)
   const menuRef = useRef(null)
-  const callbacksRef = useRef({ onBack, onToggleInfo, onEdit })
+  const callbacksRef = useRef({ onBack, onToggleInfo, onEdit, onZoomIn, onZoomOut })
 
   useEffect(() => {
-    callbacksRef.current = { onBack, onToggleInfo, onEdit }
-  }, [onBack, onToggleInfo, onEdit])
+    callbacksRef.current = { onBack, onToggleInfo, onEdit, onZoomIn, onZoomOut }
+  }, [onBack, onToggleInfo, onEdit, onZoomIn, onZoomOut])
 
   useEffect(() => {
     const host = hostRef.current
@@ -39,6 +39,12 @@ export default function SchemeTopBar({ scheme, onBack, onToggleInfo, onEdit }) {
     menu.on('select', (event) => {
       if (event?.type === 'edit') {
         callbacksRef.current.onEdit?.()
+      }
+      if (event?.type === 'zoomIn') {
+        callbacksRef.current.onZoomIn?.()
+      }
+      if (event?.type === 'zoomOut') {
+        callbacksRef.current.onZoomOut?.()
       }
     })
 

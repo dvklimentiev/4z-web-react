@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef,  useImperativeHandle, forwardRef } from 'react'
 import 'Legacy/prototypeExtensions.js'
 import UISchemeDetailViewerView from 'Modules/scheme/view/SchemeDetailViewerView.js'
 import { GChartRes } from 'Modules/scheme/model/res/index.js'
@@ -64,10 +64,28 @@ function normalizeValue(item) {
   return item.value
 }
 
-export default function SchemeViewer({ model, proxy, onEvent }) {
+const SchemeViewer = forwardRef(function SchemeViewer({ model, proxy, onEvent}, ref) {
   const hostRef = useRef(null)
   const viewerRef = useRef(null)
   const onEventRef = useRef(onEvent)
+  var zoom = 1.0
+
+  useImperativeHandle(ref, () => ({
+    zoomIn: () => {
+      console.log('useImperativeHandle', 'ZoomIn', zoom)
+      if (zoom <= 2.2) zoom += 0.1
+      viewerRef.current?.zoom(zoom)
+    },
+    zoomOut: () => { 
+      console.log('useImperativeHandle', 'ZoomIn', zoom)
+      if (zoom >= 0.2) zoom -= 0.1
+      viewerRef.current?.zoom(zoom)
+    },
+    zoom: (s) => { 
+      console.log('useImperativeHandle', 'zoom', s)
+      viewerRef.current?.zoom(s)
+    },
+  }))
 
   useEffect(() => {
     onEventRef.current = onEvent
@@ -85,6 +103,8 @@ export default function SchemeViewer({ model, proxy, onEvent }) {
 
     viewerRef.current = viewer
     host.replaceChildren(svgLibrary, viewer.element)
+    
+  
 
     return () => {
       host.replaceChildren()
@@ -178,4 +198,6 @@ export default function SchemeViewer({ model, proxy, onEvent }) {
   }, [parameterIds, proxyMap])
 
   return <div ref={hostRef} className="scheme-detail__viewer" />
-}
+})
+
+export default SchemeViewer
