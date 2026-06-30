@@ -28,7 +28,7 @@ export default class UISchemeDetailViewerView extends UIView {
       chartEditor.on('event', (e) => {
         bound.emit('event', e)
       })
-
+      
       element.appendChild(chartEditor.element)
 
       element.loading = (state) => {

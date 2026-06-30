@@ -1,11 +1,13 @@
 
 import UIView from "UIKit/View"
+import { v4 as UUID } from 'uuid'
 import './main.scss'
 
 export default class UIAccordionSectionView extends UIView {
     constructor(options) {
       super()
       this.element = Element()
+      this.tag = UUID()
       function Element() {
         let element = document.createElement('div')
         element.classList.add('gwf_ac-table--section')
@@ -54,8 +56,11 @@ export default class UIAccordionSectionView extends UIView {
       this.configure(options)
     }
     configure(options) {
-      if (options instanceof Object && typeof options.caption == 'string') this.element.setCaption(options.caption)
-      else this.element.setCaption(null)
+      if (options instanceof Object) {
+        if ('caption' in options) this.element.setCaption(options?.caption ?? null) 
+        else this.element.setCaption(null)
+        if ('tag' in options) this.tag = options.tag
+      } 
     }
     addSubView(v) {
       this.element.addSubView(v)

@@ -1,4 +1,4 @@
-import UIView from "UIKit/View"
+import UIView from 'UIKit/View'
 import UIChartViewerView from './Viewer/UIChartViewerView.js'
 import VFrame from '../model/VFrame.js'
 
@@ -6,7 +6,7 @@ export default class UISchemeDetailViewerView extends UIView {
   constructor(lib) {
     super()
     let bundle = this
-    
+
     bundle.elementsLib = lib instanceof Object ? lib : null
     bundle.element = createElement()
 
@@ -16,8 +16,8 @@ export default class UISchemeDetailViewerView extends UIView {
       //element.appendChild(UIElementsSVGLibraly.build())
 
       let schemeViewer = new UIChartViewerView(bundle.elementsLib)
-      schemeViewer.on('event', e => {
-        bundle.emit("event", e)
+      schemeViewer.on('event', (e) => {
+        bundle.emit('event', e)
       })
 
       element.appendChild(schemeViewer.element)
@@ -39,6 +39,9 @@ export default class UISchemeDetailViewerView extends UIView {
           return schemeViewer.publish(obj)
         }
       }
+      element.zoom = (size) => {
+        schemeViewer.zoom(size)
+      }
       return element
     }
   }
@@ -50,7 +53,7 @@ export default class UISchemeDetailViewerView extends UIView {
   }
   load(model) {
     let bundle = this
-    bundle.clear()  
+    bundle.clear()
     if (model != null) bundle.element.loadModel(model)
   }
   publish(obj) {
@@ -59,6 +62,12 @@ export default class UISchemeDetailViewerView extends UIView {
       return bundle.element.publish(obj, arguments[1], arguments[2])
     } else if (obj instanceof Array) {
       return bundle.element.publish(obj)
+    }
+  }
+  zoom(s) {
+    if (typeof s == 'number') {
+      let bundle = this
+      bundle.element.zoom(s)
     }
   }
 }

@@ -30,7 +30,9 @@ export default class UISchemeView extends UIView {
       element.appendChild(space)
 
       element.zoom = (size) => {
-        space.style.transform = `scale(${size})`
+        let s = parseFloat(size)
+        let t = (s - 1) * 50 
+        space.style.transform = `translate(${t}%, ${t}%) scale(${s})`
       }
       element.addSubview = (node) => {
         if (!(node instanceof UIChartNode)) throw new Error('Only UIChartNode elements can be added to the schematic space.')

@@ -33,7 +33,7 @@ export default class UIEquipmentParametersTable extends UIView {
 				paramsTable.data = rows[key].items
 				let section = bound.element.addSection({caption: rows[key].name})
 				section.addSubView(paramsTable)
-				section.expand()
+				//section.expand()
 
 				paramsTable.on("select", e=>{
 					bound.emit("parameters.select", e)
