@@ -590,3 +590,24 @@
 .auth-password-strength__text strong {
   color: var(--color-text);
 }
+
+.auth-account-switch {
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--color-surface-hover);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.auth-account-switch:hover {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+[data-theme='dark'] .auth-account-switch {
+  background: #0985ff;
+  color: #ffffff;
+}
