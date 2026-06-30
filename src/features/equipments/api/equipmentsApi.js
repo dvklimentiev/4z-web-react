@@ -320,7 +320,7 @@ export async function fetchEquipments(unit = 1) {
     LIST_TTL,
   )
 
-  return filterAccessibleEquipments(toArray(data))
+  return toArray(data)
 }
 
 export function fetchEquipmentParameters(id) {

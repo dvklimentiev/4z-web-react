@@ -38,10 +38,20 @@ function parseDatasetProxy(value) {
   }
 }
 
-function formatDatasetDate(value) {
+function getValidDate(value) {
   if (!value) return null
 
-  const date = new Date(String(value).replace(' ', 'T'))
+  const date =
+    value instanceof Date ? value : new Date(String(value).replace(' ', 'T'))
+
+  return Number.isNaN(date.getTime()) ? null : date
+}
+
+function formatDatasetDate(value) {
+  const date = getValidDate(value)
+
+  if (!date) return null
+
   const pad = (number, length = 2) => String(number).padStart(length, '0')
 
   return (
@@ -49,6 +59,27 @@ function formatDatasetDate(value) {
     `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}.` +
     pad(date.getMilliseconds(), 3)
   )
+}
+
+function normalizeDatasetProxy(proxy = {}) {
+  const now = new Date()
+  const defaultStart = new Date(now.getTime() - 6 * 60 * 60 * 1000)
+
+  const level = Number(proxy.level)
+  const page = Number(proxy.page)
+  const offset = Number(proxy.offset)
+
+  return {
+    ...proxy,
+    ids: Array.isArray(proxy.ids) ? proxy.ids : [],
+    names: Array.isArray(proxy.names) ? proxy.names : [],
+    level: [0, 1, 2].includes(level) ? level : 1,
+    dateStart:
+      formatDatasetDate(proxy.dateStart) || formatDatasetDate(defaultStart),
+    dateFinish: formatDatasetDate(proxy.dateFinish) || formatDatasetDate(now),
+    page: Number.isFinite(page) ? page : 0,
+    offset: Number.isFinite(offset) ? offset : 100,
+  }
 }
 
 const DATASET_ROOT_KEY = '__root__'
@@ -268,7 +299,7 @@ export default function ArchivePage() {
 
       const normalizedDataset = {
         ...dataset,
-        proxy: parseDatasetProxy(dataset.proxy),
+        proxy: normalizeDatasetProxy(parseDatasetProxy(dataset.proxy)),
       }
 
       setSelectedDataset(normalizedDataset)
@@ -318,7 +349,7 @@ export default function ArchivePage() {
     const dataset = await fetchDataset(selectedDataset.id)
     const normalizedDataset = {
       ...dataset,
-      proxy: parseDatasetProxy(dataset.proxy),
+      proxy: normalizeDatasetProxy(parseDatasetProxy(dataset.proxy)),
     }
 
     setSelectedDataset(normalizedDataset)
@@ -547,17 +578,32 @@ export default function ArchivePage() {
   }
 
   async function saveDatasetParameters(ids, names) {
-    const proxy = {
+    const proxy = normalizeDatasetProxy({
       ...selectedDataset.proxy,
       ids,
       names,
-    }
+    })
 
     setIsValuesLoading(true)
     setValuesError('')
 
+    setSelectedDataset((current) => ({
+      ...current,
+      proxy,
+    }))
+
     try {
-      await saveProxyAndReload(proxy)
+      await updateDatasetProxy(selectedDataset.id, proxy)
+
+      setDatasets((items) =>
+        items.map((item) =>
+          String(item.id) === String(selectedDataset.id)
+            ? { ...item, proxy }
+            : item,
+        ),
+      )
+
+      setDatasetValues([])
     } catch (requestError) {
       setValuesError(requestError.message)
     } finally {

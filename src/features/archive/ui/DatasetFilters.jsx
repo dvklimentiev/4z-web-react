@@ -6,14 +6,22 @@ const LEVEL_PERIODS = {
   2: 3 * 365 * 24 * 60 * 60 * 1000,
 }
 
-function parseValue(value) {
-  if (!value) return { date: '', time: '' }
+function getValidLevel(value) {
+  const level = Number(value)
 
-  const normalized = String(value).replace(' ', 'T')
+  return Object.prototype.hasOwnProperty.call(LEVEL_PERIODS, level) ? level : 1
+}
+
+function parseValue(value) {
+  const date = parseDate(value)
+
+  if (!date) return { date: '', time: '' }
+
+  const formatted = formatValue(date)
 
   return {
-    date: normalized.slice(0, 10),
-    time: normalized.slice(11, 19),
+    date: formatted.slice(0, 10),
+    time: formatted.slice(11, 19),
   }
 }
 
@@ -60,7 +68,7 @@ export default function DatasetFilters({
   onNextPage,
   onExport,
 }) {
-  const level = Number(proxy.level ?? 1)
+  const level = getValidLevel(proxy.level)
   const start = parseValue(proxy.dateStart)
   const finish = parseValue(proxy.dateFinish)
 
