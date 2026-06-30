@@ -71,6 +71,33 @@
   animation: uiModalDialogOut 180ms ease both;
 }
 
+.ui-modal__dialog {
+  position: relative;
+}
+
+.ui-modal__close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: inline-flex;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 8px;
+  background: var(--color-surface-hover);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.ui-modal__close:hover {
+  background: var(--color-primary);
+  color: #fff;
+}
+
 @keyframes uiModalOverlayIn {
   from {
     opacity: 0;

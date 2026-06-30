@@ -514,6 +514,17 @@ export default function LoginForm() {
                 </>
               )}
 
+              {accounts.length > 0 && view !== 'accounts' && (
+                <button
+                  type="button"
+                  className="auth-account-switch"
+                  onClick={handleShowAccounts}
+                  title="Сменить аккаунт"
+                >
+                  Сменить аккаунт
+                </button>
+              )}
+
               <button
                 type="button"
                 className="auth-theme-toggle"

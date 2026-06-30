@@ -72,7 +72,13 @@ export default function ApplicationSettingsModal({ onClose }) {
   }
 
   return (
-    <Modal isOpen title="Настройки приложения" size="lg">
+    <Modal
+      isOpen
+      title="Настройки приложения"
+      size="lg"
+      onClose={onClose}
+      showDefaultAction={false}
+    >
       <div className="application-settings">
         <fieldset>
           <legend>Общие</legend>

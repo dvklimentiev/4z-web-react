@@ -9,6 +9,7 @@ export default function Modal({
   children,
   onClose,
   size = 'sm',
+  showDefaultAction = true,
 }) {
   const [shouldRender, setShouldRender] = useState(isOpen)
   const [isClosing, setIsClosing] = useState(false)
@@ -46,11 +47,22 @@ export default function Modal({
   return (
     <div className={isClosing ? 'ui-modal ui-modal--closing' : 'ui-modal'}>
       <div className={`ui-modal__dialog ui-modal__dialog--${size}`}>
+        {onClose && (
+          <button
+            type="button"
+            className="ui-modal__close"
+            onClick={onClose}
+            aria-label="Закрыть"
+            title="Закрыть"
+          >
+            ×
+          </button>
+        )}
         {title && <h2 className="ui-modal__title">{title}</h2>}
 
         {children}
 
-        {onClose && (
+        {onClose && showDefaultAction && (
           <button type="button" className="ui-modal__button" onClick={onClose}>
             ОК
           </button>

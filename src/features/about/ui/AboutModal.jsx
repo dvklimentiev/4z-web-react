@@ -69,6 +69,9 @@ export default function AboutModal({ unitId, onClose }) {
         </section>
 
         <footer className="about-modal__footer">
+          <a href="https://4zdisp.chelzeo.ru/" target="_blank" rel="noreferrer">
+            Сайт продукта
+          </a>
           <a href="https://www.chelzeo.ru/" target="_blank" rel="noreferrer">
             Сайт разработчика
           </a>
