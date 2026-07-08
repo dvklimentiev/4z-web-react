@@ -1,9 +1,9 @@
 'use strict'
 import AJWSQuery from '@/core/networkLayer/wss/AJWSQuery'
-import Feedback from '../model/Feedback'
-import Feedbacks from '../model/Feedbacks'
+import Feedback from '../data/Feedback'
+import Feedbacks from '../Feedbacks'
 import FeedbacksFilter from '../filter'
-import FeedbackJSONEncoder from '../coder/FeedbackJSONEncoder'
+import FeedbackJSONEncoder from '../../coder/FeedbackJSONEncoder'
 
 export default class FeedbacksManager {
   constructor(ajwsx) {

@@ -1,6 +1,6 @@
-import FeedbackJSONDecoder from "../coder/FeedbackJSONDecoder"
-import FeedbacksJSONEncoder from "../coder/FeedbackJSONEncoder"
-import Feedback from './Feedback'
+import FeedbackJSONDecoder from "./coder/FeedbackJSONDecoder"
+import FeedbacksJSONEncoder from "./coder/FeedbackJSONEncoder"
+import Feedback from './data/Feedback'
 
 export default class Feedbacks {
   static from(o) {

@@ -1,6 +1,6 @@
 import { wsQuery } from '../../../shared/api/wsClient'
 import Feedbacks from '../model/Feedbacks'
-import FeedbacksFilter from '../filter'
+import FeedbacksFilter from '../model/filter'
 
 
 export async function sendFeedback(data) {
