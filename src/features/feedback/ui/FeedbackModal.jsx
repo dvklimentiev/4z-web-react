@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import Modal from '../../../shared/ui/modal/Modal'
 import { fetchEquipments } from '../../equipments/api/equipmentsApi'
-import { sendFeedback } from '../api/feedbackApi'
+import { sendFeedback, findFeedbacks } from '../api/feedbackApi'
 import './feedback.css'
+import FeedbacksFilter from '../../feedback/filter'
 
 export default function FeedbackModal({ user, unitId, onClose }) {
   const [equipments, setEquipments] = useState([])
@@ -17,12 +18,24 @@ export default function FeedbackModal({ user, unitId, onClose }) {
   const [error, setError] = useState('')
 
   useEffect(() => {
+    
+    let filter = new FeedbacksFilter({
+      unit: unitId,
+    })
+    // findFeedbacks(filter)
+    //   .then(res => {
+    //     console.log('findFeedbacks', res)
+    //   })
+    //   .catch((requestError) => setError(requestError.message))
+    //   .finally(() => setIsLoading(false))
+
     fetchEquipments(unitId)
       .then(setEquipments)
       .catch((requestError) => setError(requestError.message))
       .finally(() => setIsLoading(false))
   }, [unitId])
 
+  
   function handleChange(event) {
     const { name, value } = event.target
 
@@ -46,20 +59,22 @@ export default function FeedbackModal({ user, unitId, onClose }) {
       return
     }
 
-    const equipment = equipments.find((item) => String(item.id) === form.device)
+    //const equipment = equipments.find((item) => String(item.id) === form.device)
 
     setIsSending(true)
 
     try {
       await sendFeedback({
-        device: form.device || null,
-        uin: equipment?.uid || equipment?.uin || '',
+        unit: unitId,
+        user: user?.id || 999,
         reason: form.reason,
         subject: form.subject.trim(),
         message: form.message.trim(),
-        name: user?.name || '',
-        mail: user?.email || '',
-        phone: user?.phone || '',
+        date: new Date().toISOString(),
+        level: 2,
+        equipment: form.device,
+        sensor: null,
+        state: 'OPEN',
       })
 
       onClose()
@@ -86,9 +101,9 @@ export default function FeedbackModal({ user, unitId, onClose }) {
             </option>
 
             {equipments.map((equipment) => (
-              <option key={equipment.id} value={equipment.id}>
-                {equipment.name || `Оборудование #${equipment.id}`}
-                {equipment.model_name ? ` [${equipment.model_name}]` : ''}
+              <option key={equipment?.id ?? null} value={equipment?.id ?? null}>
+                {equipment?.name || `Оборудование #${equipment?.id ?? '_'}`}
+                {equipment?.model_name ? ` [${equipment?.model_name}]` : ''}
               </option>
             ))}
           </select>

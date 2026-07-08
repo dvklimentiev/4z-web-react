@@ -62,6 +62,11 @@ import UIParametersPicker from 'Modules/parametersPicker/view/UIParametersPicker
 import UIGChartDataProxyConfiguratorView from 'Modules/schemeProxy/view/UIGChartDataProxyConfiguratorView.js'
 import UIToast from 'UIKit/Toast'
 import SensorsManager from 'Core/sensor/SensorsManager.js'
+
+import FeedbacksManager from 'Modules/feedbacks/manager'
+import FeedbacksFilter from 'Modules/feedbacks/filter'
+import Feedbacks from 'Modules/feedbacks/model/Feedbacks'
+
 import UIWindowManager from 'UIKit/PopupWindow/UIWindowManager.js'
 import UIAlertController from 'UIKit/AlertController'
 import UISchemeCreateProfileForm from 'UI/scheme/manager/UISchemeCreateProfileForm.js'
@@ -85,6 +90,8 @@ const datasetsManager = new DatasetsManager(ajwsx)
 const equipmentsManager = new EquipmentsManager(ajwsx)
 const ladgerManager = new LadgerManager(ajwsx)
 const sensorsManager = new SensorsManager(ajwsx)
+const feedbacksManager = new FeedbacksManager(ajwsx)
+
 export const windowManager = new UIWindowManager(document.body)
 
 const DeviceParameterTypes = {
@@ -175,6 +182,8 @@ var currentDevice = new UDevice()
 
 // 	}
 // }
+
+console.log('DDDDDD')
 
 export default function startApplication(params) {
   const GApplication = new Application(ajwsx)
@@ -2653,6 +2662,10 @@ export default function startApplication(params) {
   //clearInterval(tmr)
 
   setTimeout(() => {
+    let filter = new FeedbacksFilter({ unit: 1 })
+    let rows = feedbacksManager.find(filter)
+
+    console.log(rows)
     // let user = GApplication.getCurrentUser()
     // let newDataset = new Dataset()
     // newDataset.parent = null

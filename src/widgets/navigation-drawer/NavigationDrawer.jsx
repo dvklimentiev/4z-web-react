@@ -13,7 +13,7 @@ const drawerItems = [
   { label: 'Профиль пользователя', action: 'profile' },
   // { label: 'Линии данных', action: 'dataline' },
   { label: 'Настройки приложения', action: 'application' },
-  // { label: 'Обратная связь', action: 'feedback' },
+  { label: 'Обратная связь', action: 'feedback' },
   { label: 'О приложении', action: 'about' },
   { label: 'Выйти', action: 'logout' },
 ]
