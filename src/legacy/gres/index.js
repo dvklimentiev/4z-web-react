@@ -15,8 +15,8 @@ import iconDataset2 from '../assets/img/general/icon_dataset2d.jpg'
 const GRes = {
   G: {
     href: 'https://',
-    wss: {protocol: "ws", servername: "node0.4z.local", port: "8997"},
-    //wss: { protocol: 'wss', servername: 'node0.4zd.webtm.ru', port: '8997' },
+    //wss: {protocol: "ws", servername: "node0.4z.local", port: "8997"},
+    wss: { protocol: 'wss', servername: 'node0.4zd.webtm.ru', port: '8997' },
     number_downloaded_messages: 9,
     number_initially_downloaded_messages: 30,
     sent_files_max_size: 8388608,

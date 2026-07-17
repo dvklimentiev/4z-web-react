@@ -1,5 +1,5 @@
 'use strict'
-import FeedbackEquipment from '../model/FeedbackEquipment'
+import FeedbackEquipment from '../data/FeedbackEquipment'
 
 export default class FeedbackEquipmentJSONDecoder {
   static parse(o) {

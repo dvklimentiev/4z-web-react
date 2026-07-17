@@ -1,6 +1,6 @@
 'use strict'
 
-import Feedback from '../model/Feedback'
+import Feedback from '../data/Feedback'
 
 export default class FeedbackJSONEncoder {
   static default(o) {

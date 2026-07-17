@@ -1,7 +1,7 @@
 'use strict'
 
-import Feedback from '../model/Feedback'
-import FeedbackState from '../model/FeedbackState'
+import Feedback from '../data/Feedback'
+import FeedbackState from '../data/FeedbackState'
 import FeedbackSensorJSONDecoder from './FeedbackSensorJSONDecoder'
 import FeedbackUserJSONDecoder from './FeedbackUserJSONDecoder'
 import FeedbackEquipmentJSONDecoder from './FeedbackEquipmentJSONDecoder'

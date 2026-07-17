@@ -1,5 +1,5 @@
 'use strict'
-import FeedbackSensor from '../model/FeedbackSensor'
+import FeedbackSensor from '../data/FeedbackSensor'
 
 export default class FeedbackSensorJSONDecoder {
   static parse(o) {

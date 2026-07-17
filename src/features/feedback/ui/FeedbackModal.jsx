@@ -3,7 +3,7 @@ import Modal from '../../../shared/ui/modal/Modal'
 import { fetchEquipments } from '../../equipments/api/equipmentsApi'
 import { sendFeedback, findFeedbacks } from '../api/feedbackApi'
 import './feedback.css'
-import FeedbacksFilter from '../../feedback/filter'
+import FeedbacksFilter from '../model/filter' 
 
 export default function FeedbackModal({ user, unitId, onClose }) {
   const [equipments, setEquipments] = useState([])

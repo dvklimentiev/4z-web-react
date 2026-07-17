@@ -780,6 +780,7 @@ export default function startApplication(params) {
       picker.configDetail(null)
 
       equipmentsManager.find(filter, (res) => {
+        console.log('equipmentsManager.find', filter, res)
         if (res.error) {
           console.error(res.error)
         } else {
