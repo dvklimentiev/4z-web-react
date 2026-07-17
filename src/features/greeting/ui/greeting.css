@@ -226,10 +226,6 @@
   color: var(--color-text-muted);
 }
 
-[data-theme='dark'] .greeting-modal__back img {
-  filter: invert(1);
-}
-
 [data-theme='dark'] .greeting-modal__content h1,
 [data-theme='dark'] .greeting-modal__content h2,
 [data-theme='dark'] .greeting-modal__content p,
