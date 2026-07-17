@@ -182,6 +182,18 @@
   color: #fff;
 }
 
+.icon_dashboard {
+  background-image: url('/img/svg/main-page-default.svg');
+}
+
+.menu__link:hover .icon_dashboard {
+  background-image: url('/img/svg/main-page-hover.svg');
+}
+
+.menu__link--active .icon_dashboard {
+  background-image: url('/img/svg/main-page-active.svg');
+}
+
 [data-theme='dark'] .main-header,
 [data-theme='dark'] .left-logo {
   background: #1e214c;

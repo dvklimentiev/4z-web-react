@@ -20,9 +20,11 @@ export function updateUserProfile(userId, attr) {
 }
 
 export function changeUserPassword(userId, password) {
-  return request('user.changePassword', {
+  return request('users.update', {
     id: Number(userId),
-    password,
+    attr: {
+      password,
+    },
   })
 }
 
@@ -34,9 +36,19 @@ export async function fetchCompanyProfile(unitId) {
   return response.responseData || {}
 }
 
-export function updateCompanyProfile(unitId, profile) {
-  return request('units.update', {
+export async function updateCompanyProfile(unitId, profile) {
+  const response = await request('units.update', {
     id: Number(unitId),
     attr: profile,
   })
+
+  const result = response.responseData ?? response
+
+  if (result?.state === false) {
+    throw new Error(
+      result?.message || 'Сервер не сохранил изменения организации',
+    )
+  }
+
+  return result
 }

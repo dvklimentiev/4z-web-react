@@ -1,0 +1,96 @@
+.feedback-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  color: var(--color-text);
+  text-align: left;
+}
+
+.feedback-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.feedback-form input,
+.feedback-form select,
+.feedback-form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  outline: none;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.feedback-form input:focus,
+.feedback-form select:focus,
+.feedback-form textarea:focus {
+  border-color: var(--color-primary);
+}
+
+.feedback-form textarea {
+  min-height: 130px;
+  resize: vertical;
+}
+
+.feedback-form__error {
+  margin: 0;
+  color: var(--color-danger);
+  font-size: 14px;
+  text-align: center;
+}
+
+.feedback-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.feedback-form__actions button {
+  padding: 10px 20px;
+  border: 1px solid var(--color-primary);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.feedback-form__actions button[type='submit'] {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.feedback-form__actions button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.feedback-form__select-wrap {
+  position: relative;
+  display: block;
+}
+
+.feedback-form__select-wrap select {
+  appearance: none;
+  padding-right: 42px;
+}
+
+.feedback-form__select-arrow {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  width: 8px;
+  height: 15px;
+  pointer-events: none;
+  transform: translateY(-50%) rotate(270deg);
+}
+
+.feedback-form__select-wrap:has(select:disabled) .feedback-form__select-arrow {
+  opacity: 0.6;
+}

@@ -177,6 +177,9 @@ export async function fetchEquipmentTree(unit = 1) {
     fetchAccessibleEquipmentIds(unit),
   ])
 
+  console.log('equipments.tree.get raw response:', response)
+  console.log('accessibleEquipmentIds:', accessibleEquipmentIds)
+
   if (response?.error) {
     throw new Error('Не удалось загрузить оборудование')
   }
@@ -185,7 +188,14 @@ export async function fetchEquipmentTree(unit = 1) {
     ? response.responseData
     : []
 
-  return filterEquipmentTree(data, accessibleEquipmentIds)
+  console.log('equipment tree response:', response)
+  console.log('equipment tree data:', data)
+  console.log(
+    'equipment tree filtered:',
+    filterEquipmentTree(data, accessibleEquipmentIds),
+  )
+  return filteredData
+  // return filterEquipmentTree(data, accessibleEquipmentIds)
 }
 
 async function getResponseData(type, data) {
@@ -302,7 +312,7 @@ export async function fetchEquipmentCertificates(uid) {
   return Array.isArray(data) ? data : [data]
 }
 
-export async function fetchEquipments(unit = 1) {
+export async function fetchEquipments(unit) {
   const request = {
     id: null,
     dateStart: null,
@@ -313,14 +323,26 @@ export async function fetchEquipments(unit = 1) {
     page: 0,
   }
 
-  const data = await cachedApiCall(
+  const response = await cachedApiCall(
     'equipments.find',
     request,
-    () => getResponseData('equipments.find', request),
+    () => wsQuery('equipments.find', request),
     LIST_TTL,
   )
 
-  return toArray(data)
+  if (!unit) {
+    throw new Error('Не указан объект для загрузки оборудования')
+  }
+
+  if (response?.error?.code === 302) {
+    return []
+  }
+
+  if (response?.error) {
+    throw new Error('Не удалось загрузить оборудование')
+  }
+
+  return toArray(response.responseData)
 }
 
 export function fetchEquipmentParameters(id) {

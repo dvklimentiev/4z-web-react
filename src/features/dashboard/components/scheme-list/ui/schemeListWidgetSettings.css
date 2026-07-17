@@ -1,0 +1,125 @@
+.scheme-list-settings {
+  flex: 1 1 420px;
+  min-width: 280px;
+}
+
+.scheme-list-settings__header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.scheme-list-settings__search {
+  width: min(100%, 320px);
+  height: 34px;
+  padding: 6px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.scheme-list-settings__search:focus {
+  border-color: var(--color-primary);
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+
+.scheme-list-settings__count {
+  flex: 0 0 auto;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.scheme-list-settings__status {
+  min-height: 72px;
+  margin: 0;
+  padding: 16px;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.scheme-list-settings__status p {
+  margin: 0;
+}
+
+.scheme-list-settings__retry {
+  margin-top: 10px;
+  padding: 6px 10px;
+  border: 1px solid var(--color-primary);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.scheme-list-settings__list {
+  max-height: 220px;
+  overflow-y: auto;
+  border-top: 1px solid var(--color-border-soft);
+  border-bottom: 1px solid var(--color-border-soft);
+}
+
+.scheme-list-settings__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 8px;
+  cursor: pointer;
+}
+
+.scheme-list-settings__item + .scheme-list-settings__item {
+  border-top: 1px solid var(--color-border-soft);
+}
+
+.scheme-list-settings__item:hover {
+  background: var(--color-surface-hover);
+}
+
+.scheme-list-settings__checkbox {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  accent-color: var(--color-primary);
+}
+
+.scheme-list-settings__item-content {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.scheme-list-settings__item-name {
+  overflow: hidden;
+  color: var(--color-text);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.scheme-list-settings__item-description {
+  color: var(--color-text-muted);
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+@media (max-width: 560px) {
+  .scheme-list-settings {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .scheme-list-settings__header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .scheme-list-settings__search {
+    width: 100%;
+  }
+}

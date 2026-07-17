@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import ActivityBar from '../../widgets/activity-bar/ActivityBar'
-import NavigationDrawer from '../../widgets/navigation-drawer/NavigationDrawer'
+import NavigationDrawer from '../../widgets/navigation-drawer'
+import { navigationDrawerManager } from '../../widgets/navigation-drawer/model'
 import MobileNotice from '../../shared/ui/mobile-notice/MobileNotice'
 import ProfileModal from '../../features/profile/ui/ProfileModal'
 import ApplicationSettingsModal from '../../features/settings/ui/ApplicationSettingsModal'
-import FeedbackModal from '../../features/feedback/ui/FeedbackModal'
+import FeedbackCreateModal from '../../features/feedback/components/create-modal/ui/FeedbackCreateModal'
 import AboutModal from '../../features/about/ui/AboutModal'
 import {
   getAuthData,
@@ -20,7 +21,6 @@ import {
 } from '../../features/settings/model/settingsStorage'
 
 export default function AppLayout() {
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false)
   const [activeModal, setActiveModal] = useState(null)
   const [authData, setAuthData] = useState(() => getAuthData())
   const [isGreetingOpen, setIsGreetingOpen] = useState(() => {
@@ -102,13 +102,9 @@ export default function AppLayout() {
     <div className="min-h-screen bg-[var(--color-bg)] text-[var(--color-text)]">
       <MobileNotice />
 
-      <ActivityBar onToggleDrawer={() => setIsDrawerOpen((value) => !value)} />
+      <ActivityBar onToggleDrawer={() => navigationDrawerManager.toggle()} />
 
-      <NavigationDrawer
-        isOpen={isDrawerOpen}
-        onClose={() => setIsDrawerOpen(false)}
-        onAction={handleDrawerAction}
-      />
+      <NavigationDrawer onAction={handleDrawerAction} />
 
       <main className="min-h-screen pl-[65px]">
         <Outlet />
@@ -129,7 +125,7 @@ export default function AppLayout() {
       )}
 
       {activeModal === 'feedback' && (
-        <FeedbackModal
+        <FeedbackCreateModal
           user={authData?.user}
           unitId={
             authData?.unit?.id ?? authData?.unit ?? authData?.user?.unit ?? 1

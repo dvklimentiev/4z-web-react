@@ -9,7 +9,43 @@ const DEFAULT_TIMEOUT = 15000
 const eventListeners = new Map()
 let delegateInitialized = false
 
+const WS_OPEN_TIMEOUT = 15000
+
+const openWaiters = new Set()
+
+function resolveOpenWaiters() {
+  openWaiters.forEach((resolve) => resolve())
+  openWaiters.clear()
+}
+
+function waitForWsOpen(timeout = WS_OPEN_TIMEOUT) {
+  ensureDelegate()
+
+  if (wssConnection.isAvailable) {
+    return Promise.resolve()
+  }
+
+  return new Promise((resolve, reject) => {
+    const timeoutId = window.setTimeout(() => {
+      openWaiters.delete(resolve)
+      reject(new Error('WebSocket connection timeout'))
+    }, timeout)
+
+    const waiter = () => {
+      window.clearTimeout(timeoutId)
+      openWaiters.delete(waiter)
+      resolve()
+    }
+
+    openWaiters.add(waiter)
+  })
+}
+
 class WsClientDelegate extends PersistentWebSocketDelegate {
+  onOpen() {
+    resolveOpenWaiters()
+  }
+
   onMessage(event) {
     if (event?.type === 'response' && event.listener) {
       ajwsx.emit('response', event)
@@ -36,8 +72,9 @@ function ensureDelegate() {
   delegateInitialized = true
 }
 
-export function wsQuery(type, data, timeout = DEFAULT_TIMEOUT) {
+export async function wsQuery(type, data, timeout = DEFAULT_TIMEOUT) {
   ensureDelegate()
+  await waitForWsOpen()
 
   return new Promise((resolve, reject) => {
     ajwsx.queryWithTimeOut(type, data, timeout, (response) => {

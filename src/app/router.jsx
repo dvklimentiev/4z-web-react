@@ -87,11 +87,11 @@ export const router = createBrowserRouter([
         children: [
           {
             index: true,
-            element: <Navigate to="/dashboard" replace />,
+            element: <DashboardPage />,
           },
           {
             path: 'dashboard',
-            element: <DashboardPage />,
+            element: <Navigate to="/" replace />,
           },
           {
             path: 'equipments',
@@ -99,6 +99,10 @@ export const router = createBrowserRouter([
           },
           {
             path: 'schemes',
+            element: <SchemesPage />,
+          },
+          {
+            path: 'schemes/:schemeId',
             element: <SchemesPage />,
           },
           {

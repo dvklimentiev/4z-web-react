@@ -99,17 +99,21 @@ export default function CompanyProfileForm({
     setIsSaving(true)
 
     try {
-      const response = await updateCompanyProfile(unitId, form)
+      await updateCompanyProfile(unitId, form)
 
-      if (response.state === false) {
-        throw new Error('Сервер не сохранил изменения')
+      const savedCompany = await fetchCompanyProfile(unitId)
+
+      const isSaved = Object.entries(form).every(
+        ([field, value]) =>
+          String(savedCompany[field] ?? '') === String(value ?? ''),
+      )
+
+      if (!isSaved) {
+        throw new Error('Сервер принял запрос, но не сохранил изменения')
       }
 
-      onUnitChange?.({
-        ...form,
-        id: unitId,
-      })
-
+      setForm(createForm(savedCompany))
+      onUnitChange?.(savedCompany)
       onResult?.({ type: 'success' })
     } catch (requestError) {
       onResult?.({
