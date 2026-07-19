@@ -3,8 +3,7 @@ import DashboardLayoutJSONEncoder from '../../../model/coder/DashboardLayoutJSON
 import DashboardLayout from '../../../model/data/DashboardLayout'
 import DashboardWidgetConfig from '../../../model/data/DashboardWidgetConfig'
 import DashboardWidgetSize from '../../../model/data/DashboardWidgetSize'
-
-const GRID_COLUMNS = 4
+import { DASHBOARD_GRID_COLUMNS } from '../../grid/model/dashboardGridLayoutAdapter'
 
 function cloneLayout(layout) {
   return DashboardLayoutJSONDecoder.parse(
@@ -88,7 +87,7 @@ export default class DashboardLayoutEditorModel {
     if (
       candidate.x < 0 ||
       candidate.y < 0 ||
-      candidate.x + candidate.width > GRID_COLUMNS
+      candidate.x + candidate.width > DASHBOARD_GRID_COLUMNS
     ) {
       return false
     }
@@ -112,70 +111,87 @@ export default class DashboardLayoutEditorModel {
     })
   }
 
-  resizeWidget(widgetId, size) {
-    const index = this.getWidgetIndex(widgetId)
-    const currentWidget = this.layout.widgets[index]
-    const widgetSize = DashboardWidgetSize.from(size)
-
-    const currentArea = currentWidget.size.width * currentWidget.size.height
-
-    const nextArea = widgetSize.width * widgetSize.height
-
-    const canKeepPosition = this.isPositionAvailable(
-      currentWidget.position,
-      widgetSize,
-      currentWidget.id,
-    )
-
-    const position = canKeepPosition
-      ? currentWidget.position
-      : this.findAvailablePosition(widgetSize, currentWidget.id)
-
-    const resizedWidget = new DashboardWidgetConfig({
-      id: currentWidget.id,
-      type: currentWidget.type,
-      position,
-      size: widgetSize,
-      settings: currentWidget.settings,
-    })
-
-    this.layout.widgets = this.layout.widgets.map((widget, widgetIndex) =>
-      widgetIndex === index ? resizedWidget : widget,
-    )
-
-    if (nextArea < currentArea) {
-      this.compactWidgets()
+  applyWidgetPlacements(placements) {
+    if (!Array.isArray(placements)) {
+      throw new Error('Widget placements must be an array.')
     }
 
-    return this.layout.widgets.find(
-      (widget) => String(widget.id) === String(widgetId),
-    )
-  }
-
-  updateWidgetSettings(widgetId, settings) {
-    if (!settings || typeof settings !== 'object' || Array.isArray(settings)) {
-      throw new Error('Widget settings must be an object.')
+    if (placements.length !== this.layout.widgets.length) {
+      throw new Error('Widget placements count does not match layout.')
     }
 
-    const index = this.getWidgetIndex(widgetId)
-    const currentWidget = this.layout.widgets[index]
+    const placementsById = new Map()
 
-    const updatedWidget = new DashboardWidgetConfig({
-      id: currentWidget.id,
-      type: currentWidget.type,
-      position: currentWidget.position,
-      size: currentWidget.size,
-      settings: {
-        ...currentWidget.settings,
-        ...settings,
-      },
+    placements.forEach((placement) => {
+      const widgetId = String(placement.id)
+
+      if (placementsById.has(widgetId)) {
+        throw new Error('Widget placement ids must be unique.')
+      }
+
+      placementsById.set(widgetId, placement)
     })
 
-    this.layout.widgets = this.layout.widgets.map((widget, widgetIndex) =>
-      widgetIndex === index ? updatedWidget : widget,
-    )
+    const widgets = this.layout.widgets.map((widget) => {
+      const placement = placementsById.get(String(widget.id))
 
-    return updatedWidget
+      if (!placement) {
+        throw new Error('Widget placement not found.')
+      }
+
+      const position = {
+        x: Number(placement.position?.x),
+        y: Number(placement.position?.y),
+      }
+
+      if (!Number.isInteger(position.x) || !Number.isInteger(position.y)) {
+        throw new Error('Widget position must contain integer coordinates.')
+      }
+
+      const size = DashboardWidgetSize.from(placement.size)
+
+      if (
+        position.x < 0 ||
+        position.y < 0 ||
+        position.x + size.width > DASHBOARD_GRID_COLUMNS
+      ) {
+        throw new Error('Widget placement is outside dashboard grid.')
+      }
+
+      return new DashboardWidgetConfig({
+        id: widget.id,
+        type: widget.type,
+        position,
+        size,
+        settings: widget.settings,
+      })
+    })
+
+    widgets.forEach((widget, widgetIndex) => {
+      const occupied = {
+        x: widget.position.x,
+        y: widget.position.y,
+        width: widget.size.width,
+        height: widget.size.height,
+      }
+
+      widgets.slice(widgetIndex + 1).forEach((otherWidget) => {
+        const otherOccupied = {
+          x: otherWidget.position.x,
+          y: otherWidget.position.y,
+          width: otherWidget.size.width,
+          height: otherWidget.size.height,
+        }
+
+        if (overlaps(occupied, otherOccupied)) {
+          throw new Error('Widget placements must not overlap.')
+        }
+      })
+    })
+
+    this.layout.widgets = widgets
+
+    return this.layout.widgets
   }
 
   removeWidget(widgetId) {
@@ -186,36 +202,12 @@ export default class DashboardLayoutEditorModel {
       (_, widgetIndex) => widgetIndex !== index,
     )
 
-    this.compactWidgets()
-
     return removedWidget
-  }
-
-  compactWidgets() {
-    const widgets = [...this.layout.widgets]
-
-    this.layout.widgets = []
-
-    widgets.forEach((widget) => {
-      const position = this.findAvailablePosition(widget.size)
-
-      const compactedWidget = new DashboardWidgetConfig({
-        id: widget.id,
-        type: widget.type,
-        position,
-        size: widget.size,
-        settings: widget.settings,
-      })
-
-      this.layout.widgets = [...this.layout.widgets, compactedWidget]
-    })
-
-    return this.layout.widgets
   }
 
   findAvailablePosition(size, ignoredWidgetId = null) {
     for (let y = 0; ; y += 1) {
-      for (let x = 0; x <= GRID_COLUMNS - size.width; x += 1) {
+      for (let x = 0; x <= DASHBOARD_GRID_COLUMNS - size.width; x += 1) {
         const position = {
           x,
           y,

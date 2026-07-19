@@ -72,7 +72,6 @@ export default function DashboardEditor({ layout, unitId, onSave }) {
       {state.isEditing && selectedWidget && (
         <DashboardWidgetSettingsPanel
           widget={selectedWidget}
-          onResize={(widgetId, size) => presenter.resizeWidget(widgetId, size)}
           onRemove={(widgetId) => presenter.removeWidget(widgetId)}
           onClose={() => presenter.clearWidgetSelection()}
         >
@@ -105,6 +104,7 @@ export default function DashboardEditor({ layout, unitId, onSave }) {
         isEditing={state.isEditing}
         selectedWidgetId={state.selectedWidgetId}
         onSelectWidget={(widgetId) => presenter.selectWidget(widgetId)}
+        onLayoutChange={(gridLayout) => presenter.applyGridLayout(gridLayout)}
       />
 
       <DashboardWidgetPicker

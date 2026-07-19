@@ -7,6 +7,10 @@ const SIZES = {
     width: 2,
     height: 1,
   },
+  '1x2': {
+    width: 1,
+    height: 2,
+  },
   '2x2': {
     width: 2,
     height: 2,

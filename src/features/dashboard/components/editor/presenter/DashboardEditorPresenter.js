@@ -3,6 +3,7 @@ import DashboardLayoutJSONEncoder from '../../../model/coder/DashboardLayoutJSON
 import DashboardLayout from '../../../model/data/DashboardLayout'
 import DashboardLayoutEditorModel from '../model/DashboardLayoutEditorModel'
 import DashboardWidgetCatalog from '../model/DashboardWidgetCatalog'
+import { createWidgetPlacements } from '../../grid/model/dashboardGridLayoutAdapter'
 
 function cloneLayout(layout) {
   const encoded = DashboardLayoutJSONEncoder.default(layout)
@@ -153,18 +154,22 @@ export default class DashboardEditorPresenter {
     return widget
   }
 
-  resizeWidget(widgetId, size) {
+  applyGridLayout(gridLayout) {
     const editor = this.createLayoutEditor()
 
     if (!editor) {
       return null
     }
 
-    const widget = editor.resizeWidget(widgetId, size)
+    const placements = createWidgetPlacements(gridLayout)
 
-    this.manager.setDraftLayout(editor.getLayout())
+    editor.applyWidgetPlacements(placements)
 
-    return widget
+    const nextLayout = editor.getLayout()
+
+    this.manager.setDraftLayout(nextLayout)
+
+    return nextLayout
   }
 
   updateWidgetSettings(widgetId, settings) {

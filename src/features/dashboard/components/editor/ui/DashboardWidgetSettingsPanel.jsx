@@ -2,7 +2,6 @@ import DashboardWidgetCatalog from '../model/DashboardWidgetCatalog'
 
 export default function DashboardWidgetSettingsPanel({
   widget,
-  onResize,
   onRemove,
   onClose,
   children,
@@ -31,28 +30,6 @@ export default function DashboardWidgetSettingsPanel({
       </div>
 
       <div className="dashboard-widget-settings__controls">
-        <fieldset className="dashboard-widget-settings__size">
-          <legend className="dashboard-widget-settings__label">Размер</legend>
-
-          <div className="dashboard-widget-settings__segments">
-            {definition.availableSizes.map((size) => (
-              <button
-                key={size}
-                type="button"
-                className={
-                  widget.size.value === size
-                    ? 'dashboard-widget-settings__segment dashboard-widget-settings__segment--active'
-                    : 'dashboard-widget-settings__segment'
-                }
-                aria-pressed={widget.size.value === size}
-                onClick={() => onResize(widget.id, size)}
-              >
-                {size}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-
         {children}
 
         <button

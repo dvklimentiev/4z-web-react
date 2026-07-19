@@ -4,7 +4,6 @@ const WIDGET_DEFINITIONS = [
     title: 'Схемы',
     description: 'Быстрый доступ к выбранным схемам',
     defaultSize: '1x1',
-    availableSizes: ['1x1', '2x1', '2x2'],
     defaultSettings: {
       schemeIds: [],
     },
@@ -14,7 +13,6 @@ const WIDGET_DEFINITIONS = [
     title: 'Документация',
     description: 'Быстрый доступ к документам и ссылкам',
     defaultSize: '1x1',
-    availableSizes: ['1x1', '2x1', '2x2'],
     defaultSettings: {
       presetIds: [],
       customLinks: [],
@@ -25,7 +23,6 @@ const WIDGET_DEFINITIONS = [
 function copyDefinition(definition) {
   return {
     ...definition,
-    availableSizes: [...definition.availableSizes],
     defaultSettings: structuredClone(definition.defaultSettings),
   }
 }
