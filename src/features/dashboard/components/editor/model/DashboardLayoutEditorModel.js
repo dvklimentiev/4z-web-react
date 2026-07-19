@@ -76,6 +76,32 @@ export default class DashboardLayoutEditorModel {
     return index
   }
 
+  updateWidgetSettings(widgetId, settings) {
+    if (!settings || typeof settings !== 'object' || Array.isArray(settings)) {
+      throw new Error('Widget settings must be an object.')
+    }
+
+    const index = this.getWidgetIndex(widgetId)
+    const currentWidget = this.layout.widgets[index]
+
+    const updatedWidget = new DashboardWidgetConfig({
+      id: currentWidget.id,
+      type: currentWidget.type,
+      position: currentWidget.position,
+      size: currentWidget.size,
+      settings: {
+        ...currentWidget.settings,
+        ...settings,
+      },
+    })
+
+    this.layout.widgets = this.layout.widgets.map((widget, widgetIndex) =>
+      widgetIndex === index ? updatedWidget : widget,
+    )
+
+    return updatedWidget
+  }
+
   isPositionAvailable(position, size, ignoredWidgetId = null) {
     const candidate = {
       x: position.x,
