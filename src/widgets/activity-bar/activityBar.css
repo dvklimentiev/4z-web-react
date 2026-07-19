@@ -183,15 +183,15 @@
 }
 
 .icon_dashboard {
-  background-image: url('/img/svg/main-page-default.svg');
+  background-image: url('/img/svg/favorite-default.svg');
 }
 
 .menu__link:hover .icon_dashboard {
-  background-image: url('/img/svg/main-page-hover.svg');
+  background-image: url('/img/svg/favorite-hover.svg');
 }
 
 .menu__link--active .icon_dashboard {
-  background-image: url('/img/svg/main-page-active.svg');
+  background-image: url('/img/svg/favorite-active.svg');
 }
 
 [data-theme='dark'] .main-header,
