@@ -1,5 +1,5 @@
 import { useNavigate, useOutletContext } from 'react-router-dom'
-import ProfileModal from '../features/profile/ui/ProfileModal'
+import { ProfileModal } from '../features/profile'
 import {
   getAdminAuthData,
   getLocalAdminAccounts,

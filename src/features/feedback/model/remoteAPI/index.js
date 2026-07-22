@@ -5,10 +5,24 @@ import AJWSQuery from '@/core/networkLayer/wss/AJWSQuery'
 function query(connector, type, data) {
   return new Promise((resolve, reject) => {
     connector.query(type, data, (response) => {
-      if (!response || response.error) {
-        reject(
-          new Error(response?.error?.message || 'Не удалось выполнить запрос'),
+      if (response instanceof Error) {
+        reject(response)
+        return
+      }
+
+      if (!response) {
+        reject(new Error('Не удалось выполнить запрос'))
+        return
+      }
+
+      if (response.error) {
+        const error = new Error(
+          response.error.message || 'Не удалось выполнить запрос',
         )
+
+        error.code = Number(response.error.code)
+
+        reject(error)
         return
       }
 
@@ -26,8 +40,27 @@ export default class FeedbackRemoteAPI {
     this.connector = ajwsx
   }
 
-  find(filter) {
-    return query(this.connector, 'feedbacks.find', filter)
+  async find(filter) {
+    console.log('[feedback.find] request', { ...filter })
+
+    try {
+      const data = await query(this.connector, 'feedbacks.find', filter)
+
+      console.log('[feedback.find] response', data)
+
+      return data
+    } catch (error) {
+      console.log('[feedback.find] error', {
+        code: error.code,
+        message: error.message,
+      })
+
+      if (error.code === 302) {
+        return []
+      }
+
+      throw error
+    }
   }
 
   get(request) {

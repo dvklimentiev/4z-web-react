@@ -1,8 +1,3 @@
-import Feedback from '../../../model/data/Feedback'
-import FeedbackEquipment from '../../../model/data/FeedbackEquipment'
-import FeedbackUnit from '../../../model/data/FeedbackUnit'
-import FeedbackUser from '../../../model/data/FeedbackUser'
-
 export default class FeedbackCreateFormPresenter {
   constructor({ manager, remoteAPI, user, unitId, onSuccess }) {
     this.manager = manager
@@ -48,33 +43,31 @@ export default class FeedbackCreateFormPresenter {
     this.manager.setSending(true)
 
     try {
-      const feedback = new Feedback()
-
-      const unit = new FeedbackUnit()
-      unit.id = Number(this.unitId)
-
-      const user = new FeedbackUser()
-      user.id = this.user?.id ?? this.user?.uId ?? 999
-
-      feedback.unit = unit
-      feedback.user = user
-      feedback.reason = form.reason
-      feedback.subject = form.subject.trim()
-      feedback.message = form.message.trim()
-      feedback.date = new Date().toISOString()
-      feedback.level = 2
-      feedback.sensor = null
-      feedback.state = 'OPEN'
-
-      if (form.device) {
-        const equipment = new FeedbackEquipment()
-        equipment.id = Number(form.device)
-        feedback.equipment = equipment
-      } else {
-        feedback.equipment = null
+      const feedbackData = {
+        unit: Number(this.unitId),
+        user: this.user?.uId ?? this.user?.id ?? 999,
+        reason: form.reason,
+        subject: form.subject.trim(),
+        message: form.message.trim(),
+        date: new Date().toISOString(),
+        level: 2,
+        equipment: form.device ? Number(form.device) : null,
+        sensor: null,
+        state: 'OPEN',
       }
 
-      await this.remoteAPI.feedbackManager.create(feedback)
+      const createdId =
+        await this.remoteAPI.feedbackManager.create(feedbackData)
+
+      console.log('[feedback.create]', {
+        payload: { ...feedbackData },
+        createdId,
+      })
+
+      const createdFeedback =
+        await this.remoteAPI.feedbackManager.get(createdId)
+
+      console.log('[feedback.get]', createdFeedback)
 
       this.onSuccess?.()
     } catch (error) {

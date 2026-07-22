@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import Modal from '../shared/ui/modal/Modal'
-import ProfileResultModal from '../features/profile/ui/ProfileResultModal'
+import { ProfileResultModal } from '../features/profile'
 import {
   changeAdminUserPassword,
   createAdminUser,
@@ -17,7 +17,7 @@ import eyeClosedIcon from '../assets/img/svg/eye-closed.svg'
 
 function isUserBlocked(user) {
   if (user?.enabled != null) {
-    return !Boolean(Number(user.enabled))
+    return !Number(user.enabled)
   }
 
   return Boolean(user?.blocked || user?.isBlocked)

@@ -22,7 +22,8 @@ export default class FeedbacksFilter {
   set data(value) {
     this.unit = typeof value.unit === 'number' ? value.unit : null
     this.user = typeof value.user === 'number' ? value.user : null
-    this.equipment = typeof value.equipment === 'number' ? value.equipment : null //RESERVE!
+    this.equipment =
+      typeof value.equipment === 'number' ? value.equipment : null //RESERVE!
     this.sensor = typeof value.sensor === 'number' ? value.sensor : null //RESERVE!
     this.level = typeof value.level === 'number' ? value.level : null
     this.state = typeof value.state === 'string' ? value.state : null
@@ -37,7 +38,10 @@ export default class FeedbacksFilter {
 
     if (value.dateFinish instanceof Date) {
       this.dateFinish = value.dateFinish
-    } else if (typeof value.dateFinish === 'string' && value.dateFinish.length) {
+    } else if (
+      typeof value.dateFinish === 'string' &&
+      value.dateFinish.length
+    ) {
       this.dateFinish = new Date(Date.parse(value.dateFinish))
     } else {
       this.dateFinish = null
@@ -50,7 +54,11 @@ export default class FeedbacksFilter {
     this.sort =
       typeof value.sort === 'string' && value.sort.length ? value.sort : null
     this.page =
-      typeof value.page === 'number' && value.page.length ? value.page : 0
+      typeof value.page === 'number' &&
+      Number.isInteger(value.page) &&
+      value.page >= 0
+        ? value.page
+        : 0
   }
 
   get data() {

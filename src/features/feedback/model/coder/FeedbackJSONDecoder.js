@@ -22,6 +22,7 @@ export default class FeedbackJSONDecoder {
     f.subject = typeof o?.subject == 'string' ? o.subject : null
     f.message = typeof o?.message == 'string' ? o.message : null
     f.level = typeof o?.level == 'number' ? o.level : null
+    f.reason = typeof o?.reason == 'string' ? o.reason : null
 
     f.unit = o?.unit ? FeedbackUnitJSONDecoder.parse(o?.unit) : null
     f.equipment = o?.equipment
