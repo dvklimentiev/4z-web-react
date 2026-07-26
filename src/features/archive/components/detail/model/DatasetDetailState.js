@@ -1,0 +1,37 @@
+export default class DatasetDetailState {
+  constructor({
+    dataset = null,
+    proxy = null,
+    isInfoOpen = true,
+    infoWidth = 350,
+    tableWidth = 30,
+  } = {}) {
+    this.dataset = dataset
+    this.proxy = proxy
+
+    this.values = []
+    this.isValuesLoading = false
+    this.valuesError = ''
+
+    this.isInfoOpen = Boolean(isInfoOpen)
+
+    this.infoWidth = Number.isFinite(Number(infoWidth))
+      ? Number(infoWidth)
+      : 350
+
+    this.isInfoResizing = false
+
+    this.tableWidth = Number.isFinite(Number(tableWidth))
+      ? Number(tableWidth)
+      : 30
+
+    this.isViewerResizing = false
+
+    this.isExportNoticeOpen = false
+
+    this.isExporting = false
+    this.exportError = ''
+
+    Object.seal(this)
+  }
+}

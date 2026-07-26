@@ -18,6 +18,7 @@
     "test:feedback:integration": "set RUN_FEEDBACK_INTEGRATION=1&& vitest run src/features/feedback/feedback.integration.test.js"
   },
   "dependencies": {
+    "@react-pdf/renderer": "^4.1.0",
     "@tailwindcss/vite": "^4.2.4",
     "node-gyp": "^13.0.0",
     "plotly.js-dist-min": "^3.6.0",

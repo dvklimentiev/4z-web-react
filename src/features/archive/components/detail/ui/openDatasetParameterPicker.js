@@ -4,7 +4,7 @@ import UIParametersPicker from 'Modules/parametersPicker/view/UIParametersPicker
 import {
   fetchEquipmentParameters,
   fetchEquipments,
-} from '../../equipments/api/equipmentsApi.js'
+} from '../../../../equipments/api/equipmentsApi.js'
 
 export function openDatasetParameterPicker({
   unitId = 1,
@@ -61,4 +61,6 @@ export function openDatasetParameterPicker({
 
   pickerWindow.setContent(picker.element)
   picker.reload()
+
+  return pickerWindow
 }
