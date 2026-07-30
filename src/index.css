@@ -36,14 +36,16 @@
   --color-surface-muted: #f0f0f0;
 
   --color-text: #222222;
-  --color-text-muted: #666666;
+  --color-text-muted: #1e214c;
   --color-placeholder: #999999;
 
   --color-border: #d2d2d2;
   --color-border-soft: #f0f0f0;
 
-  --color-primary: #0985ff;
-  --color-primary-hover: #0985ff;
+  --color-primary: #0884ff;
+  --color-primary-hover: #0884ff;
+
+  --color-on-primary: #ffffff;
 
   --color-tabs-bg: #f0f0f0;
 
@@ -78,6 +80,8 @@
 
   --color-primary: #0985ff;
   --color-primary-hover: #0985ff;
+
+  --color-on-primary: #ffffff;
 
   --color-tabs-bg: #20244f;
 

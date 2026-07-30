@@ -1,0 +1,54 @@
+.profile-modal-view {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 20px;
+  color: var(--color-text);
+  text-align: left;
+}
+
+.profile-modal-view > [role='tabpanel'] {
+  min-width: 0;
+}
+
+.profile-modal-view__tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--color-tabs-bg);
+}
+
+.profile-modal-view__tabs button {
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.profile-modal-view__tabs button:hover {
+  color: var(--color-text);
+}
+
+.profile-modal-view__tabs button.is-active {
+  background: var(--color-surface);
+  color: var(--color-primary);
+  box-shadow: 0 2px 8px var(--color-shadow);
+}
+
+.profile-modal-view__tabs button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+
+@media (max-width: 420px) {
+  .profile-modal-view__tabs {
+    grid-template-columns: 1fr;
+  }
+}

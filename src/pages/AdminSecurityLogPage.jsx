@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import Modal from '../shared/ui/modal/Modal'
 import { fetchAdminSecurityLogs } from '../features/admin-security-log/api/adminSecurityLogApi'
 import './adminSecurityLogPage.css'
@@ -153,29 +153,36 @@ export default function AdminSecurityLogPage() {
     }
   }, [appliedFilters])
 
+  const loadLogs = useCallback(
+    async (nextPage = 0, replace = false) => {
+      setIsLoading(true)
+      setError('')
+
+      try {
+        const data = await fetchAdminSecurityLogs({
+          ...requestFilter,
+          page: nextPage,
+        })
+
+        setLogs((currentLogs) => (replace ? data : [...currentLogs, ...data]))
+        setPage(nextPage)
+        setHasMore(data.length > 0)
+      } catch (err) {
+        setError(err.message)
+      } finally {
+        setIsLoading(false)
+      }
+    },
+    [requestFilter],
+  )
+
   useEffect(() => {
-    loadLogs(0, true)
-  }, [requestFilter])
+    const timer = window.setTimeout(() => {
+      loadLogs(0, true)
+    }, 0)
 
-  async function loadLogs(nextPage = 0, replace = false) {
-    setIsLoading(true)
-    setError('')
-
-    try {
-      const data = await fetchAdminSecurityLogs({
-        ...requestFilter,
-        page: nextPage,
-      })
-
-      setLogs((currentLogs) => (replace ? data : [...currentLogs, ...data]))
-      setPage(nextPage)
-      setHasMore(data.length > 0)
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setIsLoading(false)
-    }
-  }
+    return () => window.clearTimeout(timer)
+  }, [loadLogs])
 
   function changeFilter(name, value) {
     setFilters((currentFilters) => ({

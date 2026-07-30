@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import {
   blockAdminEquipment,
@@ -146,17 +146,6 @@ function mergeEquipmentDetail(listItem, detail) {
   }
 }
 
-function mapOwnedFilter(value) {
-  switch (value) {
-    case 'owned':
-      return 1
-    case 'unowned':
-      return 0
-    default:
-      return null
-  }
-}
-
 function formatDate(value) {
   if (!value) {
     return '-'
@@ -187,14 +176,6 @@ function getPermissionUserId(item) {
 
 function getSensorId(sensor) {
   return sensor?.id ?? sensor?.sensor ?? sensor?.sensor_id ?? sensor?.sensorId
-}
-
-function isSensorPaired(sensor) {
-  return (
-    Number(sensor?.owner) > 0 ||
-    Number(sensor?.device) > 0 ||
-    Number(sensor?.permission) > 0
-  )
 }
 
 function formatSensorName(sensor) {
@@ -377,17 +358,6 @@ export default function AdminEquipmentPage() {
     )
   }, [availableUsers, userPickerSearch])
 
-  const pairedSensorIds = useMemo(
-    () =>
-      new Set(
-        pairedSensors
-          .map(getSensorId)
-          .filter(Boolean)
-          .map((id) => String(id)),
-      ),
-    [pairedSensors],
-  )
-
   const availableSensors = sensors
 
   const filteredAvailableSensors = useMemo(() => {
@@ -404,34 +374,36 @@ export default function AdminEquipmentPage() {
     )
   }, [availableSensors, sensorPickerSearch])
 
-  async function loadEquipment(nextFilters = filters) {
-    if (!unitId && !isCurrentSuperAdmin) {
-      setLoadError('Не найдена организация')
-      setIsLoading(false)
-      return
-    }
+  const loadEquipment = useCallback(
+    async (nextFilters = filters) => {
+      if (!unitId && !isCurrentSuperAdmin) {
+        setLoadError('Не найдена организация')
+        setIsLoading(false)
+        return
+      }
 
-    setIsLoading(true)
-    setLoadError('')
+      setIsLoading(true)
+      setLoadError('')
 
-    try {
-      const data = await findAdminEquipment(nextFilters)
-
-      setItems(data)
-    } catch (error) {
-      setLoadError(error.message)
-    } finally {
-      setIsLoading(false)
-    }
-  }
+      try {
+        const data = await findAdminEquipment(nextFilters)
+        setItems(data)
+      } catch (error) {
+        setLoadError(error.message)
+      } finally {
+        setIsLoading(false)
+      }
+    },
+    [filters, isCurrentSuperAdmin, unitId],
+  )
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      loadEquipment(filters)
+      loadEquipment()
     }, 250)
 
     return () => clearTimeout(timer)
-  }, [filters])
+  }, [loadEquipment])
 
   function patchEquipmentPermissionCount(equipmentId, count) {
     setSelectedEquipment((current) =>
@@ -726,7 +698,7 @@ export default function AdminEquipmentPage() {
     }
   }
 
-  async function loadAvailableSensors(currentPairedSensors = pairedSensors) {
+  async function loadAvailableSensors() {
     setIsSensorsLoading(true)
     setPairedError('')
 
@@ -746,11 +718,11 @@ export default function AdminEquipmentPage() {
     setSensorPickerSearch('')
     setIsSensorPickerOpen(true)
 
-    const currentPairedSensors = pairedSensors.length
-      ? pairedSensors
-      : await loadPairedSensors()
+    if (!pairedSensors.length) {
+      await loadPairedSensors()
+    }
 
-    await loadAvailableSensors(currentPairedSensors)
+    await loadAvailableSensors()
   }
 
   function closeSensorPicker() {

@@ -96,6 +96,7 @@ export default function LoginForm() {
           unit: authData.unit,
           license: authData.license,
           raw: authData,
+          authenticatedAt: Date.now(),
         })
 
         saveLocalAdminAccount({
@@ -122,6 +123,7 @@ export default function LoginForm() {
         unit: authData.unit,
         license: authData.license,
         raw: authData,
+        authenticatedAt: Date.now(),
       })
 
       saveLocalAccount({

@@ -8,6 +8,10 @@ const legacySrc = fileURLToPath(new URL('./src/legacy', import.meta.url))
 export default defineConfig({
   plugins: [react(), tailwindcss()],
 
+  define: {
+    'process.env.DRAGGABLE_DEBUG': 'false',
+  },
+
   resolve: {
     alias: {
       '@': legacySrc,

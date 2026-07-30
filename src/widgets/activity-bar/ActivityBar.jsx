@@ -2,6 +2,7 @@ import { NavLink } from 'react-router-dom'
 import './activityBar.css'
 
 const menuItems = [
+  { name: 'dashboard', title: 'Главная', to: '/' },
   { name: 'schemes', title: 'Схемы', to: '/schemes' },
   { name: 'equipments', title: 'Оборудование', to: '/equipments' },
   { name: 'analytics', title: 'Аналитика', to: '/archive' },

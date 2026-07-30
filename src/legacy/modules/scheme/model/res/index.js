@@ -3,6 +3,7 @@ import UIChartGroup from '../../view/Elements/UIChartGroup.js'
 import UIChartImage from '../../view/Elements/UIChartImage.js'
 import UIChartNodeTextEdit from '../../view/Elements/UIChartNodeTextEdit.js'
 import UIChartNodeButton from '../../view/Elements/UIChartNodeButton.js'
+import UIChartNodeLink from '../../view/Elements/UIChartNodeLink.js'
 import UIChartNodeIndicator from '../../view/Elements/UIChartNodeIndicator.js'
 import UIChartElementFuse from '../../view/Elements/UIChartElementFuse.js'
 import UIChartElementBreaker from '../../view/Elements/UIChartElementBreaker.js'
@@ -138,6 +139,12 @@ export const GChartRes = {
         caption: { ru: 'Кнопка', en: 'Button' },
         class: UIChartNodeButton,
         icon: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAACXBIWXMAAAsTAAALEwEAmpwYAAABHElEQVR4nO2YUUoDMRCGv/qwx2gFPYlbPYT2EnoYba+mYl17gdbnhYgwD0Nw07RaEtv/g2EhzCz/zCTsTkAIIYQQ4s85BxbACuiBUMh60zAHJrnib4DPgqLDgG2AaU7laxQfXBLjVAIL5/wGXAEN5WiAFlg6XU+pgJVz/BZfC63T1aUc/YEtWfmYJjrYg/j9VhshR5sSOCBBHTjWDlwCD/b0nAEzs1FmTJEEXs3/OVqfuXfdZcYUSeBljwSGYoptoXvgIlofmfDbgS30U8yvtek7cECCOlCYcBId6P/77/RHpQPN1Ol6TznOnePSAkuPlNfRSPmYCpjY4BwqtfW2oR6r+qZS8W1u68bWqq6Ci63OtGytvBBCCCEEu/EFsKlyYmLhqWMAAAAASUVORK5CYII=',
+      },
+      {
+        name: 'Link',
+        caption: { ru: 'Ссылка', en: 'Link' },
+        class: UIChartNodeLink,
+        icon: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAAB2AAAAdgFOeyYIAAAAGXRFWHRTb2Z0d2FyZQB3d3cuaW5rc2NhcGUub3Jnm+48GgAAAQdJREFUOI2N0q1OA0EUxfFfGxQChaUIPmpIoKRNRTWvwRvwDggS3oBnwBQCVWhwKBQGJEGUlJYQRE0Rc0k32+6yk0yyuff8z905M1RbG7jEO75wjWZFVhefmOIGt/E9wm4Vg0cM0c7UemHSr2JwgM0l9QEmKyVgE2t4xneBZlY08SmaM/zgFPWMpq3gCF2MY+I5TvAQRoeh2ZcyGcuF+AcPQ/S36mihloO7ZXANR1jNaFpFcFO654/M5Eb89gvOcBFZLMBwFYF0cvVjvJmHeY+9PEx6moNlDen8DawX9JW9g21s4a5Eg/kReplaRwrs9T+YdJejMBnEnkrBLgRWZtLHJHYfO1XAX9UMRh52b9AOAAAAAElFTkSuQmCC',
       },
       {
         name: 'Indicator',

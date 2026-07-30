@@ -3,6 +3,9 @@ import { createRoot } from 'react-dom/client'
 import { RouterProvider } from 'react-router-dom'
 import { router } from './app/router'
 import './index.css'
+import { migrateSystemState } from './shared/lib/systemState'
+
+migrateSystemState()
 
 const savedTheme = localStorage.getItem('theme')
 
