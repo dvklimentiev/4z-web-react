@@ -2,11 +2,14 @@ import DashboardGrid from '../../grid/ui/DashboardGrid'
 import DashboardWidgetPicker from './DashboardWidgetPicker'
 import useDashboardEditor from './useDashboardEditor'
 import DashboardWidgetSettingsPanel from './DashboardWidgetSettingsPanel'
-import SchemeListWidgetSettings from '../../scheme-list/ui/SchemeListWidgetSettings'
-import DocumentationWidgetSettings from '../../documentation/ui/DocumentationWidgetSettings'
 import './dashboardEditor.css'
 
-export default function DashboardEditor({ layout, unitId, onSave }) {
+export default function DashboardEditor({
+  layout,
+  onSave,
+  renderWidget,
+  renderWidgetSettings,
+}) {
   const { state, presenter, visibleLayout, selectedWidget } =
     useDashboardEditor({
       layout,
@@ -75,32 +78,15 @@ export default function DashboardEditor({ layout, unitId, onSave }) {
           onRemove={(widgetId) => presenter.removeWidget(widgetId)}
           onClose={() => presenter.clearWidgetSelection()}
         >
-          {selectedWidget.type === 'scheme-list' && (
-            <SchemeListWidgetSettings
-              key={`${unitId}:${selectedWidget.id}`}
-              unitId={unitId}
-              settings={selectedWidget.settings}
-              onChange={(settings) =>
-                presenter.updateWidgetSettings(selectedWidget.id, settings)
-              }
-            />
-          )}
-
-          {selectedWidget.type === 'documentation' && (
-            <DocumentationWidgetSettings
-              key={`documentation:${selectedWidget.id}`}
-              settings={selectedWidget.settings}
-              onChange={(settings) =>
-                presenter.updateWidgetSettings(selectedWidget.id, settings)
-              }
-            />
+          {renderWidgetSettings?.(selectedWidget, (settings) =>
+            presenter.updateWidgetSettings(selectedWidget.id, settings),
           )}
         </DashboardWidgetSettingsPanel>
       )}
 
       <DashboardGrid
         widgets={visibleLayout.widgets}
-        unitId={unitId}
+        renderWidget={renderWidget}
         isEditing={state.isEditing}
         selectedWidgetId={state.selectedWidgetId}
         onSelectWidget={(widgetId) => presenter.selectWidget(widgetId)}

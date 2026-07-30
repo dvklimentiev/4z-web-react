@@ -8,7 +8,12 @@ export default class SchemeListSettingsEditorPresenter {
   constructor({ manager, schemesManager, unitId, onChange }) {
     if (
       !manager ||
+      typeof manager.subscribe !== 'function' ||
+      typeof manager.getState !== 'function' ||
+      typeof manager.startLoading !== 'function' ||
       typeof manager.finishLoading !== 'function' ||
+      typeof manager.failLoading !== 'function' ||
+      typeof manager.setSearch !== 'function' ||
       typeof manager.toggleScheme !== 'function'
     ) {
       throw new Error('Invalid scheme list settings manager.')
@@ -29,6 +34,22 @@ export default class SchemeListSettingsEditorPresenter {
 
     this.isInitialized = false
     this.requestId = 0
+  }
+
+  subscribe(listener) {
+    return this.manager.subscribe(listener)
+  }
+
+  getState() {
+    return this.manager.getState()
+  }
+
+  setOnChange(onChange) {
+    if (typeof onChange !== 'function') {
+      throw new Error('Scheme list settings onChange must be a function.')
+    }
+
+    this.onChange = onChange
   }
 
   initialize() {

@@ -1,23 +1,14 @@
-import { useEffect, useMemo, useSyncExternalStore } from 'react'
-import SchemeListWidgetFactory from '../model/SchemeListWidgetFactory'
+import { useCallback, useEffect, useSyncExternalStore } from 'react'
 
-export default function useSchemeListWidget({ connector, unitId, settings }) {
-  const widget = useMemo(
-    () =>
-      SchemeListWidgetFactory.create({
-        connector,
-        unitId,
-        settings,
-      }),
-    [connector, unitId, settings],
+export default function useSchemeListWidget(presenter) {
+  const subscribe = useCallback(
+    (listener) => presenter.subscribe(listener),
+    [presenter],
   )
 
-  const { manager, presenter } = widget
+  const getSnapshot = useCallback(() => presenter.getState(), [presenter])
 
-  const state = useSyncExternalStore(
-    (listener) => manager.subscribe(listener),
-    () => manager.getState(),
-  )
+  const state = useSyncExternalStore(subscribe, getSnapshot)
 
   useEffect(() => {
     presenter.initialize()
@@ -27,8 +18,5 @@ export default function useSchemeListWidget({ connector, unitId, settings }) {
     }
   }, [presenter])
 
-  return {
-    state,
-    presenter,
-  }
+  return state
 }

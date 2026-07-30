@@ -1,27 +1,14 @@
-import { useEffect, useState, useSyncExternalStore } from 'react'
-import SchemeListSettingsEditorFactory from '../model/SchemeListSettingsEditorFactory'
+import { useCallback, useEffect, useSyncExternalStore } from 'react'
 
-export default function useSchemeListSettingsEditor({
-  connector,
-  unitId,
-  settings,
-  onChange,
-}) {
-  const [editor] = useState(() =>
-    SchemeListSettingsEditorFactory.create({
-      connector,
-      unitId,
-      settings,
-      onChange,
-    }),
+export default function useSchemeListSettingsEditor(presenter) {
+  const subscribe = useCallback(
+    (listener) => presenter.subscribe(listener),
+    [presenter],
   )
 
-  const { manager, presenter } = editor
+  const getSnapshot = useCallback(() => presenter.getState(), [presenter])
 
-  const state = useSyncExternalStore(
-    (listener) => manager.subscribe(listener),
-    () => manager.getState(),
-  )
+  const state = useSyncExternalStore(subscribe, getSnapshot)
 
   useEffect(() => {
     presenter.initialize()
@@ -31,11 +18,8 @@ export default function useSchemeListSettingsEditor({
     }
   }, [presenter])
 
-  const visibleItems = presenter.getVisibleItems()
-
   return {
     state,
-    presenter,
-    visibleItems,
+    visibleItems: presenter.getVisibleItems(),
   }
 }

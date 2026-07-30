@@ -1,18 +1,8 @@
-import { ajwsx } from '../../../../../legacy/core/networkLayer/wss'
 import useSchemeListSettingsEditor from './useSchemeListSettingsEditor'
 import './schemeListWidgetSettings.css'
 
-export default function SchemeListWidgetSettings({
-  unitId,
-  settings,
-  onChange,
-}) {
-  const { state, presenter, visibleItems } = useSchemeListSettingsEditor({
-    connector: ajwsx,
-    unitId,
-    settings,
-    onChange,
-  })
+export default function SchemeListWidgetSettings({ presenter }) {
+  const { state, visibleItems } = useSchemeListSettingsEditor(presenter)
 
   return (
     <div className="scheme-list-settings">

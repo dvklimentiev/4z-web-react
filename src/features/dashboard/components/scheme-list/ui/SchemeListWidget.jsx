@@ -1,21 +1,9 @@
-import { useNavigate } from 'react-router-dom'
-import { ajwsx } from '../../../../../legacy/core/networkLayer/wss'
 import schemeIcon from '../../../../../assets/img/svg/schemes-icon-tree.png'
 import useSchemeListWidget from './useSchemeListWidget'
 import './schemeListWidget.css'
 
-export default function SchemeListWidget({ unitId, settings }) {
-  const navigate = useNavigate()
-
-  const { state, presenter } = useSchemeListWidget({
-    connector: ajwsx,
-    unitId,
-    settings,
-  })
-
-  function openScheme(id) {
-    navigate(`/schemes/${id}`)
-  }
+export default function SchemeListWidget({ presenter }) {
+  const state = useSchemeListWidget(presenter)
 
   return (
     <article className="scheme-list-widget" aria-busy={state.isLoading}>
@@ -53,7 +41,7 @@ export default function SchemeListWidget({ unitId, settings }) {
                 <button
                   type="button"
                   className="scheme-list-widget__scheme"
-                  onClick={() => openScheme(scheme.id)}
+                  onClick={() => presenter.openScheme(scheme.id)}
                 >
                   <img
                     className="scheme-list-widget__icon"

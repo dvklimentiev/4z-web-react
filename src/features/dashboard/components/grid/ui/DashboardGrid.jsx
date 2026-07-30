@@ -1,8 +1,8 @@
 import { useMemo } from 'react'
-import GridLayout, { noCompactor, useContainerWidth } from 'react-grid-layout'
+import GridLayout, { useContainerWidth } from 'react-grid-layout'
+import preserveGapsCompactor from '../model/preserveGapsCompactor'
 import 'react-grid-layout/css/styles.css'
 import 'react-resizable/css/styles.css'
-import DashboardWidgetRenderer from './DashboardWidgetRenderer'
 import {
   createGridLayout,
   DASHBOARD_GRID_COLUMNS,
@@ -41,7 +41,7 @@ const VIEW_RESIZE_CONFIG = {
 
 export default function DashboardGrid({
   widgets = [],
-  unitId,
+  renderWidget,
   isEditing = false,
   selectedWidgetId = null,
   onSelectWidget,
@@ -73,7 +73,7 @@ export default function DashboardGrid({
     onLayoutChange?.(nextLayout)
   }
 
-  function renderWidget(widget, index, isCompact = false) {
+  function renderGridWidget(widget, index, isCompact = false) {
     const isSelected = String(widget.id) === String(selectedWidgetId)
 
     return (
@@ -88,7 +88,7 @@ export default function DashboardGrid({
         data-height={isCompact ? widget.size.height : undefined}
         onClick={isEditing ? () => onSelectWidget?.(widget.id) : undefined}
       >
-        <DashboardWidgetRenderer widget={widget} unitId={unitId} />
+        {renderWidget?.(widget)}
       </div>
     )
   }
@@ -126,7 +126,9 @@ export default function DashboardGrid({
 
       {widgets.length > 0 && mounted && !isDesktopGrid && (
         <div className="dashboard-grid dashboard-grid--compact">
-          {widgets.map((widget, index) => renderWidget(widget, index, true))}
+          {widgets.map((widget, index) =>
+            renderGridWidget(widget, index, true),
+          )}
         </div>
       )}
 
@@ -138,11 +140,11 @@ export default function DashboardGrid({
           gridConfig={GRID_CONFIG}
           dragConfig={isGridEditing ? EDIT_DRAG_CONFIG : VIEW_DRAG_CONFIG}
           resizeConfig={isGridEditing ? EDIT_RESIZE_CONFIG : VIEW_RESIZE_CONFIG}
-          compactor={noCompactor}
+          compactor={preserveGapsCompactor}
           onDragStop={handleInteractionStop}
           onResizeStop={handleInteractionStop}
         >
-          {widgets.map((widget, index) => renderWidget(widget, index))}
+          {widgets.map((widget, index) => renderGridWidget(widget, index))}
         </GridLayout>
       )}
     </div>

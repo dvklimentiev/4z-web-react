@@ -6,9 +6,11 @@ function getErrorMessage(error) {
 }
 
 export default class SchemeListWidgetPresenter {
-  constructor({ manager, schemesManager, settings, unitId }) {
+  constructor({ manager, schemesManager, schemeNavigator, settings, unitId }) {
     if (
       !manager ||
+      typeof manager.subscribe !== 'function' ||
+      typeof manager.getState !== 'function' ||
       typeof manager.startLoading !== 'function' ||
       typeof manager.finishLoading !== 'function' ||
       typeof manager.failLoading !== 'function'
@@ -20,17 +22,30 @@ export default class SchemeListWidgetPresenter {
       throw new Error('Invalid schemes manager.')
     }
 
+    if (!schemeNavigator || typeof schemeNavigator.openScheme !== 'function') {
+      throw new Error('Invalid scheme navigator.')
+    }
+
     if (!(settings instanceof SchemeListSettings)) {
       throw new Error('Settings must be a SchemeListSettings.')
     }
 
     this.manager = manager
     this.schemesManager = schemesManager
+    this.schemeNavigator = schemeNavigator
     this.settings = settings
     this.unitId = unitId
 
     this.isInitialized = false
     this.requestId = 0
+  }
+
+  subscribe(listener) {
+    return this.manager.subscribe(listener)
+  }
+
+  getState() {
+    return this.manager.getState()
   }
 
   initialize() {
@@ -91,6 +106,10 @@ export default class SchemeListWidgetPresenter {
     return this.settings.schemeIds
       .map((id) => itemsById.get(String(id)))
       .filter(Boolean)
+  }
+
+  openScheme(id) {
+    return this.schemeNavigator.openScheme(id)
   }
 
   dispose() {

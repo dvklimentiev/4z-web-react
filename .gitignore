@@ -25,3 +25,8 @@ dist-ssr
 # Environment variables
 .env
 /frontend.zip
+
+/src/pages/WebRtcCalleePage.jsx
+/src/pages/WebRtcCallerPage.jsx
+/src/pages/WebRtcDemoPage.jsx
+/src/features/webrtc-demo/
