@@ -14,8 +14,8 @@ export default class Feedback {
     bundle.state = null
   }
   get attributes() {
-    let bundle = this
-    const { id, ...attr } = bundle
-    return attr
+    const attributes = { ...this }
+    delete attributes.id
+    return attributes
   }
 }

@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useSyncExternalStore } from 'react'
-import { fetchEquipments } from '../../../../equipments/api/equipmentsApi'
 import { ajwsx } from '../../../../../legacy/core/networkLayer/wss'
 import FeedbackRemoteAPI from '../../../model/remoteAPI'
 import FeedbacksManager from '../../../model/manager'
 import FeedbackCreateFormManager from '../model/FeedbackCreateFormManager'
 import FeedbackCreateFormPresenter from '../presenter/FeedbackCreateFormPresenter'
+import EquipmentsManager from '../../../../equipments/model/manager'
+import EquipmentsRemoteAPI from '../../../../equipments/model/remoteAPI'
+import EquipmentsFilter from '../../../../equipments/model/filter/EquipmentsFilter'
 import './feedbackCreateForm.css'
 import strokeBackIcon from '../../../../../assets/img/svg/stroke-back.svg'
 
@@ -16,6 +18,11 @@ export default function FeedbackCreateForm({
 }) {
   const manager = useMemo(() => new FeedbackCreateFormManager(), [])
 
+  const equipmentsManager = useMemo(
+    () => new EquipmentsManager(new EquipmentsRemoteAPI(ajwsx)),
+    [],
+  )
+
   const feedbackManager = useMemo(
     () => new FeedbacksManager(new FeedbackRemoteAPI(ajwsx)),
     [],
@@ -23,10 +30,16 @@ export default function FeedbackCreateForm({
 
   const remoteAPI = useMemo(
     () => ({
-      fetchEquipments,
+      fetchEquipments: (nextUnitId) =>
+        equipmentsManager.find(
+          new EquipmentsFilter({
+            unit: Number(nextUnitId),
+            page: 0,
+          }),
+        ),
       feedbackManager,
     }),
-    [feedbackManager],
+    [equipmentsManager, feedbackManager],
   )
 
   const presenter = useMemo(
@@ -80,7 +93,7 @@ export default function FeedbackCreateForm({
             {equipments.map((equipment) => (
               <option key={equipment?.id} value={equipment?.id}>
                 {equipment?.name || `Оборудование #${equipment?.id}`}
-                {equipment?.model_name ? ` [${equipment.model_name}]` : ''}
+                {equipment?.modelName ? ` [${equipment.modelName}]` : ''}
               </option>
             ))}
           </select>

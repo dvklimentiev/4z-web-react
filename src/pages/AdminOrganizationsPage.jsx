@@ -38,10 +38,6 @@ export default function AdminOrganizationsPage() {
   const [error, setError] = useState('')
   const [status, setStatus] = useState('')
 
-  useEffect(() => {
-    loadOrganizations()
-  }, [])
-
   const filteredOrganizations = useMemo(() => {
     const query = search.trim().toLowerCase()
 
@@ -54,19 +50,30 @@ export default function AdminOrganizationsPage() {
     )
   }, [organizations, search])
 
-  async function loadOrganizations() {
-    setIsLoading(true)
-    setError('')
+  useEffect(() => {
+    let isActive = true
 
-    try {
-      const data = await findAdminOrganizations({ page: 0 })
-      setOrganizations(data)
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setIsLoading(false)
+    findAdminOrganizations({ page: 0 })
+      .then((data) => {
+        if (isActive) {
+          setOrganizations(data)
+        }
+      })
+      .catch((err) => {
+        if (isActive) {
+          setError(err.message)
+        }
+      })
+      .finally(() => {
+        if (isActive) {
+          setIsLoading(false)
+        }
+      })
+
+    return () => {
+      isActive = false
     }
-  }
+  }, [])
 
   async function openOrganization(unit) {
     const id = getUnitId(unit)

@@ -3,10 +3,12 @@ import UIWindowManager from 'UIKit/PopupWindow/UIWindowManager.js'
 import UIParametersPicker from 'Modules/parametersPicker/view/UIParametersPicker.js'
 import UIGChartDataProxyConfiguratorView from 'Modules/schemeProxy/view/UIGChartDataProxyConfiguratorView.js'
 import SchemeDataSourceModel from '../model/SchemeDataSourceModel'
-import {
-  fetchEquipmentParameters,
-  fetchEquipments,
-} from '../../../../equipments/api/equipmentsApi.js'
+import { ajwsx } from '../../../../../legacy/core/networkLayer/wss'
+import EquipmentsManager from '../../../../equipments/model/manager'
+import EquipmentsRemoteAPI from '../../../../equipments/model/remoteAPI'
+import EquipmentsFilter from '../../../../equipments/model/filter/EquipmentsFilter'
+
+const equipmentsManager = new EquipmentsManager(new EquipmentsRemoteAPI(ajwsx))
 
 function openParameterPicker(windowManager, target, unitId) {
   const pickerWindow = windowManager.build('Выбор параметра', '', {
@@ -22,7 +24,14 @@ function openParameterPicker(windowManager, target, unitId) {
     picker.configDetail(null)
 
     try {
-      picker.configSidebar(await fetchEquipments(unitId))
+      picker.configSidebar(
+        await equipmentsManager.find(
+          new EquipmentsFilter({
+            unit: Number(unitId),
+            page: 0,
+          }),
+        ),
+      )
     } catch (error) {
       console.error(error)
     }
@@ -32,7 +41,9 @@ function openParameterPicker(windowManager, target, unitId) {
     event.target.loader(true)
 
     try {
-      picker.configDetail(await fetchEquipmentParameters(event.id))
+      picker.configDetail(
+        await equipmentsManager.getEquipmentParameters(event.id),
+      )
     } catch (error) {
       console.error(error)
       picker.configDetail(null)

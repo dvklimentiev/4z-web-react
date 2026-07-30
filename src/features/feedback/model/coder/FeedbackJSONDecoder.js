@@ -34,7 +34,7 @@ export default class FeedbackJSONDecoder {
     try {
       f.state =
         typeof o?.state == 'string' ? FeedbackState.from(o?.state) : null
-    } catch (_) {
+    } catch {
       f.state = null
     }
     return f

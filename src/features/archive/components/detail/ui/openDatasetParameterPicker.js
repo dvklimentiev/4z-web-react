@@ -1,10 +1,12 @@
 import Preferences from 'Lib/preferences/index.js'
 import UIWindowManager from 'UIKit/PopupWindow/UIWindowManager.js'
 import UIParametersPicker from 'Modules/parametersPicker/view/UIParametersPicker.js'
-import {
-  fetchEquipmentParameters,
-  fetchEquipments,
-} from '../../../../equipments/api/equipmentsApi.js'
+import { ajwsx } from '../../../../../legacy/core/networkLayer/wss'
+import EquipmentsManager from '../../../../equipments/model/manager'
+import EquipmentsRemoteAPI from '../../../../equipments/model/remoteAPI'
+import EquipmentsFilter from '../../../../equipments/model/filter/EquipmentsFilter'
+
+const equipmentsManager = new EquipmentsManager(new EquipmentsRemoteAPI(ajwsx))
 
 export function openDatasetParameterPicker({
   unitId = 1,
@@ -26,7 +28,14 @@ export function openDatasetParameterPicker({
     picker.configDetail(null)
 
     try {
-      picker.configSidebar(await fetchEquipments(unitId))
+      picker.configSidebar(
+        await equipmentsManager.find(
+          new EquipmentsFilter({
+            unit: Number(unitId),
+            page: 0,
+          }),
+        ),
+      )
     } catch (error) {
       console.error(error)
     }
@@ -36,7 +45,9 @@ export function openDatasetParameterPicker({
     event.target.loader(true)
 
     try {
-      picker.configDetail(await fetchEquipmentParameters(event.id))
+      picker.configDetail(
+        await equipmentsManager.getEquipmentParameters(event.id),
+      )
     } catch (error) {
       console.error(error)
       picker.configDetail(null)

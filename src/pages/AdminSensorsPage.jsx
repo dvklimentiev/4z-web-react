@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   checkAdminSensor,
   createAdminSensor,
@@ -143,27 +143,30 @@ export default function AdminSensorsPage() {
     })
   }, [items, owned])
 
-  async function loadSensors(nextFilters = filters) {
-    setIsLoading(true)
-    setLoadError('')
+  const loadSensors = useCallback(
+    async (nextFilters = filters) => {
+      setIsLoading(true)
+      setLoadError('')
 
-    try {
-      const data = await findAdminSensors(nextFilters)
-      setItems(data)
-    } catch (error) {
-      setLoadError(error.message)
-    } finally {
-      setIsLoading(false)
-    }
-  }
+      try {
+        const data = await findAdminSensors(nextFilters)
+        setItems(data)
+      } catch (error) {
+        setLoadError(error.message)
+      } finally {
+        setIsLoading(false)
+      }
+    },
+    [filters],
+  )
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      loadSensors(filters)
+      loadSensors()
     }, 250)
 
     return () => clearTimeout(timer)
-  }, [filters])
+  }, [loadSensors])
 
   function handleCreateChange(event) {
     const { name, value } = event.target

@@ -1,17 +1,19 @@
 import FeedbackJSONDecoder from './coder/FeedbackJSONDecoder'
-import FeedbacksJSONEncoder from './coder/FeedbackJSONEncoder'
+import FeedbackJSONEncoder from './coder/FeedbackJSONEncoder'
 import Feedback from './data/Feedback'
 
 export default class Feedbacks {
   static from(o) {
     return FeedbackJSONDecoder.parse(o)
   }
+
   static toJSON(o) {
-    if (!(o instanceof Feedbacks)) throw new Error('Illigal argument type')
-    return FeedbacksJSONEncoder.stringify(o)
+    if (!(o instanceof Feedback)) throw new Error('Illegal argument type')
+    return FeedbackJSONEncoder.stringify(o)
   }
+
   static toObject(o) {
-    if (!(o instanceof Malfunction)) throw new Error('Illigal argument type')
-    return FeedbackJSONDecoder.default(o)
+    if (!(o instanceof Feedback)) throw new Error('Illegal argument type')
+    return FeedbackJSONEncoder.default(o)
   }
 }

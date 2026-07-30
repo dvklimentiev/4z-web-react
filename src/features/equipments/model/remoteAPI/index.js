@@ -69,6 +69,24 @@ export default class EquipmentsRemoteAPI {
     })
   }
 
+  getEquipmentParameters(id) {
+    return query(
+      this.connector,
+      'equipments.parameters.get',
+      {
+        id: Number(id),
+        dateStart: null,
+        dateFinish: null,
+        unit: null,
+        search: null,
+        page: 0,
+      },
+      {
+        emptyAsArray: true,
+      },
+    )
+  }
+
   getPermissions(request) {
     return query(this.connector, 'equipments.permissions.get', request, {
       emptyAsArray: true,
