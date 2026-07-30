@@ -11,8 +11,8 @@ import UsersPage from '../pages/UsersPage'
 import SettingsPage from '../pages/SettingsPage'
 import EquipmentsPage from '../pages/EquipmentsPage'
 
-import WebRtcCallerPage from '../pages/WebRtcCallerPage'
-import WebRtcCalleePage from '../pages/WebRtcCalleePage'
+// import WebRtcCallerPage from '../pages/WebRtcCallerPage'
+// import WebRtcCalleePage from '../pages/WebRtcCalleePage'
 
 import RequireAdminAuth from './guards/RequireAdminAuth'
 import AdminDashboardPage from '../pages/AdminDashboardPage'
@@ -26,18 +26,18 @@ import AdminOrganizationsPage from '../pages/AdminOrganizationsPage'
 import AdminSensorsPage from '../pages/AdminSensorsPage'
 
 export const router = createBrowserRouter([
-  {
-    path: '/webrtc-demo',
-    element: <Navigate to="/webrtc-demo/callee" replace />,
-  },
-  {
-    path: '/webrtc-demo/caller',
-    element: <WebRtcCallerPage />,
-  },
-  {
-    path: '/webrtc-demo/callee',
-    element: <WebRtcCalleePage />,
-  },
+  // {
+  //   path: '/webrtc-demo',
+  //   element: <Navigate to="/webrtc-demo/callee" replace />,
+  // },
+  // {
+  //   path: '/webrtc-demo/caller',
+  //   element: <WebRtcCallerPage />,
+  // },
+  // {
+  //   path: '/webrtc-demo/callee',
+  //   element: <WebRtcCalleePage />,
+  // },
   {
     path: '/auth',
     element: <AuthLayout />,
