@@ -3,11 +3,11 @@ import { useNavigate } from 'react-router-dom'
 import { loginUser } from '../api/authApi'
 import './auth.css'
 import Modal from '../../../shared/ui/modal/Modal'
-import eyeIcon from '../../../assets/img/svg/eye.svg'
-import eyeClosedIcon from '../../../assets/img/svg/eye-closed.svg'
-import userIcon from '../../../assets/img/svg/user.svg'
-import adminIcon from '../../../assets/img/svg/admin.svg'
-import backIcon from '../../../assets/img/svg/stroke-back.svg'
+import eyeIcon from '../../../assets/global/eye.svg'
+import eyeClosedIcon from '../../../assets/global/eye-closed.svg'
+import userIcon from '../../../assets/global/user.svg'
+import adminIcon from '../../../assets/global/admin.svg'
+import backIcon from '../../../assets/global/back.svg'
 import RecoveryPasswordForm from './RecoveryPasswordForm'
 import RegistrationForm from './RegistrationForm'
 
@@ -545,8 +545,6 @@ export default function LoginForm() {
         size="xl"
         onClose={() => setModalText('')}
       />
-
-      <div className="auth-version">ver. 4.7.0 Light Side</div>
     </div>
   )
 }

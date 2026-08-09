@@ -1,5 +1,5 @@
 import { useMemo, useSyncExternalStore } from 'react'
-import strokeBackIcon from '../../../../../assets/img/svg/stroke-back.svg'
+import strokeBackIcon from '../../../../../assets/global/back.svg'
 import EquipmentDetailManager from '../model/EquipmentDetailManager'
 import EquipmentDetailPresenter from '../presenter/EquipmentDetailPresenter'
 

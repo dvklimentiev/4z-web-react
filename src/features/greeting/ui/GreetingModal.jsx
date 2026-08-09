@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import backIcon from '../../../assets/img/svg/stroke-back.svg'
+import backIcon from '../../../assets/global/back.svg'
 import './greeting.css'
-import helloListIcon from '../../../assets/img/svg/hello-ul.svg'
+import helloListIcon from '../../../assets/greeting/list-marker.svg'
+import welcomeImage from '../../../assets/greeting/welcome.svg'
 
 export default function GreetingModal({ onClose }) {
   const [doNotShowAgain, setDoNotShowAgain] = useState(false)
@@ -29,7 +30,7 @@ export default function GreetingModal({ onClose }) {
         <div className="greeting-modal__body">
           <div className="greeting-modal__image-wrap">
             <img
-              src="/img/general/welcome.svg"
+              src={welcomeImage}
               alt=""
               className="greeting-modal__image"
             />

@@ -1239,7 +1239,7 @@
   height: 16px;
   margin-left: 5px;
   border: 0;
-  background: url('/img/general/icon-window.png') center / 14px 14px no-repeat;
+  background: url('../../../../../assets/global/window.png') center / 14px 14px no-repeat;
 }
 
 .scheme-top-bar .grv_dialog-menu__button.__menu {
@@ -1247,14 +1247,14 @@
   height: 16px;
   margin-left: 5px;
   border: 0;
-  background: url('/img/general/icon-dots.png') center / 4px 14px no-repeat;
+  background: url('../../../../../assets/global/menu-dots.png') center / 4px 14px no-repeat;
 }
 
 .scheme-top-bar .button__page-link {
   width: 18px;
   height: 18px;
   border: 0;
-  background: url('/img/general/icon-link.png') 0 0 / 36px 18px no-repeat;
+  background: url('../../../../../assets/schemes/link.png') 0 0 / 36px 18px no-repeat;
 }
 
 .scheme-top-bar .button__page-link:hover {

@@ -1,9 +1,11 @@
-import schemeIcon from '../../../../../assets/img/svg/schemes-icon-tree.png'
+import schemeIcon from '../../../../../assets/schemes/tree-item.png'
 import Modal from '../../../../../shared/ui/modal/Modal'
 import DashboardWidgetCatalog from '../model/DashboardWidgetCatalog'
+import documentationIcon from '../../../../../assets/dashboard/widget-documentation.png'
 
 const WIDGET_ICONS = {
   'scheme-list': schemeIcon,
+  documentation: documentationIcon,
 }
 
 const WIDGET_DEFINITIONS = DashboardWidgetCatalog.getAll()

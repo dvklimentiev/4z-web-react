@@ -1,13 +1,16 @@
 export default function DatasetFilters({
   filter,
-  isExporting,
+  hasReportSettings = false,
   onStartChange,
   onFinishChange,
   onLevelChange,
   onApply,
   onPrevPage,
   onNextPage,
-  onExport,
+  onConfigureReport,
+  isExporting = false,
+  canExportReport = false,
+  onExportReport,
 }) {
   const { level, start, finish, dateMin, dateMax, page } = filter
 
@@ -77,15 +80,35 @@ export default function DatasetFilters({
         Далее
       </button>
 
-      <button
-        className="dataset-filters__export"
-        type="button"
-        disabled={isExporting}
-        aria-busy={isExporting}
-        onClick={onExport}
-      >
-        {isExporting ? 'Формирование…' : 'Экспорт PDF'}
-      </button>
+      <div className="dataset-filters__report-actions">
+        <button
+          type="button"
+          disabled={isExporting}
+          title={
+            hasReportSettings
+              ? 'Открыть сохранённые настройки отчёта'
+              : 'Настроить новый отчёт'
+          }
+          onClick={onConfigureReport}
+        >
+          {hasReportSettings ? 'Изменить настройки отчёта' : 'Настроить отчёт'}
+        </button>
+
+        <button
+          className="dataset-filters__export"
+          type="button"
+          disabled={!canExportReport || isExporting}
+          aria-busy={isExporting}
+          title={
+            canExportReport
+              ? 'Сформировать и скачать PDF'
+              : 'Сначала настройте отчёт'
+          }
+          onClick={onExportReport}
+        >
+          {isExporting ? 'Формирование…' : 'Экспорт PDF'}
+        </button>
+      </div>
     </div>
   )
 }

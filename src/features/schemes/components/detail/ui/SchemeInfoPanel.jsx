@@ -2,8 +2,8 @@ import { useEffect, useRef } from 'react'
 import 'Legacy/prototypeExtensions.js'
 import UISchemeSettings from 'UI/scheme/SchemeSettings/index.js'
 import Preferences from 'Lib/preferences/index.js'
-import equipmentSchemesTreeIcon from '../../../../../assets/img/svg/equipmentSchemes-icon-tree.png'
-import schemesTreeIcon from '../../../../../assets/img/svg/schemes-icon-tree.png'
+import equipmentSchemesTreeIcon from '../../../../../assets/schemes/tree-root.png'
+import schemesTreeIcon from '../../../../../assets/schemes/tree-item.png'
 
 export default function SchemeInfoPanel({ scheme, onUpdate, onResizeStart }) {
   const hostRef = useRef(null)

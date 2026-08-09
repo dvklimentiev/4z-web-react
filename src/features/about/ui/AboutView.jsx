@@ -1,5 +1,5 @@
 import { APP_RELEASE } from '../../../shared/config/appRelease'
-import logo from '../../../assets/img/logo.png'
+import logo from '../../../assets/global/logo.png'
 import './about.css'
 
 export default function AboutView({ state, onReload }) {
@@ -124,13 +124,35 @@ export default function AboutView({ state, onReload }) {
                   <h3>{change.title}</h3>
 
                   <ul className="about-page__release-details">
-                    {change.details.map((detail, detailIndex) => (
-                      <li
-                        key={`${APP_RELEASE.id}-${changeIndex}-${detailIndex}`}
-                      >
-                        {detail}
-                      </li>
-                    ))}
+                    {change.details.map((detail, detailIndex) => {
+                      const detailText =
+                        typeof detail === 'string' ? detail : detail.text
+
+                      const detailImage =
+                        typeof detail === 'string' ? null : detail.image
+
+                      const detailImageAlt =
+                        typeof detail === 'string'
+                          ? ''
+                          : (detail.imageAlt ?? '')
+
+                      return (
+                        <li
+                          key={`${APP_RELEASE.id}-${changeIndex}-${detailIndex}`}
+                        >
+                          <span>{detailText}</span>
+
+                          {detailImage && (
+                            <img
+                              className="about-page__release-image"
+                              src={detailImage}
+                              alt={detailImageAlt}
+                              loading="lazy"
+                            />
+                          )}
+                        </li>
+                      )
+                    })}
                   </ul>
                 </article>
               ))}

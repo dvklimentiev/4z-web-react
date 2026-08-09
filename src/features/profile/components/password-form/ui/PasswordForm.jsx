@@ -1,5 +1,5 @@
-import eyeIcon from '../../../../../assets/img/svg/eye.svg'
-import eyeClosedIcon from '../../../../../assets/img/svg/eye-closed.svg'
+import eyeIcon from '../../../../../assets/global/eye.svg'
+import eyeClosedIcon from '../../../../../assets/global/eye-closed.svg'
 import usePasswordForm from './usePasswordForm'
 import './passwordForm.css'
 

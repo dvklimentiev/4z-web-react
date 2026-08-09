@@ -25,6 +25,32 @@ function copyProxy(source) {
   return proxy
 }
 
+function copyReportSettings(settings) {
+  if (settings == null) {
+    return null
+  }
+
+  if (
+    typeof settings !== 'object' ||
+    Array.isArray(settings) ||
+    !Array.isArray(settings.parameters)
+  ) {
+    throw new Error('Invalid dataset report settings.')
+  }
+
+  return {
+    reportTitle: settings.reportTitle,
+    fileName: settings.fileName,
+    dateStart: settings.dateStart,
+    dateFinish: settings.dateFinish,
+
+    parameters: settings.parameters.map((parameter) => ({
+      id: parameter.id,
+      name: parameter.name,
+    })),
+  }
+}
+
 function validateDataset(dataset) {
   if (!(dataset instanceof Dataset)) {
     throw new Error('Dataset must be a Dataset.')
@@ -58,6 +84,8 @@ export default class DatasetDetailManager {
 
       proxy: copyProxy(this.state.proxy),
       values: [...this.state.values],
+
+      reportSettings: copyReportSettings(this.state.reportSettings),
     }
   }
 
@@ -254,6 +282,33 @@ export default class DatasetDetailManager {
     this.update({
       isViewerResizing: false,
     })
+  }
+
+  openReportSettings() {
+    this.update({
+      isReportSettingsOpen: true,
+    })
+  }
+
+  closeReportSettings() {
+    this.update({
+      isReportSettingsOpen: false,
+    })
+  }
+
+  setReportSettings(settings) {
+    const reportSettings = copyReportSettings(settings)
+
+    if (!reportSettings) {
+      throw new Error('Dataset report settings are required.')
+    }
+
+    this.update({
+      reportSettings,
+      isReportSettingsOpen: false,
+    })
+
+    return copyReportSettings(reportSettings)
   }
 
   startExport() {

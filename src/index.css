@@ -61,7 +61,7 @@
   --color-shadow: #00000040;
   --color-strong-shadow: #00000073;
 
-  --logo-main: url('/img/general/logo.png');
+  --logo-main: url('./assets/global/logo.png');
 }
 
 [data-theme='dark'] {
@@ -97,7 +97,7 @@
   --color-shadow: #00000040;
   --color-strong-shadow: #00000073;
 
-  --logo-main: url('/img/general/logo.png');
+  --logo-main: url('./assets/global/logo.png');
 }
 
 html,

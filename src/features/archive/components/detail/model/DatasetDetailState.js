@@ -27,6 +27,9 @@ export default class DatasetDetailState {
 
     this.isViewerResizing = false
 
+    this.isReportSettingsOpen = false
+    this.reportSettings = null
+
     this.isExportNoticeOpen = false
 
     this.isExporting = false

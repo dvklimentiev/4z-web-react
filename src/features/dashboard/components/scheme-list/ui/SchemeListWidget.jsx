@@ -1,4 +1,4 @@
-import schemeIcon from '../../../../../assets/img/svg/schemes-icon-tree.png'
+import schemeIcon from '../../../../../assets/schemes/tree-item.png'
 import useSchemeListWidget from './useSchemeListWidget'
 import './schemeListWidget.css'
 

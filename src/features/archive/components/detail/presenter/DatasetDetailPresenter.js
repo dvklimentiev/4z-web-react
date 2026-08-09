@@ -14,6 +14,7 @@ export default class DatasetDetailPresenter {
     manager,
     archiveManager,
     exporter,
+    exportModel,
     filterModel,
     parametersModel,
     storage = null,
@@ -29,7 +30,10 @@ export default class DatasetDetailPresenter {
       typeof manager.startExport !== 'function' ||
       typeof manager.finishExport !== 'function' ||
       typeof manager.failExport !== 'function' ||
-      typeof manager.clearExportError !== 'function'
+      typeof manager.clearExportError !== 'function' ||
+      typeof manager.openReportSettings !== 'function' ||
+      typeof manager.closeReportSettings !== 'function' ||
+      typeof manager.setReportSettings !== 'function'
     ) {
       throw new Error('Invalid dataset detail manager.')
     }
@@ -45,6 +49,10 @@ export default class DatasetDetailPresenter {
 
     if (!exporter || typeof exporter.export !== 'function') {
       throw new Error('Invalid dataset exporter.')
+    }
+
+    if (!exportModel || typeof exportModel.load !== 'function') {
+      throw new Error('Invalid dataset report export model.')
     }
 
     if (
@@ -70,6 +78,7 @@ export default class DatasetDetailPresenter {
     this.manager = manager
     this.archiveManager = archiveManager
     this.exporter = exporter
+    this.exportModel = exportModel
     this.storage = storage
     this.filterModel = filterModel
     this.parametersModel = parametersModel
@@ -371,6 +380,18 @@ export default class DatasetDetailPresenter {
     this.manager.setTableWidth(tableWidth)
   }
 
+  openReportSettings() {
+    this.manager.openReportSettings()
+  }
+
+  closeReportSettings() {
+    this.manager.closeReportSettings()
+  }
+
+  saveReportSettings(settings) {
+    return this.manager.setReportSettings(settings)
+  }
+
   async exportValues() {
     const state = this.manager.getState()
 
@@ -378,15 +399,26 @@ export default class DatasetDetailPresenter {
       return false
     }
 
+    if (!state.reportSettings) {
+      this.manager.failExport('Сначала настройте и сохраните параметры отчёта.')
+
+      return false
+    }
+
     this.manager.startExport()
 
     try {
-      const rows = await this.archiveManager.getValues(state.proxy)
+      const { proxy, rows, wasTruncated } = await this.exportModel.load(
+        state.proxy,
+        state.reportSettings,
+      )
 
       const exported = await this.exporter.export({
         dataset: state.dataset,
-        proxy: state.proxy,
+        proxy,
         rows,
+        settings: state.reportSettings,
+        wasTruncated,
       })
 
       if (!exported) {

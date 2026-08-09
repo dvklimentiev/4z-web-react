@@ -38,6 +38,10 @@ const REPORT_COLORS = {
   surface: '#ffffff',
   mutedSurface: '#fafafa',
   tableHeader: '#eeeeee',
+
+  warningText: '#7a5200',
+  warningBorder: '#e1b84b',
+  warningSurface: '#fff8dc',
 }
 
 const styles = StyleSheet.create({
@@ -162,6 +166,18 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
 
+  warning: {
+    marginTop: 8,
+    padding: 8,
+
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: REPORT_COLORS.warningBorder,
+
+    color: REPORT_COLORS.warningText,
+    backgroundColor: REPORT_COLORS.warningSurface,
+  },
+
   footer: {
     position: 'absolute',
     right: 28,
@@ -256,8 +272,8 @@ export default function DatasetPDFDocument({ report }) {
           <MetadataRow label="Частота" value={report.settings.frequency} />
 
           <MetadataRow
-            label="Страница данных"
-            value={String(report.settings.page)}
+            label="Строк в отчёте"
+            value={String(report.summary?.rowCount ?? report.rows.length)}
           />
 
           <MetadataRow
@@ -266,6 +282,14 @@ export default function DatasetPDFDocument({ report }) {
             isLast
           />
         </View>
+
+        {report.summary?.wasTruncated && (
+          <Text style={styles.warning}>
+            Количество записей достигло ограничения экспорта —{' '}
+            {report.summary.rowCount}. Часть данных могла не попасть в отчёт.
+            Уменьшите выбранный период.
+          </Text>
+        )}
 
         <Text style={styles.sectionTitle}>Выбранные параметры</Text>
 

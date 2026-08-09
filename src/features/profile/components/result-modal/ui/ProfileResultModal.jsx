@@ -1,5 +1,5 @@
-import successIcon from '../../../../../assets/img/svg/folder-check-svgrepo-com.svg'
-import errorIcon from '../../../../../assets/img/svg/folder-xmark-svgrepo-com.svg'
+import successIcon from '../../../../../assets/global/status-success.svg'
+import errorIcon from '../../../../../assets/global/status-error.svg'
 import Modal from '../../../../../shared/ui/modal/Modal'
 import './profileResultModal.css'
 

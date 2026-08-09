@@ -26,7 +26,16 @@ function formatFileDate(value) {
   )
 }
 
-function createFileName(datasetName) {
+function createFileName(datasetName, configuredFileName) {
+  const configuredName =
+    typeof configuredFileName === 'string'
+      ? configuredFileName.trim().replace(/\.pdf$/i, '')
+      : ''
+
+  if (configuredName) {
+    return `${sanitizeFileName(configuredName)}.pdf`
+  }
+
   const name = sanitizeFileName(datasetName)
   const date = formatFileDate(new Date())
 
@@ -62,11 +71,19 @@ export default class DatasetPDFExporter {
     this.reportBuilder = reportBuilder
   }
 
-  async export({ dataset, proxy, rows = [] } = {}) {
+  async export({
+    dataset,
+    proxy,
+    rows = [],
+    settings = null,
+    wasTruncated = false,
+  } = {}) {
     const report = this.reportBuilder.build({
       dataset,
       proxy,
       rows,
+      settings,
+      wasTruncated,
     })
 
     const pdfDocument = createElement(DatasetPDFDocument, {
@@ -75,7 +92,7 @@ export default class DatasetPDFExporter {
 
     const blob = await pdf(pdfDocument).toBlob()
 
-    downloadBlob(blob, createFileName(report.dataset.name))
+    downloadBlob(blob, createFileName(report.dataset.name, settings?.fileName))
 
     return true
   }

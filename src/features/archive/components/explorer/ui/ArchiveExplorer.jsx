@@ -8,6 +8,7 @@ import useArchiveExplorer from './useArchiveExplorer'
 import useArchiveHotkeys from './useArchiveHotkeys'
 import useArchiveSidebarResize from './useArchiveSidebarResize'
 import '../../../archive.css'
+import archiveStateIcon from '../../../../../assets/archive/empty-state.png'
 
 function confirmDatasetRemoval(dataset) {
   if (typeof window === 'undefined') {
@@ -69,6 +70,7 @@ export default function ArchiveExplorer({ unitId, userId }) {
   } else {
     detailContent = (
       <div className="archive-empty-state">
+        <img src={archiveStateIcon} alt="" />
         <p>{state.detailError || 'Выберите набор данных из списка'}</p>
       </div>
     )

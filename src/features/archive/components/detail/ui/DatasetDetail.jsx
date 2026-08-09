@@ -1,6 +1,7 @@
 import { useRef } from 'react'
-import exportErrorIcon from '../../../../../assets/img/svg/folder-xmark-svgrepo-com.svg'
+import exportErrorIcon from '../../../../../assets/global/status-error.svg'
 import Modal from '../../../../../shared/ui/modal/Modal'
+import DatasetReportSettingsModal from '../../report-settings/ui/DatasetReportSettingsModal'
 import DatasetDetailContent from './DatasetDetailContent'
 import DatasetInfoPanel from './DatasetInfoPanel'
 import DatasetTopBar from './DatasetTopBar'
@@ -80,6 +81,17 @@ export default function DatasetDetail({
           }}
         />
       </article>
+
+      {state.isReportSettingsOpen && (
+        <DatasetReportSettingsModal
+          isOpen
+          dataset={state.dataset}
+          proxy={state.proxy}
+          settings={state.reportSettings}
+          onClose={() => presenter.closeReportSettings()}
+          onSave={(settings) => presenter.saveReportSettings(settings)}
+        />
+      )}
 
       <Modal
         isOpen={Boolean(state.exportError)}

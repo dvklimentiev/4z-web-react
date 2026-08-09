@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { registerUser } from '../api/accountAccessApi'
 import Loader from '../../../shared/ui/loader/Loader'
-import backIcon from '../../../assets/img/svg/stroke-back.svg'
-import eyeIcon from '../../../assets/img/svg/eye.svg'
-import eyeClosedIcon from '../../../assets/img/svg/eye-closed.svg'
+import backIcon from '../../../assets/global/back.svg'
+import eyeIcon from '../../../assets/global/eye.svg'
+import eyeClosedIcon from '../../../assets/global/eye-closed.svg'
 
 function isValidEmail(value) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())

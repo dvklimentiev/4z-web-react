@@ -242,10 +242,22 @@
   padding-left: 22px;
   color: var(--color-text-muted);
   line-height: 1.5;
+  list-style: disc outside;
 }
 
 .about-page__release-details li + li {
   margin-top: 8px;
+}
+
+.about-page__release-image {
+  display: block;
+  width: min(100%, 860px);
+  height: auto;
+  margin-top: 12px;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 10px;
+  background: var(--color-surface);
+  object-fit: contain;
 }
 
 @media (max-width: 720px) {

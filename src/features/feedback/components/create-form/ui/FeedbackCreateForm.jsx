@@ -8,7 +8,7 @@ import EquipmentsManager from '../../../../equipments/model/manager'
 import EquipmentsRemoteAPI from '../../../../equipments/model/remoteAPI'
 import EquipmentsFilter from '../../../../equipments/model/filter/EquipmentsFilter'
 import './feedbackCreateForm.css'
-import strokeBackIcon from '../../../../../assets/img/svg/stroke-back.svg'
+import strokeBackIcon from '../../../../../assets/global/back.svg'
 
 export default function FeedbackCreateForm({
   user,
