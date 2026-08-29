@@ -11,7 +11,7 @@ export default class DatasetDetailState {
 
     this.values = []
     this.isValuesLoading = false
-    this.valuesError = ''
+    this.valuesError = null
 
     this.isInfoOpen = Boolean(isInfoOpen)
 
@@ -33,7 +33,7 @@ export default class DatasetDetailState {
     this.isExportNoticeOpen = false
 
     this.isExporting = false
-    this.exportError = ''
+    this.exportError = null
 
     Object.seal(this)
   }

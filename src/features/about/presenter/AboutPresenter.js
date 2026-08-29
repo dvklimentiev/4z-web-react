@@ -1,65 +1,12 @@
-const dateFormatter = new Intl.DateTimeFormat('ru-RU')
-
-const numberFormatter = new Intl.NumberFormat('ru-RU')
-
-function getErrorMessage(error) {
-  if (error instanceof Error && error.message.trim()) {
-    return error.message
-  }
-
-  return 'Не удалось загрузить сведения о лицензиях.'
-}
-
-function formatDate(value) {
-  if (!(value instanceof Date) || Number.isNaN(value.getTime())) {
-    return 'Не указано'
-  }
-
-  return dateFormatter.format(value)
-}
-
-function formatDays(value) {
-  if (!Number.isFinite(value)) {
-    return 'Не указано'
-  }
-
-  return numberFormatter.format(value)
-}
-
-function getTypeLabel(license) {
-  if (license.isProfessional) {
-    return 'Профессиональная версия'
-  }
-
-  return license.type || 'Не указан'
-}
-
-function getStatusViewModel(license) {
-  if (license.state === 1) {
-    return {
-      status: 'active',
-      statusLabel: 'Активна',
-    }
-  }
-
-  return {
-    status: 'pending',
-    statusLabel: 'Ожидает активации',
-  }
-}
-
 function createLicenseViewModel(license) {
-  const statusViewModel = getStatusViewModel(license)
-
   return Object.freeze({
     id: license.id,
-    name: license.name || 'Профессиональная версия',
+    name: license.name,
     type: license.type,
-    typeLabel: getTypeLabel(license),
-    status: statusViewModel.status,
-    statusLabel: statusViewModel.statusLabel,
-    expiresAtLabel: formatDate(license.expiresAt),
-    daysRemainingLabel: formatDays(license.daysRemaining),
+    isProfessional: license.isProfessional,
+    status: license.state === 1 ? 'active' : 'pending',
+    expiresAt: license.expiresAt,
+    daysRemaining: license.daysRemaining,
   })
 }
 
@@ -121,7 +68,7 @@ export default class AboutPresenter {
         return null
       }
 
-      this.stateManager.failLoading(getErrorMessage(error))
+      this.stateManager.failLoading(error)
 
       return null
     }

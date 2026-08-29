@@ -6,8 +6,10 @@ import {
   saveAdminAuthData,
   saveLocalAdminAccount,
 } from '../features/auth/model/authStorage'
+import { useTranslation } from '../shared/lib/localization'
 
 export default function AdminProfilesPage() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const outletContext = useOutletContext()
   const authData = outletContext?.authData ?? getAdminAuthData()
@@ -72,7 +74,9 @@ export default function AdminProfilesPage() {
   }
 
   if (!authData?.user) {
-    return <div className="p-8">Не найдены данные администратора</div>
+    return (
+      <div className="p-8">{t('profile.user.errors.adminDataMissing')}</div>
+    )
   }
 
   return (

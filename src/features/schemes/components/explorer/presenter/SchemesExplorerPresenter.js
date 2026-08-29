@@ -4,10 +4,6 @@ import Scheme from '../../../model/data/Scheme'
 const MIN_SIDEBAR_WIDTH = 265
 const MAX_SIDEBAR_RATIO = 0.3
 
-function getErrorMessage(error, fallback) {
-  return error instanceof Error ? error.message : fallback
-}
-
 function copyScheme(source) {
   return Object.assign(new Scheme(), source)
 }
@@ -60,7 +56,8 @@ export default class SchemesExplorerPresenter {
       const unitId = Number(this.unitId)
 
       if (!Number.isFinite(unitId) || unitId <= 0) {
-        throw new Error('Не указано подразделение для загрузки схем')
+        this.manager.failListLoading(null, 'unitRequired')
+        return []
       }
 
       const filter = new SchemesFilter({
@@ -75,9 +72,7 @@ export default class SchemesExplorerPresenter {
 
       return items
     } catch (error) {
-      this.manager.failListLoading(
-        getErrorMessage(error, 'Не удалось загрузить схемы'),
-      )
+      this.manager.failListLoading(error, 'listLoad')
 
       return []
     }
@@ -272,9 +267,7 @@ export default class SchemesExplorerPresenter {
         return null
       }
 
-      this.manager.failDetailLoading(
-        getErrorMessage(error, 'Не удалось загрузить схему'),
-      )
+      this.manager.failDetailLoading(error, 'detailLoad')
 
       return null
     }
@@ -284,7 +277,7 @@ export default class SchemesExplorerPresenter {
     const currentScheme = this.manager.getState().selectedScheme
 
     if (!currentScheme) {
-      this.manager.setDetailError('Схема не выбрана')
+      this.manager.setDetailError(null, 'schemeRequired')
       return null
     }
 
@@ -294,7 +287,7 @@ export default class SchemesExplorerPresenter {
     scheme.description = profile?.description ?? currentScheme.description
 
     this.manager.setDetailLoading(true)
-    this.manager.setDetailError('')
+    this.manager.clearDetailError()
 
     try {
       await this.schemesManager.updateProfile(scheme)
@@ -309,9 +302,7 @@ export default class SchemesExplorerPresenter {
       return updatedScheme
     } catch (error) {
       this.manager.setDetailLoading(false)
-      this.manager.setDetailError(
-        getErrorMessage(error, 'Не удалось изменить схему'),
-      )
+      this.manager.setDetailError(error, 'update')
 
       return null
     }
@@ -327,7 +318,7 @@ export default class SchemesExplorerPresenter {
     scheme.name = profile?.name ?? ''
     scheme.description = profile?.description ?? ''
 
-    this.manager.setDetailError('')
+    this.manager.clearDetailError()
 
     try {
       const result = await this.schemesManager.create(scheme)
@@ -341,9 +332,7 @@ export default class SchemesExplorerPresenter {
 
       return result
     } catch (error) {
-      this.manager.setDetailError(
-        getErrorMessage(error, 'Не удалось создать схему'),
-      )
+      this.manager.setDetailError(error, 'create')
 
       return null
     }
@@ -370,7 +359,7 @@ export default class SchemesExplorerPresenter {
     const currentScheme = state.editorScheme
 
     if (!currentScheme) {
-      this.manager.setDetailError('Редактируемая схема не выбрана')
+      this.manager.setDetailError(null, 'editorSchemeRequired')
       return null
     }
 
@@ -378,7 +367,7 @@ export default class SchemesExplorerPresenter {
 
     scheme.data = model && typeof model === 'object' ? model : { nodes: [] }
 
-    this.manager.setDetailError('')
+    this.manager.clearDetailError()
 
     try {
       await this.schemesManager.updateModel(scheme)
@@ -393,9 +382,7 @@ export default class SchemesExplorerPresenter {
 
       return updatedScheme
     } catch (error) {
-      this.manager.setDetailError(
-        getErrorMessage(error, 'Не удалось сохранить схему'),
-      )
+      this.manager.setDetailError(error, 'save')
 
       return null
     }
@@ -406,7 +393,7 @@ export default class SchemesExplorerPresenter {
     const target = schemeOrId ?? state.selectedScheme
     const id = target && typeof target === 'object' ? target.id : target
 
-    this.manager.setDetailError('')
+    this.manager.clearDetailError()
 
     try {
       const result = await this.schemesManager.remove(id)
@@ -420,9 +407,7 @@ export default class SchemesExplorerPresenter {
 
       return result
     } catch (error) {
-      this.manager.setDetailError(
-        getErrorMessage(error, 'Не удалось удалить схему'),
-      )
+      this.manager.setDetailError(error, 'remove')
 
       return null
     }

@@ -1,4 +1,5 @@
 import DatasetReportSettingsState from './DatasetReportSettingsState'
+import { createErrorState } from '../../../../../shared/lib/errorState'
 
 function copyParameters(parameters) {
   return parameters.map((parameter) => ({
@@ -62,7 +63,7 @@ export default class DatasetReportSettingsManager {
     this.update({
       reportTitle: typeof reportTitle === 'string' ? reportTitle : '',
       fieldErrors: withoutFieldError(this.state.fieldErrors, 'reportTitle'),
-      error: '',
+      error: null,
     })
   }
 
@@ -70,7 +71,7 @@ export default class DatasetReportSettingsManager {
     this.update({
       fileName: typeof fileName === 'string' ? fileName : '',
       fieldErrors: withoutFieldError(this.state.fieldErrors, 'fileName'),
-      error: '',
+      error: null,
     })
   }
 
@@ -78,7 +79,7 @@ export default class DatasetReportSettingsManager {
     this.update({
       dateStart: typeof dateStart === 'string' ? dateStart : '',
       fieldErrors: withoutFieldError(this.state.fieldErrors, 'dateStart'),
-      error: '',
+      error: null,
     })
   }
 
@@ -86,7 +87,7 @@ export default class DatasetReportSettingsManager {
     this.update({
       dateFinish: typeof dateFinish === 'string' ? dateFinish : '',
       fieldErrors: withoutFieldError(this.state.fieldErrors, 'dateFinish'),
-      error: '',
+      error: null,
     })
   }
 
@@ -96,7 +97,7 @@ export default class DatasetReportSettingsManager {
     const parameter = parameters.find((item) => item.id === parameterId)
 
     if (!parameter) {
-      throw new Error('Параметр настроек отчёта не найден.')
+      throw new Error('Dataset report settings parameter was not found.')
     }
 
     parameter.isIncluded = Boolean(isIncluded)
@@ -104,7 +105,7 @@ export default class DatasetReportSettingsManager {
     this.update({
       parameters,
       fieldErrors: withoutFieldError(this.state.fieldErrors, 'parameters'),
-      error: '',
+      error: null,
     })
   }
 
@@ -114,7 +115,7 @@ export default class DatasetReportSettingsManager {
     const parameter = parameters.find((item) => item.id === parameterId)
 
     if (!parameter) {
-      throw new Error('Параметр настроек отчёта не найден.')
+      throw new Error('Dataset report settings parameter was not found.')
     }
 
     parameter.displayName = typeof displayName === 'string' ? displayName : ''
@@ -122,7 +123,7 @@ export default class DatasetReportSettingsManager {
     this.update({
       parameters,
       fieldErrors: withoutFieldError(this.state.fieldErrors, 'parameters'),
-      error: '',
+      error: null,
     })
   }
 
@@ -137,9 +138,9 @@ export default class DatasetReportSettingsManager {
     })
   }
 
-  setError(error) {
+  setError(error, fallbackCode = 'invalidState') {
     this.update({
-      error: error instanceof Error ? error.message : String(error || ''),
+      error: createErrorState(error, fallbackCode),
     })
   }
 
@@ -147,7 +148,7 @@ export default class DatasetReportSettingsManager {
     this.update({
       isSaving: true,
       fieldErrors: {},
-      error: '',
+      error: null,
     })
   }
 
@@ -155,19 +156,14 @@ export default class DatasetReportSettingsManager {
     this.update({
       isSaving: false,
       fieldErrors: {},
-      error: '',
+      error: null,
     })
   }
 
-  failSaving(error) {
-    const message =
-      error instanceof Error
-        ? error.message
-        : String(error || 'Не удалось сохранить настройки отчёта.')
-
+  failSaving(error, fallbackCode = 'save') {
     this.update({
       isSaving: false,
-      error: message,
+      error: createErrorState(error, fallbackCode),
     })
   }
 }

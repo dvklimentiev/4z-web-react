@@ -2,6 +2,7 @@ import { ajwsx } from '../../../../../legacy/core/networkLayer/wss'
 import PasswordForm from '../../password-form/ui/PasswordForm'
 import useUserProfileForm from './useUserProfileForm'
 import './userProfileForm.css'
+import { useTranslation } from '../../../../../shared/lib/localization'
 
 export default function UserProfileForm({
   user,
@@ -9,6 +10,7 @@ export default function UserProfileForm({
   onResult,
   onClose,
 }) {
+  const { t } = useTranslation()
   const { state, presenter, profileManager } = useUserProfileForm({
     connector: ajwsx,
     user,
@@ -65,14 +67,14 @@ export default function UserProfileForm({
               disabled={state.isAvatarProcessing || state.isSaving}
               onClick={() => presenter.removeAvatar()}
             >
-              Удалить фото
+              {t('profile.user.actions.removeAvatar')}
             </button>
           )}
         </div>
 
         <div className="user-profile-form__fields">
           <label>
-            Имя
+            {t('profile.user.fields.name')}
             <input
               name="name"
               value={profile.name}
@@ -83,7 +85,7 @@ export default function UserProfileForm({
           </label>
 
           <label>
-            Должность
+            {t('profile.user.fields.job')}
             <input
               name="job"
               value={profile.job}
@@ -94,12 +96,12 @@ export default function UserProfileForm({
           </label>
 
           <label>
-            Электронная почта
+            {t('profile.user.fields.email')}
             <input name="email" value={profile.email} disabled />
           </label>
 
           <label>
-            Телефон
+            {t('profile.user.fields.phone')}
             <input
               name="phone"
               value={profile.phone}
@@ -126,7 +128,9 @@ export default function UserProfileForm({
           className="user-profile-form__password-toggle"
           onClick={() => presenter.togglePasswordForm()}
         >
-          {state.isPasswordOpen ? 'Скрыть пароль' : 'Изменить пароль'}
+          {state.isPasswordOpen
+            ? t('profile.user.actions.hidePassword')
+            : t('profile.user.actions.changePassword')}
         </button>
 
         <button
@@ -135,7 +139,9 @@ export default function UserProfileForm({
           className="user-profile-form__save"
           disabled={state.isSaving || state.isAvatarProcessing}
         >
-          {state.isSaving ? 'Сохранение...' : 'Сохранить'}
+          {state.isSaving
+            ? t('common.status.saving')
+            : t('common.actions.save')}
         </button>
 
         <button
@@ -143,7 +149,7 @@ export default function UserProfileForm({
           className="user-profile-form__close"
           onClick={onClose}
         >
-          Закрыть
+          {t('common.actions.close')}
         </button>
       </div>
     </div>

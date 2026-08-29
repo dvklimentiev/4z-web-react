@@ -34,7 +34,7 @@ export default class DatasetReportSettingsState {
       : []
 
     this.fieldErrors = {}
-    this.error = ''
+    this.error = null
     this.isSaving = false
 
     Object.seal(this)

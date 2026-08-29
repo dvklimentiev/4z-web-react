@@ -5,6 +5,7 @@ import {
   isEditableTarget,
 } from '../../../../../shared/lib/hotkeys'
 import SchemeTreeModel from '../../list/model/SchemeTreeModel'
+import { useTranslation } from '../../../../../shared/lib/localization'
 
 function isSchemeHotkey(event, settings) {
   return [
@@ -24,6 +25,8 @@ export default function useSchemesHotkeys({
   selectedScheme,
   presenter,
 }) {
+  const { t } = useTranslation()
+
   useEffect(() => {
     function handleKeyDown(event) {
       const settings = getApplicationSettings()
@@ -74,7 +77,9 @@ export default function useSchemesHotkeys({
         }
 
         const confirmed = window.confirm(
-          `Удалить схему «${selectedScheme.name}» и все её дочерние элементы?`,
+          t('schemes.confirmations.removeWithChildren', {
+            name: selectedScheme.name,
+          }),
         )
 
         if (confirmed) {
@@ -104,5 +109,5 @@ export default function useSchemesHotkeys({
     return () => {
       window.removeEventListener('keydown', handleKeyDown, true)
     }
-  }, [items, search, selectedId, selectedScheme, presenter])
+  }, [items, search, selectedId, selectedScheme, presenter, t])
 }

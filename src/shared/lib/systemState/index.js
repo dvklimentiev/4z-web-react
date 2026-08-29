@@ -1,6 +1,10 @@
 export { SYSTEM_STATE_STORAGE_KEY, LEGACY_SYSTEM_STATE_KEYS } from './keys'
 
-export { SYSTEM_STATE_VERSION, defaultSystemState } from './schema'
+export {
+  SYSTEM_STATE_VERSION,
+  defaultApplicationSettings,
+  defaultSystemState,
+} from './schema'
 
 export {
   getSystemState,

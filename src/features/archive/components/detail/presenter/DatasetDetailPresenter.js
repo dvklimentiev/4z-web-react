@@ -1,7 +1,3 @@
-function getErrorMessage(error, fallback) {
-  return error instanceof Error ? error.message : fallback
-}
-
 const MIN_INFO_WIDTH = 260
 const MAX_INFO_WIDTH = 600
 const MAX_INFO_RATIO = 0.4
@@ -86,6 +82,8 @@ export default class DatasetDetailPresenter {
     this.onDatasetChange =
       typeof onDatasetChange === 'function' ? onDatasetChange : null
 
+    this.locale = null
+
     this.isInitialized = false
     this.valuesRequestId = 0
   }
@@ -98,6 +96,10 @@ export default class DatasetDetailPresenter {
     this.isInitialized = true
 
     await this.loadValues()
+  }
+
+  setLocale(locale) {
+    this.locale = locale
   }
 
   changeProxyField(field, value) {
@@ -166,9 +168,7 @@ export default class DatasetDetailPresenter {
         return []
       }
 
-      this.manager.failValuesLoading(
-        getErrorMessage(error, 'Не удалось загрузить значения аналитики.'),
-      )
+      this.manager.failValuesLoading(error, 'valuesLoad')
 
       return []
     }
@@ -208,9 +208,7 @@ export default class DatasetDetailPresenter {
         return null
       }
 
-      this.manager.failValuesLoading(
-        getErrorMessage(error, 'Не удалось применить настройки аналитики.'),
-      )
+      this.manager.failValuesLoading(error, 'settingsApply')
 
       return null
     }
@@ -253,9 +251,7 @@ export default class DatasetDetailPresenter {
         return null
       }
 
-      this.manager.failValuesLoading(
-        getErrorMessage(error, 'Не удалось сохранить параметры аналитики.'),
-      )
+      this.manager.failValuesLoading(error, 'parametersSave')
 
       return null
     }
@@ -282,13 +278,23 @@ export default class DatasetDetailPresenter {
 
   insertParameter(index, parameter) {
     return this.applyParameterChange(() =>
-      this.parametersModel.insert(this.manager.getProxy(), index, parameter),
+      this.parametersModel.insert(
+        this.manager.getProxy(),
+        index,
+        parameter,
+        this.locale,
+      ),
     )
   }
 
   replaceParameter(index, parameter) {
     return this.applyParameterChange(() =>
-      this.parametersModel.replace(this.manager.getProxy(), index, parameter),
+      this.parametersModel.replace(
+        this.manager.getProxy(),
+        index,
+        parameter,
+        this.locale,
+      ),
     )
   }
 
@@ -400,7 +406,7 @@ export default class DatasetDetailPresenter {
     }
 
     if (!state.reportSettings) {
-      this.manager.failExport('Сначала настройте и сохраните параметры отчёта.')
+      this.manager.failExport(null, 'settingsRequired')
 
       return false
     }
@@ -414,6 +420,7 @@ export default class DatasetDetailPresenter {
       )
 
       const exported = await this.exporter.export({
+        locale: this.locale,
         dataset: state.dataset,
         proxy,
         rows,
@@ -422,16 +429,16 @@ export default class DatasetDetailPresenter {
       })
 
       if (!exported) {
-        throw new Error('Не удалось сформировать PDF-отчёт.')
+        this.manager.failExport(null, 'build')
+
+        return false
       }
 
       this.manager.finishExport()
 
       return true
     } catch (error) {
-      this.manager.failExport(
-        getErrorMessage(error, 'Не удалось сформировать PDF-отчёт.'),
-      )
+      this.manager.failExport(error, 'build')
 
       return false
     }

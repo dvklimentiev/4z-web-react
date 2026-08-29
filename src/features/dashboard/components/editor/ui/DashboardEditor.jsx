@@ -3,6 +3,7 @@ import DashboardWidgetPicker from './DashboardWidgetPicker'
 import useDashboardEditor from './useDashboardEditor'
 import DashboardWidgetSettingsPanel from './DashboardWidgetSettingsPanel'
 import './dashboardEditor.css'
+import { useTranslation } from '../../../../../shared/lib/localization'
 
 export default function DashboardEditor({
   layout,
@@ -10,6 +11,7 @@ export default function DashboardEditor({
   renderWidget,
   renderWidgetSettings,
 }) {
+  const { t } = useTranslation()
   const { state, presenter, visibleLayout, selectedWidget } =
     useDashboardEditor({
       layout,
@@ -29,7 +31,7 @@ export default function DashboardEditor({
       }
     >
       <header className="dashboard-editor__header">
-        <h1 className="dashboard-editor__title">Главная</h1>
+        <h1 className="dashboard-editor__title">{t('dashboard.title')}</h1>
 
         <div className="dashboard-editor__actions">
           {!state.isEditing && (
@@ -38,7 +40,7 @@ export default function DashboardEditor({
               className="dashboard-editor__button"
               onClick={() => presenter.startEditing(layout)}
             >
-              Настроить
+              {t('common.actions.configure')}
             </button>
           )}
 
@@ -49,7 +51,7 @@ export default function DashboardEditor({
                 className="dashboard-editor__button"
                 onClick={() => presenter.openWidgetPicker()}
               >
-                Добавить
+                {t('common.actions.add')}
               </button>
 
               <button
@@ -57,7 +59,7 @@ export default function DashboardEditor({
                 className="dashboard-editor__button"
                 onClick={() => presenter.cancelEditing()}
               >
-                Отмена
+                {t('common.actions.cancel')}
               </button>
 
               <button
@@ -65,7 +67,7 @@ export default function DashboardEditor({
                 className="dashboard-editor__button dashboard-editor__button--primary"
                 onClick={() => presenter.saveEditing()}
               >
-                Сохранить
+                {t('common.actions.save')}
               </button>
             </>
           )}

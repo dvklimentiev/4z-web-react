@@ -10,7 +10,7 @@ export default class DatasetProfileFormState {
     this.parentName = typeof parent?.name === 'string' ? parent.name : ''
 
     this.isSaving = false
-    this.error = ''
+    this.error = null
 
     Object.seal(this)
   }

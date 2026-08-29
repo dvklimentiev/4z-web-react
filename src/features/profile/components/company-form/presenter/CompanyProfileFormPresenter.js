@@ -1,7 +1,3 @@
-function getErrorMessage(error, fallback) {
-  return error instanceof Error ? error.message : fallback
-}
-
 function createUnitChangeData(profile) {
   return {
     id: profile.id,
@@ -132,7 +128,8 @@ export default class CompanyProfileFormPresenter {
 
       this.onResult?.({
         type: 'error',
-        message: getErrorMessage(error, 'Не удалось сохранить организацию.'),
+        code: typeof error?.code === 'string' ? error.code : 'companySave',
+        message: error instanceof Error ? error.message : '',
       })
 
       return null

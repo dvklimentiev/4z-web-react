@@ -1,4 +1,5 @@
 import DashboardWidgetCatalog from '../model/DashboardWidgetCatalog'
+import { useTranslation } from '../../../../../shared/lib/localization'
 
 export default function DashboardWidgetSettingsPanel({
   widget,
@@ -6,26 +7,31 @@ export default function DashboardWidgetSettingsPanel({
   onClose,
   children,
 }) {
+  const { t } = useTranslation()
   const definition = DashboardWidgetCatalog.get(widget.type)
 
   if (!definition) {
     return null
   }
 
+  const definitionTitle = t(definition.titleKey)
+
   return (
     <section
       className="dashboard-widget-settings"
-      aria-label={`Настройки виджета ${definition.title}`}
+      aria-label={t('dashboard.editor.widgetSettings', {
+        title: definitionTitle,
+      })}
     >
       <div className="dashboard-widget-settings__heading">
-        <h2 className="dashboard-widget-settings__title">{definition.title}</h2>
+        <h2 className="dashboard-widget-settings__title">{definitionTitle}</h2>
 
         <button
           type="button"
           className="dashboard-widget-settings__close"
           onClick={onClose}
         >
-          Закрыть
+          {t('common.actions.close')}
         </button>
       </div>
 
@@ -37,7 +43,7 @@ export default function DashboardWidgetSettingsPanel({
           className="dashboard-widget-settings__remove"
           onClick={() => onRemove(widget.id)}
         >
-          Удалить виджет
+          {t('dashboard.editor.removeWidget')}
         </button>
       </div>
     </section>

@@ -4,11 +4,7 @@ function query(connector, type, data) {
   return new Promise((resolve, reject) => {
     connector.query(type, data, (response) => {
       if (!response || response.error) {
-        reject(
-          new Error(
-            response?.error?.message || 'Не удалось выполнить запрос профиля',
-          ),
-        )
+        reject(new Error(response?.error?.message || ''))
 
         return
       }

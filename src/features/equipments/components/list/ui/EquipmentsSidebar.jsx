@@ -1,5 +1,6 @@
 import Loader from '../../../../../shared/ui/loader/Loader'
 import EquipmentTree from './EquipmentTree'
+import { useTranslation } from '../../../../../shared/lib/localization'
 
 export default function EquipmentsSidebar({
   items,
@@ -13,6 +14,17 @@ export default function EquipmentsSidebar({
   onSelect,
   onResizeStart,
 }) {
+  const { t } = useTranslation()
+
+  const errorKeys = {
+    treeLoad: 'equipment.errors.treeLoad',
+    unitRequired: 'equipment.errors.unitRequired',
+    userRequired: 'equipment.errors.userRequired',
+  }
+
+  const errorText =
+    error?.message || t(errorKeys[error?.code] || 'equipment.errors.treeLoad')
+
   return (
     <aside className="equipments-sidebar">
       <div
@@ -26,7 +38,7 @@ export default function EquipmentsSidebar({
       <input
         className="equipments-search"
         type="search"
-        placeholder="Поиск"
+        placeholder={t('equipment.sidebar.searchPlaceholder')}
         value={search}
         onChange={(event) => onSearch(event.target.value)}
       />
@@ -35,7 +47,7 @@ export default function EquipmentsSidebar({
         {isLoading && <Loader />}
 
         {!isLoading && error && (
-          <p className="equipment-tree__empty">{error}</p>
+          <p className="equipment-tree__empty">{errorText}</p>
         )}
 
         {!isLoading && !error && (

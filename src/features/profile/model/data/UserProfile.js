@@ -1,3 +1,5 @@
+import { isAdminUser } from '../../../../shared/lib/access'
+
 export default class UserProfile {
   constructor() {
     this.id = null
@@ -15,6 +17,6 @@ export default class UserProfile {
   }
 
   get isAdmin() {
-    return this.admin || this.roles.includes('admin')
+    return isAdminUser(this)
   }
 }

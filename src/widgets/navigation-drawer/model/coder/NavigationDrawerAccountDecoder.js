@@ -5,16 +5,13 @@ export default class NavigationDrawerAccountDecoder {
     const account = new NavigationDrawerAccount()
 
     const userName =
-      authData?.user?.name ||
-      authData?.user?.login ||
-      authData?.login ||
-      'Пользователь'
+      authData?.user?.name || authData?.user?.login || authData?.login || ''
 
     account.userName = userName
     account.userEmail =
       authData?.user?.email || authData?.user?.mail || authData?.login || ''
     account.userAvatar = authData?.user?.avatar
-    account.userInitial = userName.trim().charAt(0).toUpperCase() || 'U'
+    account.userInitial = userName.trim().charAt(0).toUpperCase()
 
     return account
   }

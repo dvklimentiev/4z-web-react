@@ -1,5 +1,18 @@
 import AboutState from '../data/AboutState'
 
+function createErrorState(error) {
+  const message =
+    error instanceof Error
+      ? error.message
+      : typeof error === 'string'
+        ? error
+        : ''
+
+  return Object.freeze({
+    message: message.trim(),
+  })
+}
+
 export default class AboutStateManager {
   constructor() {
     this.state = new AboutState()
@@ -40,7 +53,7 @@ export default class AboutStateManager {
   startLoading() {
     this.update({
       isLoading: true,
-      error: '',
+      error: null,
     })
   }
 
@@ -56,7 +69,7 @@ export default class AboutStateManager {
     this.update({
       licenses: [],
       isLoading: false,
-      error: typeof error === 'string' ? error : '',
+      error: createErrorState(error),
     })
   }
 }

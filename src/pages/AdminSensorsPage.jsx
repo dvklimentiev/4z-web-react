@@ -11,19 +11,20 @@ import {
   updateAdminSensorOptions,
 } from '../features/admin-sensors/api/adminSensorsApi'
 import './adminSensorsPage.css'
+import { useTranslation } from '../shared/lib/localization'
 
 const ownedOptions = [
-  { value: 'all', label: 'Все' },
-  { value: 'owned', label: 'Сопряжены' },
-  { value: 'unowned', label: 'Не сопряжены' },
+  { value: 'all', labelKey: 'adminSensors.filters.all' },
+  { value: 'owned', labelKey: 'adminSensors.filters.paired' },
+  { value: 'unowned', labelKey: 'adminSensors.filters.unpaired' },
 ]
 
 const tabs = [
-  { id: 'overview', label: 'Обзор' },
-  { id: 'options', label: 'Настройки' },
-  { id: 'parameters', label: 'Параметры' },
-  { id: 'events', label: 'События' },
-  { id: 'paired', label: 'Сопряжение' },
+  { id: 'overview', labelKey: 'adminSensors.tabs.overview' },
+  { id: 'options', labelKey: 'adminSensors.tabs.options' },
+  { id: 'parameters', labelKey: 'adminSensors.tabs.parameters' },
+  { id: 'events', labelKey: 'adminSensors.tabs.events' },
+  { id: 'paired', labelKey: 'adminSensors.tabs.paired' },
 ]
 
 function formatValue(value) {
@@ -31,22 +32,22 @@ function formatValue(value) {
   return String(value)
 }
 
-function formatDate(value) {
+function formatDate(value, intlLocale) {
   if (!value) return '-'
 
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return value
 
-  return new Intl.DateTimeFormat('ru-RU').format(date)
+  return new Intl.DateTimeFormat(intlLocale).format(date)
 }
 
-function formatDateTime(value) {
+function formatDateTime(value, intlLocale) {
   if (!value) return '-'
 
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return value
 
-  return new Intl.DateTimeFormat('ru-RU', {
+  return new Intl.DateTimeFormat(intlLocale, {
     dateStyle: 'short',
     timeStyle: 'medium',
   }).format(date)
@@ -86,13 +87,41 @@ function isSensorPaired(sensor) {
   )
 }
 
+const ADMIN_SENSORS_ERROR_KEYS = {
+  action: 'adminSensors.errors.action',
+  load: 'adminSensors.errors.load',
+  detailLoad: 'adminSensors.errors.detailLoad',
+  check: 'adminSensors.errors.check',
+  create: 'adminSensors.errors.create',
+  save: 'adminSensors.errors.save',
+  remove: 'adminSensors.errors.remove',
+  parametersLoad: 'adminSensors.errors.parametersLoad',
+  eventsLoad: 'adminSensors.errors.eventsLoad',
+  pairedLoad: 'adminSensors.errors.pairedLoad',
+  addressRequired: 'adminSensors.validation.addressRequired',
+}
+
+function getAdminSensorsErrorText(error, t, fallbackCode = 'action') {
+  if (!error) {
+    return ''
+  }
+
+  return (
+    error.message ||
+    t(
+      ADMIN_SENSORS_ERROR_KEYS[error.code] ||
+        ADMIN_SENSORS_ERROR_KEYS[fallbackCode] ||
+        ADMIN_SENSORS_ERROR_KEYS.action,
+    )
+  )
+}
+
 export default function AdminSensorsPage() {
+  const { t, intlLocale } = useTranslation()
   const [items, setItems] = useState([])
   const [search, setSearch] = useState('')
   const [owned, setOwned] = useState('all')
   const [isLoading, setIsLoading] = useState(true)
-  const [loadError, setLoadError] = useState('')
-  const [actionError, setActionError] = useState('')
   const [busyId, setBusyId] = useState(null)
 
   const [isCreateOpen, setIsCreateOpen] = useState(false)
@@ -102,22 +131,41 @@ export default function AdminSensorsPage() {
   const [selectedSensor, setSelectedSensor] = useState(null)
   const [activeTab, setActiveTab] = useState('overview')
   const [isDetailLoading, setIsDetailLoading] = useState(false)
-  const [detailError, setDetailError] = useState('')
 
   const [optionsForm, setOptionsForm] = useState(() => createOptionsForm())
   const [isOptionsSaving, setIsOptionsSaving] = useState(false)
 
   const [parameters, setParameters] = useState([])
   const [isParametersLoading, setIsParametersLoading] = useState(false)
-  const [parametersError, setParametersError] = useState('')
 
   const [events, setEvents] = useState([])
   const [isEventsLoading, setIsEventsLoading] = useState(false)
-  const [eventsError, setEventsError] = useState('')
 
   const [pairedEquipment, setPairedEquipment] = useState([])
   const [isPairedLoading, setIsPairedLoading] = useState(false)
-  const [pairedError, setPairedError] = useState('')
+
+  const [loadError, setLoadError] = useState(null)
+  const [actionError, setActionError] = useState(null)
+  const [detailError, setDetailError] = useState(null)
+  const [parametersError, setParametersError] = useState(null)
+  const [eventsError, setEventsError] = useState(null)
+  const [pairedError, setPairedError] = useState(null)
+
+  const loadErrorText = getAdminSensorsErrorText(loadError, t, 'load')
+
+  const actionErrorText = getAdminSensorsErrorText(actionError, t)
+
+  const detailErrorText = getAdminSensorsErrorText(detailError, t, 'detailLoad')
+
+  const parametersErrorText = getAdminSensorsErrorText(
+    parametersError,
+    t,
+    'parametersLoad',
+  )
+
+  const eventsErrorText = getAdminSensorsErrorText(eventsError, t, 'eventsLoad')
+
+  const pairedErrorText = getAdminSensorsErrorText(pairedError, t, 'pairedLoad')
 
   const filters = useMemo(
     () => ({
@@ -146,13 +194,13 @@ export default function AdminSensorsPage() {
   const loadSensors = useCallback(
     async (nextFilters = filters) => {
       setIsLoading(true)
-      setLoadError('')
+      setLoadError(null)
 
       try {
         const data = await findAdminSensors(nextFilters)
         setItems(data)
       } catch (error) {
-        setLoadError(error.message)
+        setLoadError(error)
       } finally {
         setIsLoading(false)
       }
@@ -181,12 +229,15 @@ export default function AdminSensorsPage() {
     event.preventDefault()
 
     if (!createForm.address.trim()) {
-      setActionError('Введите MAC адрес')
+      setActionError({
+        code: 'addressRequired',
+        message: '',
+      })
       return
     }
 
     setIsCreating(true)
-    setActionError('')
+    setActionError(null)
 
     try {
       await checkAdminSensor(createForm.address.trim())
@@ -202,7 +253,7 @@ export default function AdminSensorsPage() {
       setCreateForm(createSensorForm())
       await loadSensors(filters)
     } catch (error) {
-      setActionError(error.message)
+      setActionError(error)
     } finally {
       setIsCreating(false)
     }
@@ -211,7 +262,7 @@ export default function AdminSensorsPage() {
   async function openSensorDetail(sensor) {
     setSelectedSensor(null)
     setActiveTab('overview')
-    setDetailError('')
+    setDetailError(null)
     setIsDetailLoading(true)
 
     try {
@@ -219,7 +270,7 @@ export default function AdminSensorsPage() {
       setSelectedSensor(detail)
       setOptionsForm(createOptionsForm(detail))
     } catch (error) {
-      setDetailError(error.message)
+      setDetailError(error)
     } finally {
       setIsDetailLoading(false)
     }
@@ -248,7 +299,7 @@ export default function AdminSensorsPage() {
     if (!selectedSensor?.id) return
 
     setIsOptionsSaving(true)
-    setDetailError('')
+    setDetailError(null)
 
     try {
       await updateAdminSensorOptions(selectedSensor.id, optionsForm)
@@ -258,7 +309,7 @@ export default function AdminSensorsPage() {
       setOptionsForm(createOptionsForm(detail))
       await loadSensors(filters)
     } catch (error) {
-      setDetailError(error.message)
+      setDetailError(error)
     } finally {
       setIsOptionsSaving(false)
     }
@@ -268,13 +319,13 @@ export default function AdminSensorsPage() {
     if (!sensor?.id) return
 
     setIsParametersLoading(true)
-    setParametersError('')
+    setParametersError(null)
 
     try {
       const data = await fetchAdminSensorParameters(sensor.id)
       setParameters(data)
     } catch (error) {
-      setParametersError(error.message)
+      setParametersError(error)
     } finally {
       setIsParametersLoading(false)
     }
@@ -284,13 +335,13 @@ export default function AdminSensorsPage() {
     if (!sensor?.id) return
 
     setIsEventsLoading(true)
-    setEventsError('')
+    setEventsError(null)
 
     try {
       const data = await fetchAdminSensorEvents(sensor.id)
       setEvents(data)
     } catch (error) {
-      setEventsError(error.message)
+      setEventsError(error)
     } finally {
       setIsEventsLoading(false)
     }
@@ -300,13 +351,13 @@ export default function AdminSensorsPage() {
     if (!sensor?.id) return
 
     setIsPairedLoading(true)
-    setPairedError('')
+    setPairedError(null)
 
     try {
       const data = await fetchAdminSensorPairedEquipment(sensor)
       setPairedEquipment(data)
     } catch (error) {
-      setPairedError(error.message)
+      setPairedError(error)
     } finally {
       setIsPairedLoading(false)
     }
@@ -321,16 +372,24 @@ export default function AdminSensorsPage() {
   }
 
   async function handleRemove(sensor) {
-    if (!window.confirm(`Удалить датчик #${sensor.id}?`)) return
+    if (
+      !window.confirm(
+        t('adminSensors.actions.confirmRemove', {
+          id: sensor.id,
+        }),
+      )
+    ) {
+      return
+    }
 
     setBusyId(sensor.id)
-    setActionError('')
+    setActionError(null)
 
     try {
       await removeAdminSensor(sensor.id)
       setItems((current) => current.filter((item) => item.id !== sensor.id))
     } catch (error) {
-      setActionError(error.message)
+      setActionError(error)
     } finally {
       setBusyId(null)
     }
@@ -340,12 +399,12 @@ export default function AdminSensorsPage() {
     <section className="admin-sensors-page">
       <header className="admin-sensors-page__header">
         <div>
-          <h1>Датчики</h1>
-          <p>Список датчиков и их сопряжение с оборудованием</p>
+          <h1>{t('adminSensors.title')}</h1>
+          <p>{t('adminSensors.description')}</p>
         </div>
 
         <button type="button" onClick={() => setIsCreateOpen(true)}>
-          Добавить датчик
+          {t('adminSensors.actions.addSensor')}
         </button>
       </header>
 
@@ -353,7 +412,7 @@ export default function AdminSensorsPage() {
         <input
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Поиск по названию, MAC, производителю"
+          placeholder={t('adminSensors.searchPlaceholder')}
         />
 
         <select
@@ -362,33 +421,35 @@ export default function AdminSensorsPage() {
         >
           {ownedOptions.map((option) => (
             <option key={option.value} value={option.value}>
-              {option.label}
+              {t(option.labelKey)}
             </option>
           ))}
         </select>
       </div>
 
-      {actionError && (
-        <div className="admin-sensors-page__error">{actionError}</div>
+      {actionErrorText && (
+        <div className="admin-sensors-page__error">{actionErrorText}</div>
       )}
-      {loadError && (
-        <div className="admin-sensors-page__error">{loadError}</div>
+      {loadErrorText && (
+        <div className="admin-sensors-page__error">{loadErrorText}</div>
       )}
 
       <div className="admin-sensors-table">
         <div className="admin-sensors-table__head">
           <span>ID</span>
-          <span>MAC адрес</span>
-          <span>Название</span>
-          <span>№</span>
-          <span>Производитель</span>
-          <span>ПО</span>
-          <span>Сопряжение</span>
+          <span>{t('adminSensors.fields.address')}</span>
+          <span>{t('adminSensors.fields.name')}</span>
+          <span>{t('adminSensors.fields.number')}</span>
+          <span>{t('adminSensors.fields.manufacturer')}</span>
+          <span>{t('adminSensors.fields.firmware')}</span>
+          <span>{t('adminSensors.fields.pairing')}</span>
           <span></span>
         </div>
 
         {isLoading ? (
-          <div className="admin-sensors-table__empty">Загрузка датчиков...</div>
+          <div className="admin-sensors-table__empty">
+            {t('adminSensors.states.listLoading')}
+          </div>
         ) : filteredItems.length ? (
           filteredItems.map((sensor) => (
             <div
@@ -402,7 +463,11 @@ export default function AdminSensorsPage() {
               <span>{formatValue(sensor.num)}</span>
               <span>{formatValue(sensor.manufacturer)}</span>
               <span>{formatValue(sensor.firmware)}</span>
-              <span>{isSensorPaired(sensor) ? 'Сопряжен' : 'Не сопряжен'}</span>
+              <span>
+                {isSensorPaired(sensor)
+                  ? t('adminSensors.status.paired')
+                  : t('adminSensors.status.unpaired')}
+              </span>
               <span>
                 <button
                   type="button"
@@ -412,13 +477,15 @@ export default function AdminSensorsPage() {
                     handleRemove(sensor)
                   }}
                 >
-                  Удалить
+                  {t('adminSensors.actions.remove')}
                 </button>
               </span>
             </div>
           ))
         ) : (
-          <div className="admin-sensors-table__empty">Датчики не найдены</div>
+          <div className="admin-sensors-table__empty">
+            {t('adminSensors.states.listEmpty')}
+          </div>
         )}
       </div>
 
@@ -429,15 +496,15 @@ export default function AdminSensorsPage() {
             onSubmit={handleCreateSubmit}
           >
             <header>
-              <h2>Добавить датчик</h2>
+              <h2>{t('adminSensors.actions.addSensor')}</h2>
               <button type="button" onClick={() => setIsCreateOpen(false)}>
-                Закрыть
+                {t('common.actions.close')}
               </button>
             </header>
 
             <div className="admin-sensors-form">
               <label>
-                MAC адрес
+                {t('adminSensors.fields.address')}
                 <input
                   name="address"
                   value={createForm.address}
@@ -455,7 +522,7 @@ export default function AdminSensorsPage() {
               </label>
 
               <label>
-                №
+                {t('adminSensors.fields.number')}
                 <input
                   name="num"
                   value={createForm.num}
@@ -464,7 +531,7 @@ export default function AdminSensorsPage() {
               </label>
 
               <label>
-                Название
+                {t('adminSensors.fields.name')}
                 <input
                   name="name"
                   value={createForm.name}
@@ -473,7 +540,7 @@ export default function AdminSensorsPage() {
               </label>
 
               <label>
-                Производитель
+                {t('adminSensors.fields.manufacturer')}
                 <input
                   name="manufacturer"
                   value={createForm.manufacturer}
@@ -482,7 +549,7 @@ export default function AdminSensorsPage() {
               </label>
 
               <label>
-                Версия ПО
+                {t('adminSensors.fields.firmware')}
                 <input
                   name="firmware"
                   value={createForm.firmware}
@@ -491,7 +558,7 @@ export default function AdminSensorsPage() {
               </label>
 
               <label>
-                Дата производства
+                {t('adminSensors.fields.manufactureDate')}
                 <input
                   type="date"
                   name="date_made"
@@ -501,7 +568,7 @@ export default function AdminSensorsPage() {
               </label>
 
               <label>
-                Дата продажи
+                {t('adminSensors.fields.saleDate')}
                 <input
                   type="date"
                   name="date_distrib"
@@ -513,10 +580,12 @@ export default function AdminSensorsPage() {
 
             <footer>
               <button type="button" onClick={() => setIsCreateOpen(false)}>
-                Отмена
+                {t('common.actions.cancel')}
               </button>
               <button type="submit" disabled={isCreating}>
-                {isCreating ? 'Добавление...' : 'Добавить'}
+                {isCreating
+                  ? t('adminSensors.actions.adding')
+                  : t('adminSensors.actions.add')}
               </button>
             </footer>
           </form>
@@ -527,18 +596,26 @@ export default function AdminSensorsPage() {
         <div className="admin-sensors-modal">
           <div className="admin-sensors-modal__dialog admin-sensors-modal__dialog--wide">
             <header>
-              <h2>Датчик {selectedSensor ? `#${selectedSensor.id}` : ''}</h2>
+              <h2>
+                {selectedSensor
+                  ? t('adminSensors.sensorWithId', {
+                      id: selectedSensor.id,
+                    })
+                  : t('adminSensors.sensor')}
+              </h2>
               <button type="button" onClick={closeDetail}>
-                Закрыть
+                {t('common.actions.close')}
               </button>
             </header>
 
-            {detailError && (
-              <div className="admin-sensors-page__error">{detailError}</div>
+            {detailErrorText && (
+              <div className="admin-sensors-page__error">{detailErrorText}</div>
             )}
 
             {isDetailLoading ? (
-              <div className="admin-sensors-table__empty">Загрузка...</div>
+              <div className="admin-sensors-table__empty">
+                {t('adminSensors.states.detailLoading')}
+              </div>
             ) : selectedSensor ? (
               <>
                 <nav className="admin-sensors-tabs">
@@ -549,7 +626,7 @@ export default function AdminSensorsPage() {
                       className={activeTab === tab.id ? 'is-active' : ''}
                       onClick={() => handleTabChange(tab.id)}
                     >
-                      {tab.label}
+                      {t(tab.labelKey)}
                     </button>
                   ))}
                 </nav>
@@ -561,34 +638,38 @@ export default function AdminSensorsPage() {
                       <strong>{formatValue(selectedSensor.id)}</strong>
                     </div>
                     <div>
-                      <span>MAC адрес</span>
+                      <span>{t('adminSensors.fields.address')}</span>
                       <strong>{formatValue(selectedSensor.address)}</strong>
                     </div>
                     <div>
-                      <span>Название</span>
+                      <span>{t('adminSensors.fields.name')}</span>
                       <strong>{formatValue(selectedSensor.name)}</strong>
                     </div>
                     <div>
-                      <span>№</span>
+                      <span>{t('adminSensors.fields.number')}</span>
                       <strong>{formatValue(selectedSensor.num)}</strong>
                     </div>
                     <div>
-                      <span>Производитель</span>
+                      <span>{t('adminSensors.fields.manufacturer')}</span>
                       <strong>
                         {formatValue(selectedSensor.manufacturer)}
                       </strong>
                     </div>
                     <div>
-                      <span>Версия ПО</span>
+                      <span>{t('adminSensors.fields.firmware')}</span>
                       <strong>{formatValue(selectedSensor.firmware)}</strong>
                     </div>
                     <div>
-                      <span>Произведен</span>
-                      <strong>{formatDate(selectedSensor.made)}</strong>
+                      <span>{t('adminSensors.fields.manufactured')}</span>
+                      <strong>
+                        {formatDate(selectedSensor.made, intlLocale)}
+                      </strong>
                     </div>
                     <div>
-                      <span>Продан</span>
-                      <strong>{formatDate(selectedSensor.distrib)}</strong>
+                      <span>{t('adminSensors.fields.sold')}</span>
+                      <strong>
+                        {formatDate(selectedSensor.distrib, intlLocale)}
+                      </strong>
                     </div>
                   </div>
                 )}
@@ -599,7 +680,7 @@ export default function AdminSensorsPage() {
                     onSubmit={handleOptionsSubmit}
                   >
                     <label>
-                      №
+                      {t('adminSensors.fields.number')}
                       <input
                         name="num"
                         value={optionsForm.num}
@@ -607,7 +688,7 @@ export default function AdminSensorsPage() {
                       />
                     </label>
                     <label>
-                      Название
+                      {t('adminSensors.fields.name')}
                       <input
                         name="name"
                         value={optionsForm.name}
@@ -615,7 +696,7 @@ export default function AdminSensorsPage() {
                       />
                     </label>
                     <label>
-                      Производитель
+                      {t('adminSensors.fields.manufacturer')}
                       <input
                         name="manufacturer"
                         value={optionsForm.manufacturer}
@@ -623,7 +704,7 @@ export default function AdminSensorsPage() {
                       />
                     </label>
                     <label>
-                      Версия ПО
+                      {t('adminSensors.fields.firmware')}
                       <input
                         name="firmware"
                         value={optionsForm.firmware}
@@ -633,7 +714,9 @@ export default function AdminSensorsPage() {
 
                     <div className="admin-sensors-form__actions">
                       <button type="submit" disabled={isOptionsSaving}>
-                        {isOptionsSaving ? 'Сохранение...' : 'Сохранить'}
+                        {isOptionsSaving
+                          ? t('common.status.saving')
+                          : t('common.actions.save')}
                       </button>
                     </div>
                   </form>
@@ -641,14 +724,14 @@ export default function AdminSensorsPage() {
 
                 {activeTab === 'parameters' && (
                   <div className="admin-sensors-simple-table">
-                    {parametersError && (
+                    {parametersErrorText && (
                       <div className="admin-sensors-page__error">
-                        {parametersError}
+                        {parametersErrorText}
                       </div>
                     )}
                     {isParametersLoading ? (
                       <div className="admin-sensors-table__empty">
-                        Загрузка параметров...
+                        {t('adminSensors.states.parametersLoading')}
                       </div>
                     ) : parameters.length ? (
                       parameters.map((item, index) => (
@@ -665,7 +748,7 @@ export default function AdminSensorsPage() {
                       ))
                     ) : (
                       <div className="admin-sensors-table__empty">
-                        Параметры не найдены
+                        {t('adminSensors.states.parametersEmpty')}
                       </div>
                     )}
                   </div>
@@ -673,19 +756,19 @@ export default function AdminSensorsPage() {
 
                 {activeTab === 'events' && (
                   <div className="admin-sensors-simple-table">
-                    {eventsError && (
+                    {eventsErrorText && (
                       <div className="admin-sensors-page__error">
-                        {eventsError}
+                        {eventsErrorText}
                       </div>
                     )}
                     {isEventsLoading ? (
                       <div className="admin-sensors-table__empty">
-                        Загрузка событий...
+                        {t('adminSensors.states.eventsLoading')}
                       </div>
                     ) : events.length ? (
                       events.map((event, index) => (
                         <div key={event.id ?? index}>
-                          <span>{formatDateTime(event.date)}</span>
+                          <span>{formatDateTime(event.date, intlLocale)}</span>
                           <strong>
                             {formatValue(event.type ?? event.message)}
                           </strong>
@@ -693,7 +776,7 @@ export default function AdminSensorsPage() {
                       ))
                     ) : (
                       <div className="admin-sensors-table__empty">
-                        События не найдены
+                        {t('adminSensors.states.eventsEmpty')}
                       </div>
                     )}
                   </div>
@@ -701,14 +784,14 @@ export default function AdminSensorsPage() {
 
                 {activeTab === 'paired' && (
                   <div className="admin-sensors-simple-table">
-                    {pairedError && (
+                    {pairedErrorText && (
                       <div className="admin-sensors-page__error">
-                        {pairedError}
+                        {pairedErrorText}
                       </div>
                     )}
                     {isPairedLoading ? (
                       <div className="admin-sensors-table__empty">
-                        Загрузка сопряжения...
+                        {t('adminSensors.states.pairedLoading')}
                       </div>
                     ) : pairedEquipment.length ? (
                       pairedEquipment.map((item, index) => (
@@ -721,7 +804,7 @@ export default function AdminSensorsPage() {
                       ))
                     ) : (
                       <div className="admin-sensors-table__empty">
-                        Сопряжение не найдено
+                        {t('adminSensors.states.pairedEmpty')}
                       </div>
                     )}
                   </div>

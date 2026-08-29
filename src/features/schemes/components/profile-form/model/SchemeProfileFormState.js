@@ -6,7 +6,7 @@ export default class SchemeProfileFormState {
       typeof profile.description === 'string' ? profile.description : ''
 
     this.isSaving = false
-    this.error = ''
+    this.error = null
 
     Object.seal(this)
   }

@@ -7,7 +7,7 @@ export default class SchemeDetailState {
       : 350
 
     this.isResizing = false
-    this.commandError = ''
+    this.commandError = null
 
     Object.seal(this)
   }

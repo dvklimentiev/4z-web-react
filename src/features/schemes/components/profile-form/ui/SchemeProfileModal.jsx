@@ -1,16 +1,21 @@
 import Modal from '../../../../../shared/ui/modal/Modal'
 import useSchemeProfileForm from './useSchemeProfileForm'
+import { useTranslation } from '../../../../../shared/lib/localization'
 
-export default function SchemeProfileModal({
-  scheme,
-  onClose,
-  onSave,
-  title = 'Редактирование схемы',
-}) {
+export default function SchemeProfileModal({ scheme, onClose, onSave, title }) {
+  const { t } = useTranslation()
   const { state, presenter } = useSchemeProfileForm({
     scheme,
     onSave,
   })
+  const errorKeys = {
+    nameRequired: 'schemes.profileForm.errors.nameRequired',
+    save: 'schemes.profileForm.errors.save',
+  }
+
+  const errorText =
+    state.error?.message ||
+    t(errorKeys[state.error?.code] || 'schemes.profileForm.errors.save')
 
   function handleSubmit(event) {
     event.preventDefault()
@@ -18,10 +23,10 @@ export default function SchemeProfileModal({
   }
 
   return (
-    <Modal isOpen title={title} size="md">
+    <Modal isOpen title={title || t('schemes.profileForm.editTitle')} size="md">
       <form className="scheme-profile-form" onSubmit={handleSubmit}>
         <label>
-          Название
+          {t('schemes.profileForm.fields.name')}
           <input
             value={state.name}
             onChange={(event) => presenter.changeName(event.target.value)}
@@ -29,7 +34,7 @@ export default function SchemeProfileModal({
         </label>
 
         <label>
-          Описание
+          {t('schemes.profileForm.fields.description')}
           <textarea
             value={state.description}
             onChange={(event) =>
@@ -39,16 +44,18 @@ export default function SchemeProfileModal({
         </label>
 
         {state.error && (
-          <p className="scheme-profile-form__error">{state.error}</p>
+          <p className="scheme-profile-form__error">{errorText}</p>
         )}
 
         <div className="scheme-profile-form__actions">
           <button type="button" onClick={onClose} disabled={state.isSaving}>
-            Отмена
+            {t('common.actions.cancel')}
           </button>
 
           <button type="submit" disabled={state.isSaving}>
-            {state.isSaving ? 'Сохранение...' : 'Сохранить'}
+            {state.isSaving
+              ? t('common.status.saving')
+              : t('common.actions.save')}
           </button>
         </div>
       </form>

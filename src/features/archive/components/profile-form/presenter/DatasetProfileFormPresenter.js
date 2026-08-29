@@ -46,7 +46,7 @@ export default class DatasetProfileFormPresenter {
     const normalizedParentId = Number(parentId)
 
     if (!Number.isFinite(normalizedParentId) || normalizedParentId <= 0) {
-      throw new Error('Некорректный родительский набор данных.')
+      throw new Error()
     }
 
     return normalizedParentId
@@ -63,7 +63,7 @@ export default class DatasetProfileFormPresenter {
     const description = state.description.trim()
 
     if (!name) {
-      this.manager.setError('Введите название набора данных.')
+      this.manager.setError(null, 'nameRequired')
 
       return null
     }
@@ -73,7 +73,7 @@ export default class DatasetProfileFormPresenter {
     try {
       parentId = this.normalizeParentId(state.parentId)
     } catch (error) {
-      this.manager.failSaving(error)
+      this.manager.failSaving(error, 'invalidParent')
 
       return null
     }
@@ -88,14 +88,15 @@ export default class DatasetProfileFormPresenter {
       })
 
       if (result === null) {
-        throw new Error('Не удалось сохранить набор данных.')
+        this.manager.failSaving(null, 'save')
+        return null
       }
 
       this.manager.finishSaving()
 
       return result
     } catch (error) {
-      this.manager.failSaving(error)
+      this.manager.failSaving(error, 'save')
 
       return null
     }

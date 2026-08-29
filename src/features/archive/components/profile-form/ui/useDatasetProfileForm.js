@@ -2,7 +2,7 @@ import { useEffect, useMemo, useSyncExternalStore } from 'react'
 import DatasetProfileFormFactory from '../model/DatasetProfileFormFactory'
 
 function missingSaveHandler() {
-  throw new Error('Обработчик сохранения набора данных не указан.')
+  throw new Error('Dataset profile save handler is required.')
 }
 
 export default function useDatasetProfileForm({

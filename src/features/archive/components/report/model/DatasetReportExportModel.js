@@ -3,6 +3,14 @@ import DatasetProxy from '../../../model/data/DatasetProxy'
 const DEFAULT_PAGE_SIZE = 100
 const DEFAULT_MAX_ROWS = 5000
 
+function createReportError(code) {
+  const error = new Error()
+
+  error.code = code
+
+  return error
+}
+
 function copyProxy(source) {
   const proxy = Object.assign(new DatasetProxy(), source)
 
@@ -56,7 +64,7 @@ function validateSettings(settings) {
     !Array.isArray(settings.parameters) ||
     !settings.parameters.length
   ) {
-    throw new Error('Настройки отчёта не указаны.')
+    throw createReportError('invalidSettings')
   }
 }
 
@@ -116,7 +124,7 @@ export default class DatasetReportExportModel {
       const pageRows = await this.archiveManager.getValues(pageProxy)
 
       if (!Array.isArray(pageRows)) {
-        throw new Error('Сервер вернул некорректные данные отчёта.')
+        throw createReportError('invalidData')
       }
 
       const availableRowCount = this.maxRows - rows.length

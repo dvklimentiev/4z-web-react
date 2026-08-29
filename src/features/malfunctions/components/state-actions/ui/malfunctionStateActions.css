@@ -1,0 +1,76 @@
+.malfunction-state-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.malfunction-state-actions__button {
+  min-height: 36px;
+  padding: 7px 12px;
+  border: 1px solid currentcolor;
+  border-radius: 8px;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    color 160ms ease,
+    background-color 160ms ease,
+    opacity 160ms ease;
+}
+
+.malfunction-state-actions__button--progress {
+  color: var(--color-primary);
+}
+
+.malfunction-state-actions__button--resolved {
+  color: var(--color-success);
+}
+
+.malfunction-state-actions__button--closed {
+  color: var(--color-action-danger);
+}
+
+.malfunction-state-actions__button--progress:hover:not(:disabled),
+.malfunction-state-actions__button--progress[aria-pressed='true'] {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.malfunction-state-actions__button--resolved:hover:not(:disabled),
+.malfunction-state-actions__button--resolved[aria-pressed='true'] {
+  background: var(--color-success);
+  color: var(--color-on-primary);
+}
+
+.malfunction-state-actions__button--closed:hover:not(:disabled),
+.malfunction-state-actions__button--closed[aria-pressed='true'] {
+  background: var(--color-action-danger);
+  color: var(--color-on-primary);
+}
+
+.malfunction-state-actions__button:disabled {
+  cursor: default;
+}
+
+.malfunction-state-actions__button:disabled:not([aria-pressed='true']) {
+  opacity: 0.55;
+}
+
+.malfunction-state-actions__button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.malfunction-state-actions--compact {
+  flex-wrap: nowrap;
+  gap: 5px;
+}
+
+.malfunction-state-actions--compact .malfunction-state-actions__button {
+  min-height: 30px;
+  padding: 5px 8px;
+  font-size: 11px;
+  white-space: nowrap;
+}

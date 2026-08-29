@@ -14,6 +14,7 @@ import './adminUsersPage.css'
 import { findAdminOrganizations } from '../features/admin-organizations/api/adminOrganizationsApi'
 import eyeIcon from '../assets/global/eye.svg'
 import eyeClosedIcon from '../assets/global/eye-closed.svg'
+import { useTranslation } from '../shared/lib/localization'
 
 function isUserBlocked(user) {
   if (user?.enabled != null) {
@@ -66,16 +67,16 @@ function makeRolesValue(isAdmin) {
   return isAdmin ? 'admin' : 'customer'
 }
 
-function getRoleLabel(user) {
+function getRoleLabelKey(user) {
   if (isSuperAdmin(user)) {
-    return 'Супер администратор'
+    return 'adminUsers.roles.superAdmin'
   }
 
   if (hasAdminRole(user)) {
-    return 'Администратор'
+    return 'adminUsers.roles.admin'
   }
 
-  return 'Пользователь'
+  return 'adminUsers.roles.user'
 }
 
 function getOrganizationName(organizations, unitId, fallback = '') {
@@ -275,7 +276,28 @@ function getInitial(user) {
   return (user.name || user.email || '?').trim().charAt(0).toUpperCase()
 }
 
+function createAdminUserErrorResult(code, message = '') {
+  return {
+    type: 'error',
+    code,
+    message,
+  }
+}
+
+function createAdminUserRequestErrorResult(error, fallbackCode) {
+  return createAdminUserErrorResult(
+    error?.code || fallbackCode,
+    error?.message || '',
+  )
+}
+
+const ADMIN_USERS_LOAD_ERROR_KEYS = {
+  adminUsersLoad: 'adminUsers.errors.load',
+  load: 'adminOrganizations.errors.load',
+}
+
 export default function AdminUsersPage() {
+  const { t } = useTranslation()
   const { authData, setAuthData } = useOutletContext()
   const currentUserId = getUserId(authData?.user)
   const unitId =
@@ -283,7 +305,7 @@ export default function AdminUsersPage() {
   const isCurrentSuperAdmin = isSuperAdmin(authData?.user)
   const [users, setUsers] = useState(() => authData?.raw?.users || [])
   const [isLoading, setIsLoading] = useState(true)
-  const [loadError, setLoadError] = useState('')
+  const [loadError, setLoadError] = useState(null)
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
   const [organizations, setOrganizations] = useState([])
@@ -307,6 +329,14 @@ export default function AdminUsersPage() {
   )
   const [isCreating, setIsCreating] = useState(false)
 
+  const loadErrorText = loadError
+    ? loadError.message ||
+      t(
+        ADMIN_USERS_LOAD_ERROR_KEYS[loadError.code] ||
+          ADMIN_USERS_LOAD_ERROR_KEYS.adminUsersLoad,
+      )
+    : ''
+
   useEffect(() => {
     let isCancelled = false
 
@@ -323,7 +353,7 @@ export default function AdminUsersPage() {
         }
       } catch (error) {
         if (!isCancelled) {
-          setLoadError(error.message)
+          setLoadError(error)
         }
       }
     }
@@ -340,7 +370,7 @@ export default function AdminUsersPage() {
 
     async function loadUsers() {
       setIsLoading(true)
-      setLoadError('')
+      setLoadError(null)
 
       try {
         const items = await findAdminUsers({
@@ -357,7 +387,7 @@ export default function AdminUsersPage() {
         }
       } catch (error) {
         if (!isCancelled) {
-          setLoadError(error.message)
+          setLoadError(error)
         }
       } finally {
         if (!isCancelled) {
@@ -469,7 +499,7 @@ export default function AdminUsersPage() {
     const userId = getUserId(selectedUser)
 
     if (!userId) {
-      setResult({ type: 'error', message: 'Не найден пользователь' })
+      setResult(createAdminUserErrorResult('adminUserNotFound'))
       return
     }
 
@@ -480,12 +510,12 @@ export default function AdminUsersPage() {
     const savedPhone = normalizePhone(savedForm.phone)
 
     if (!nextName) {
-      setResult({ type: 'error', message: 'Введите ФИО пользователя' })
+      setResult(createAdminUserErrorResult('adminUserNameRequired'))
       return
     }
 
     if (!isValidPhone(form.phone)) {
-      setResult({ type: 'error', message: 'Введите корректный номер телефона' })
+      setResult(createAdminUserErrorResult('adminUserPhoneInvalid'))
       return
     }
 
@@ -529,14 +559,15 @@ export default function AdminUsersPage() {
       const response = await updateAdminUser(userId, attr)
 
       if (response.state === false) {
-        throw new Error('Сервер не сохранил изменения')
+        setResult(createAdminUserErrorResult('adminUserSaveNotPersisted'))
+        return
       }
 
       patchUser(userId, attr)
       setSelectedUser((current) => ({ ...current, ...attr }))
       setResult({ type: 'success' })
     } catch (error) {
-      setResult({ type: 'error', message: error.message })
+      setResult(createAdminUserRequestErrorResult(error, 'adminUserSave'))
     } finally {
       setIsSaving(false)
     }
@@ -548,12 +579,12 @@ export default function AdminUsersPage() {
     const userId = getUserId(selectedUser)
 
     if (!password) {
-      setResult({ type: 'error', message: 'Введите новый пароль' })
+      setResult(createAdminUserErrorResult('adminUserNewPasswordRequired'))
       return
     }
 
     if (password !== repeatedPassword) {
-      setResult({ type: 'error', message: 'Пароли не совпадают' })
+      setResult(createAdminUserErrorResult('adminUserPasswordMismatch'))
       return
     }
 
@@ -563,14 +594,15 @@ export default function AdminUsersPage() {
       const response = await changeAdminUserPassword(userId, password)
 
       if (!response.changedRows && response.state === false) {
-        throw new Error('Пароль не был изменен')
+        setResult(createAdminUserErrorResult('adminUserPasswordNotChanged'))
+        return
       }
 
       setPassword('')
       setRepeatedPassword('')
       setResult({ type: 'success' })
     } catch (error) {
-      setResult({ type: 'error', message: error.message })
+      setResult(createAdminUserRequestErrorResult(error, 'adminUserPassword'))
     } finally {
       setIsPasswordSaving(false)
     }
@@ -593,7 +625,8 @@ export default function AdminUsersPage() {
         : await blockAdminUser(userId)
 
       if (response.state === false) {
-        throw new Error('Сервер не изменил статус пользователя')
+        setResult(createAdminUserErrorResult('adminUserStatusNotChanged'))
+        return
       }
 
       const changes = {
@@ -604,7 +637,7 @@ export default function AdminUsersPage() {
       setSelectedUser((current) => ({ ...current, ...changes }))
       setResult({ type: 'success' })
     } catch (error) {
-      setResult({ type: 'error', message: error.message })
+      setResult(createAdminUserRequestErrorResult(error, 'adminUserStatus'))
     } finally {
       setIsStatusSaving(false)
     }
@@ -656,7 +689,7 @@ export default function AdminUsersPage() {
     const selectedUnitId = isCurrentSuperAdmin ? createFormData.unit : unitId
 
     if (!selectedUnitId) {
-      setResult({ type: 'error', message: 'Выберите организацию' })
+      setResult(createAdminUserErrorResult('adminUserOrganizationRequired'))
       return
     }
 
@@ -665,27 +698,27 @@ export default function AdminUsersPage() {
     const phone = normalizePhone(createFormData.phone)
 
     if (!fullName) {
-      setResult({ type: 'error', message: 'Введите ФИО пользователя' })
+      setResult(createAdminUserErrorResult('adminUserNameRequired'))
       return
     }
 
     if (!email || !isValidEmail(email)) {
-      setResult({ type: 'error', message: 'Введите корректную почту' })
+      setResult(createAdminUserErrorResult('adminUserEmailInvalid'))
       return
     }
 
     if (!phone || !isValidPhone(phone)) {
-      setResult({ type: 'error', message: 'Введите корректный номер телефона' })
+      setResult(createAdminUserErrorResult('adminUserPhoneInvalid'))
       return
     }
 
     if (!createFormData.password) {
-      setResult({ type: 'error', message: 'Введите пароль' })
+      setResult(createAdminUserErrorResult('adminUserPasswordRequired'))
       return
     }
 
     if (createFormData.password !== createFormData.repeatedPassword) {
-      setResult({ type: 'error', message: 'Пароли не совпадают' })
+      setResult(createAdminUserErrorResult('adminUserPasswordMismatch'))
       return
     }
 
@@ -701,7 +734,8 @@ export default function AdminUsersPage() {
       })
 
       if (response.state === false) {
-        throw new Error('Сервер не создал пользователя')
+        setResult(createAdminUserErrorResult('adminUserCreateNotPersisted'))
+        return
       }
 
       const userId = response.insertId ?? response.responseData?.insertId
@@ -727,7 +761,7 @@ export default function AdminUsersPage() {
       closeCreateUser()
       setResult({ type: 'success' })
     } catch (error) {
-      setResult({ type: 'error', message: error.message })
+      setResult(createAdminUserRequestErrorResult(error, 'adminUserCreate'))
     } finally {
       setIsCreating(false)
     }
@@ -736,12 +770,16 @@ export default function AdminUsersPage() {
   return (
     <section className="admin-users-page">
       <header className="admin-users-page__header">
-        {loadError && (
-          <div className="admin-users-table__empty">{loadError}</div>
+        {loadErrorText && (
+          <div className="admin-users-table__empty">{loadErrorText}</div>
         )}
         <div>
-          <h1>Пользователи</h1>
-          <p>{users.length} всего</p>
+          <h1>{t('adminUsers.title')}</h1>
+          <p>
+            {t('adminUsers.total', {
+              count: users.length,
+            })}
+          </p>
         </div>
 
         <div className="admin-users-page__tools">
@@ -751,13 +789,18 @@ export default function AdminUsersPage() {
               value={organizationFilter}
               onChange={(event) => setOrganizationFilter(event.target.value)}
             >
-              <option value="all">Все организации</option>
+              <option value="all">
+                {t('adminUsers.filters.allOrganizations')}
+              </option>
               {organizations.map((unit) => (
                 <option
                   key={getOrganizationId(unit)}
                   value={getOrganizationId(unit)}
                 >
-                  {unit.name || `Организация ${getOrganizationId(unit)}`}
+                  {unit.name ||
+                    t('adminUsers.organizationWithId', {
+                      id: getOrganizationId(unit),
+                    })}
                 </option>
               ))}
             </select>
@@ -768,15 +811,15 @@ export default function AdminUsersPage() {
             value={statusFilter}
             onChange={(event) => setStatusFilter(event.target.value)}
           >
-            <option value="all">Все статусы</option>
-            <option value="active">Активные</option>
-            <option value="blocked">Заблокированные</option>
+            <option value="all">{t('adminUsers.filters.allStatuses')}</option>
+            <option value="active">{t('adminUsers.filters.active')}</option>
+            <option value="blocked">{t('adminUsers.filters.blocked')}</option>
           </select>
 
           <input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Поиск"
+            placeholder={t('adminUsers.searchPlaceholder')}
             className="admin-users-page__search"
           />
 
@@ -785,18 +828,18 @@ export default function AdminUsersPage() {
             className="admin-users-page__create"
             onClick={openCreateUser}
           >
-            Добавить
+            {t('adminUsers.actions.add')}
           </button>
         </div>
       </header>
 
       <div className="admin-users-table">
         <div className="admin-users-table__head">
-          <span>Пользователь</span>
-          <span>Должность</span>
-          <span>Email</span>
-          <span>Телефон</span>
-          <span>Роль</span>
+          <span>{t('adminUsers.columns.user')}</span>
+          <span>{t('adminUsers.columns.job')}</span>
+          <span>{t('adminUsers.columns.email')}</span>
+          <span>{t('adminUsers.columns.phone')}</span>
+          <span>{t('adminUsers.columns.role')}</span>
         </div>
 
         {filteredUsers.map((user) => (
@@ -826,10 +869,10 @@ export default function AdminUsersPage() {
             <span>{user.email || '-'}</span>
             <span>{user.phone || '-'}</span>
             <span className="admin-users-table__role">
-              <span>{getRoleLabel(user)}</span>
+              <span>{t(getRoleLabelKey(user))}</span>
               {isUserBlocked(user) && (
                 <span className="admin-users-table__status-badge">
-                  Заблокирован
+                  {t('adminUsers.status.blocked')}
                 </span>
               )}
             </span>
@@ -838,52 +881,57 @@ export default function AdminUsersPage() {
 
         {isLoading && (
           <div className="admin-users-table__empty">
-            Загрузка пользователей...
+            {t('adminUsers.states.loading')}
           </div>
         )}
 
         {!isLoading && !filteredUsers.length && (
           <div className="admin-users-table__empty">
-            Пользователи не найдены
+            {t('adminUsers.states.empty')}
           </div>
         )}
       </div>
 
       {selectedUser && (
-        <Modal isOpen title="Профиль пользователя" size="lg">
+        <Modal isOpen title={t('adminUsers.modals.profile')} size="lg">
           <form className="admin-user-form" onSubmit={handleSubmit}>
             <div className="admin-user-form__fields">
               <label>
-                ФИО
+                {t('adminUsers.fields.fullName')}
                 <input
                   name="name"
                   value={form.name}
                   onChange={handleChange}
-                  placeholder="Иванов Иван Иванович"
+                  placeholder={t('adminUsers.placeholders.fullName')}
                 />
               </label>
 
               <label>
-                Должность
+                {t('adminUsers.fields.job')}
                 <input name="job" value={form.job} onChange={handleChange} />
               </label>
 
               <label>
-                Email
+                {t('adminUsers.fields.email')}
                 <input name="email" value={form.email} disabled />
               </label>
 
               {isCurrentSuperAdmin && (
                 <label>
-                  Организация
+                  {t('adminUsers.fields.organization')}
                   <select name="unit" value={form.unit} onChange={handleChange}>
-                    <option value="">Не выбрана</option>
+                    <option value="">
+                      {t('adminUsers.options.organizationNotSelected')}
+                    </option>
                     {organizations.map((unit) => (
                       <option
                         key={getOrganizationId(unit)}
                         value={getOrganizationId(unit)}
                       >
-                        {unit.name || `Организация ${getOrganizationId(unit)}`}
+                        {unit.name ||
+                          t('adminUsers.organizationWithId', {
+                            id: getOrganizationId(unit),
+                          })}
                       </option>
                     ))}
                   </select>
@@ -891,7 +939,7 @@ export default function AdminUsersPage() {
               )}
 
               <label>
-                Телефон
+                {t('adminUsers.fields.phone')}
                 <input
                   name="phone"
                   value={form.phone}
@@ -912,13 +960,15 @@ export default function AdminUsersPage() {
                   }
                   onChange={handleChange}
                 />
-                Администратор
+                {t('adminUsers.fields.admin')}
               </label>
             </div>
 
             <div className="admin-user-form__actions">
               <button type="submit" disabled={isSaving}>
-                {isSaving ? 'Сохранение...' : 'Сохранить'}
+                {isSaving
+                  ? t('common.status.saving')
+                  : t('common.actions.save')}
               </button>
 
               {Number(getUserId(selectedUser)) !== Number(currentUserId) && (
@@ -933,15 +983,15 @@ export default function AdminUsersPage() {
                   onClick={handleToggleUserStatus}
                 >
                   {isStatusSaving
-                    ? 'Сохранение...'
+                    ? t('common.status.saving')
                     : isUserBlocked(selectedUser)
-                      ? 'Разблокировать'
-                      : 'Заблокировать'}
+                      ? t('adminUsers.actions.unblock')
+                      : t('adminUsers.actions.block')}
                 </button>
               )}
 
               <button type="button" onClick={closeUser}>
-                Закрыть
+                {t('common.actions.close')}
               </button>
             </div>
           </form>
@@ -953,7 +1003,7 @@ export default function AdminUsersPage() {
             <div className="admin-user-form__password-control">
               <input
                 type={isPasswordShown ? 'text' : 'password'}
-                placeholder="Новый пароль"
+                placeholder={t('adminUsers.fields.newPassword')}
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
               />
@@ -964,10 +1014,16 @@ export default function AdminUsersPage() {
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => setIsPasswordShown((value) => !value)}
                 aria-label={
-                  isPasswordShown ? 'Скрыть пароль' : 'Показать пароль'
+                  isPasswordShown
+                    ? t('adminUsers.passwordVisibility.hide')
+                    : t('adminUsers.passwordVisibility.show')
                 }
                 aria-pressed={isPasswordShown}
-                title={isPasswordShown ? 'Скрыть пароль' : 'Показать пароль'}
+                title={
+                  isPasswordShown
+                    ? t('adminUsers.passwordVisibility.hide')
+                    : t('adminUsers.passwordVisibility.show')
+                }
               >
                 <img
                   src={isPasswordShown ? eyeIcon : eyeClosedIcon}
@@ -981,7 +1037,7 @@ export default function AdminUsersPage() {
             <div className="admin-user-form__password-control">
               <input
                 type={isRepeatedPasswordShown ? 'text' : 'password'}
-                placeholder="Повторите пароль"
+                placeholder={t('adminUsers.fields.repeatPassword')}
                 value={repeatedPassword}
                 onChange={(event) => setRepeatedPassword(event.target.value)}
               />
@@ -992,11 +1048,15 @@ export default function AdminUsersPage() {
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => setIsRepeatedPasswordShown((value) => !value)}
                 aria-label={
-                  isRepeatedPasswordShown ? 'Скрыть пароль' : 'Показать пароль'
+                  isRepeatedPasswordShown
+                    ? t('adminUsers.passwordVisibility.hide')
+                    : t('adminUsers.passwordVisibility.show')
                 }
                 aria-pressed={isRepeatedPasswordShown}
                 title={
-                  isRepeatedPasswordShown ? 'Скрыть пароль' : 'Показать пароль'
+                  isRepeatedPasswordShown
+                    ? t('adminUsers.passwordVisibility.hide')
+                    : t('adminUsers.passwordVisibility.show')
                 }
               >
                 <img
@@ -1009,28 +1069,30 @@ export default function AdminUsersPage() {
             </div>
 
             <button type="submit" disabled={isPasswordSaving}>
-              {isPasswordSaving ? 'Сохранение...' : 'Сменить пароль'}
+              {isPasswordSaving
+                ? t('common.status.saving')
+                : t('adminUsers.actions.changePassword')}
             </button>
           </form>
         </Modal>
       )}
 
       {isCreateOpen && (
-        <Modal isOpen title="Новый пользователь" size="lg">
+        <Modal isOpen title={t('adminUsers.modals.newUser')} size="lg">
           <form className="admin-user-form" onSubmit={handleCreateSubmit}>
             <div className="admin-user-form__fields">
               <label>
-                ФИО
+                {t('adminUsers.fields.fullName')}
                 <input
                   name="name"
                   value={createFormData.name}
                   onChange={handleCreateChange}
-                  placeholder="Иванов Иван Иванович"
+                  placeholder={t('adminUsers.placeholders.fullName')}
                 />
               </label>
 
               <label>
-                Email
+                {t('adminUsers.fields.email')}
                 <input
                   type="email"
                   name="email"
@@ -1040,7 +1102,7 @@ export default function AdminUsersPage() {
               </label>
 
               <label>
-                Телефон
+                {t('adminUsers.fields.phone')}
                 <input
                   name="phone"
                   value={createFormData.phone}
@@ -1055,19 +1117,24 @@ export default function AdminUsersPage() {
 
               {isCurrentSuperAdmin && (
                 <label>
-                  Организация
+                  {t('adminUsers.fields.organization')}
                   <select
                     name="unit"
                     value={createFormData.unit}
                     onChange={handleCreateChange}
                   >
-                    <option value="">Выберите организацию</option>
+                    <option value="">
+                      {t('adminUsers.options.selectOrganization')}
+                    </option>
                     {organizations.map((unit) => (
                       <option
                         key={getOrganizationId(unit)}
                         value={getOrganizationId(unit)}
                       >
-                        {unit.name || `Организация ${getOrganizationId(unit)}`}
+                        {unit.name ||
+                          t('adminUsers.organizationWithId', {
+                            id: getOrganizationId(unit),
+                          })}
                       </option>
                     ))}
                   </select>
@@ -1075,7 +1142,7 @@ export default function AdminUsersPage() {
               )}
 
               <label className="admin-user-form__create-password">
-                Пароль
+                {t('adminUsers.fields.password')}
                 <div className="admin-user-form__password-control">
                   <input
                     type={isCreatePasswordShown ? 'text' : 'password'}
@@ -1091,14 +1158,14 @@ export default function AdminUsersPage() {
                     onClick={() => setIsCreatePasswordShown((value) => !value)}
                     aria-label={
                       isCreatePasswordShown
-                        ? 'Скрыть пароль'
-                        : 'Показать пароль'
+                        ? t('adminUsers.passwordVisibility.hide')
+                        : t('adminUsers.passwordVisibility.show')
                     }
                     aria-pressed={isCreatePasswordShown}
                     title={
                       isCreatePasswordShown
-                        ? 'Скрыть пароль'
-                        : 'Показать пароль'
+                        ? t('adminUsers.passwordVisibility.hide')
+                        : t('adminUsers.passwordVisibility.show')
                     }
                   >
                     <img
@@ -1112,7 +1179,7 @@ export default function AdminUsersPage() {
               </label>
 
               <label className="admin-user-form__create-password-repeat">
-                Повторите пароль
+                {t('adminUsers.fields.repeatPassword')}
                 <div className="admin-user-form__password-control">
                   <input
                     type={isCreateRepeatedPasswordShown ? 'text' : 'password'}
@@ -1130,14 +1197,14 @@ export default function AdminUsersPage() {
                     }
                     aria-label={
                       isCreateRepeatedPasswordShown
-                        ? 'Скрыть пароль'
-                        : 'Показать пароль'
+                        ? t('adminUsers.passwordVisibility.hide')
+                        : t('adminUsers.passwordVisibility.show')
                     }
                     aria-pressed={isCreateRepeatedPasswordShown}
                     title={
                       isCreateRepeatedPasswordShown
-                        ? 'Скрыть пароль'
-                        : 'Показать пароль'
+                        ? t('adminUsers.passwordVisibility.hide')
+                        : t('adminUsers.passwordVisibility.show')
                     }
                   >
                     <img
@@ -1159,17 +1226,19 @@ export default function AdminUsersPage() {
                   checked={createFormData.admin}
                   onChange={handleCreateChange}
                 />
-                Администратор
+                {t('adminUsers.fields.admin')}
               </label>
             </div>
 
             <div className="admin-user-form__actions">
               <button type="submit" disabled={isCreating}>
-                {isCreating ? 'Создание...' : 'Создать'}
+                {isCreating
+                  ? t('adminUsers.actions.creating')
+                  : t('adminUsers.actions.create')}
               </button>
 
               <button type="button" onClick={closeCreateUser}>
-                Закрыть
+                {t('common.actions.close')}
               </button>
             </div>
           </form>

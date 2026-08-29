@@ -1,7 +1,40 @@
 export const SYSTEM_STATE_VERSION = 1
 
+export const defaultApplicationSettings = {
+  language: 'auto',
+  timezone: 'UTC+05',
+  visitorclear: true,
+  dialogclear: false,
+  currentinterrupt: false,
+  noticesound: true,
+  messagesound: true,
+  appnotice: true,
+  notice: false,
+  noticeaccept: true,
+  togreet: false,
+  dismissedUpdateVersion: null,
+
+  hotKeySchemeCreate: 'KeyN',
+  hotKeySchemeEdit: 'KeyE',
+  hotKeySchemePrev: 'ArrowUp',
+  hotKeySchemeNext: 'ArrowDown',
+  hotKeySchemeRename: 'KeyR',
+  hotKeySchemeRemove: 'KeyD',
+
+  hotKeyDatasetCreate: 'KeyN',
+  hotKeyDatasetEdit: 'KeyE',
+  hotKeyDatasetPrev: 'ArrowUp',
+  hotKeyDatasetNext: 'ArrowDown',
+  hotKeyDatasetRename: 'KeyR',
+  hotKeyDatasetRemove: 'KeyD',
+}
+
 export const defaultSystemState = {
   version: SYSTEM_STATE_VERSION,
+
+  settings: {
+    ...defaultApplicationSettings,
+  },
 
   dashboard: {
     layoutsByUserId: {},
@@ -25,6 +58,11 @@ export const defaultSystemState = {
 
     openedSchemeIds: [],
     viewerBySchemeId: {},
+  },
+
+  equipment: {
+    treeOpenIds: [],
+    sidebarWidth: 265,
   },
 
   tables: {},

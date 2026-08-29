@@ -1,15 +1,55 @@
+import { useMemo } from 'react'
 import { APP_RELEASE } from '../../../shared/config/appRelease'
 import logo from '../../../assets/global/logo.png'
 import './about.css'
+import {
+  getLocalizedText,
+  useTranslation,
+} from '../../../shared/lib/localization'
 
 export default function AboutView({ state, onReload }) {
+  const { intlLocale, locale, t } = useTranslation()
   const { licenses, isLoading, error } = state
+
+  const dateFormatter = useMemo(
+    () => new Intl.DateTimeFormat(intlLocale),
+    [intlLocale],
+  )
+
+  const numberFormatter = useMemo(
+    () => new Intl.NumberFormat(intlLocale),
+    [intlLocale],
+  )
+
+  function formatDate(value) {
+    if (!(value instanceof Date) || Number.isNaN(value.getTime())) {
+      return t('about.subscription.noData')
+    }
+
+    return dateFormatter.format(value)
+  }
+
+  function formatDays(value) {
+    if (!Number.isFinite(value)) {
+      return t('about.subscription.noData')
+    }
+
+    return numberFormatter.format(value)
+  }
+
+  function getLicenseType(license) {
+    if (license.isProfessional) {
+      return t('about.subscription.professionalVersion')
+    }
+
+    return license.type || t('about.subscription.noData')
+  }
 
   return (
     <section className="about-page" aria-labelledby="about-page-title">
       <div className="about-page__content">
         <header className="about-page__heading">
-          <h1 id="about-page-title">О приложении</h1>
+          <h1 id="about-page-title">{t('about.title')}</h1>
         </header>
 
         <section
@@ -19,9 +59,13 @@ export default function AboutView({ state, onReload }) {
           <img className="about-page__logo" src={logo} alt="" />
 
           <div className="about-page__product-info">
-            <h2 id="about-product-title">4Z-Диспетчер</h2>
+            <h2 id="about-product-title">{t('product.name')}</h2>
 
-            <p className="about-page__version">Версия {APP_RELEASE.version}</p>
+            <p className="about-page__version">
+              {t('about.version', {
+                version: APP_RELEASE.version,
+              })}
+            </p>
           </div>
         </section>
 
@@ -30,13 +74,13 @@ export default function AboutView({ state, onReload }) {
           aria-labelledby="about-licenses-title"
         >
           <div className="about-page__section-heading">
-            <h2 id="about-licenses-title">Сведения о подписке</h2>
+            <h2 id="about-licenses-title">{t('about.subscription.title')}</h2>
           </div>
 
           <div className="about-page__licenses" aria-live="polite">
             {isLoading && (
               <div className="about-page__state" role="status">
-                Загрузка сведений о лицензиях...
+                {t('about.subscription.loading')}
               </div>
             )}
 
@@ -45,21 +89,21 @@ export default function AboutView({ state, onReload }) {
                 className="about-page__state about-page__state--error"
                 role="alert"
               >
-                <p>{error}</p>
+                <p>{error.message || t('about.errors.loadSubscriptions')}</p>
 
                 <button
                   type="button"
                   className="about-page__retry"
                   onClick={onReload}
                 >
-                  Повторить
+                  {t('about.actions.retry')}
                 </button>
               </div>
             )}
 
             {!isLoading && !error && licenses.length === 0 && (
               <div className="about-page__state">
-                Активные профессиональные подписки отсутствуют
+                {t('about.subscription.empty')}
               </div>
             )}
 
@@ -71,7 +115,10 @@ export default function AboutView({ state, onReload }) {
                     key={license.id ?? `${license.type}-${index}`}
                   >
                     <div className="about-page__license-heading">
-                      <h3>{license.name}</h3>
+                      <h3>
+                        {license.name ||
+                          t('about.subscription.professionalVersion')}
+                      </h3>
 
                       <span
                         className={
@@ -79,24 +126,24 @@ export default function AboutView({ state, onReload }) {
                           `about-page__status--${license.status}`
                         }
                       >
-                        {license.statusLabel}
+                        {t(`about.subscription.statuses.${license.status}`)}
                       </span>
                     </div>
 
                     <dl className="about-page__license-details">
                       <div>
-                        <dt>Тип</dt>
-                        <dd>{license.typeLabel}</dd>
+                        <dt>{t('about.subscription.fields.type')}</dt>
+                        <dd>{getLicenseType(license)}</dd>
                       </div>
 
                       <div>
-                        <dt>Действует до</dt>
-                        <dd>{license.expiresAtLabel}</dd>
+                        <dt>{t('about.subscription.fields.expiresAt')}</dt>
+                        <dd>{formatDate(license.expiresAt)}</dd>
                       </div>
 
                       <div>
-                        <dt>Осталось дней</dt>
-                        <dd>{license.daysRemainingLabel}</dd>
+                        <dt>{t('about.subscription.fields.daysRemaining')}</dt>
+                        <dd>{formatDays(license.daysRemaining)}</dd>
                       </div>
                     </dl>
                   </article>
@@ -111,7 +158,11 @@ export default function AboutView({ state, onReload }) {
           aria-labelledby="about-release-title"
         >
           <div className="about-page__section-heading">
-            <h2 id="about-release-title">Что нового в {APP_RELEASE.version}</h2>
+            <h2 id="about-release-title">
+              {t('about.releaseTitle', {
+                version: APP_RELEASE.version,
+              })}
+            </h2>
           </div>
 
           <div className="about-page__release">
@@ -121,12 +172,17 @@ export default function AboutView({ state, onReload }) {
                   className="about-page__release-item"
                   key={`${APP_RELEASE.id}-${changeIndex}`}
                 >
-                  <h3>{change.title}</h3>
+                  <h3>{getLocalizedText(change.title, locale)}</h3>
 
                   <ul className="about-page__release-details">
                     {change.details.map((detail, detailIndex) => {
-                      const detailText =
+                      const detailTextSource =
                         typeof detail === 'string' ? detail : detail.text
+
+                      const detailText = getLocalizedText(
+                        detailTextSource,
+                        locale,
+                      )
 
                       const detailImage =
                         typeof detail === 'string' ? null : detail.image
@@ -134,7 +190,7 @@ export default function AboutView({ state, onReload }) {
                       const detailImageAlt =
                         typeof detail === 'string'
                           ? ''
-                          : (detail.imageAlt ?? '')
+                          : getLocalizedText(detail.imageAlt, locale)
 
                       return (
                         <li
@@ -162,11 +218,11 @@ export default function AboutView({ state, onReload }) {
 
         <footer className="about-page__links">
           <a href="https://4zdisp.chelzeo.ru/" target="_blank" rel="noreferrer">
-            Сайт продукта
+            {t('about.links.product')}
           </a>
 
           <a href="https://www.chelzeo.ru/" target="_blank" rel="noreferrer">
-            Сайт разработчика
+            {t('about.links.developer')}
           </a>
         </footer>
       </div>

@@ -11,14 +11,12 @@ function query(connector, type, data) {
       }
 
       if (!response) {
-        reject(new Error('Не удалось выполнить запрос'))
+        reject(new Error())
         return
       }
 
       if (response.error) {
-        const error = new Error(
-          response.error.message || 'Не удалось выполнить запрос',
-        )
+        const error = new Error(response.error.message || '')
 
         error.code = Number(response.error.code)
 

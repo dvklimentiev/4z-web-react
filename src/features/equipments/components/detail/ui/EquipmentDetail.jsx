@@ -1,9 +1,22 @@
-import { useMemo, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useSyncExternalStore } from 'react'
 import strokeBackIcon from '../../../../../assets/global/back.svg'
 import EquipmentDetailManager from '../model/EquipmentDetailManager'
 import EquipmentDetailPresenter from '../presenter/EquipmentDetailPresenter'
+import MalfunctionPanel from '../../../../malfunctions/components/panel/ui/MalfunctionPanel'
+import { useTranslation } from '../../../../../shared/lib/localization'
 
-export default function EquipmentDetail({ data, type, onClose }) {
+export default function EquipmentDetail({
+  data,
+  type,
+  unitId,
+  unitName,
+  initialTab = null,
+  initialMalfunctionId = null,
+  isAdmin,
+  equipmentsManager,
+  onClose,
+}) {
+  const { t } = useTranslation()
   const manager = useMemo(() => new EquipmentDetailManager(), [])
 
   const presenter = useMemo(
@@ -12,8 +25,9 @@ export default function EquipmentDetail({ data, type, onClose }) {
         manager,
         type,
         data,
+        equipmentsManager,
       }),
-    [manager, type, data],
+    [manager, equipmentsManager, type, data],
   )
 
   const state = useSyncExternalStore(
@@ -21,8 +35,24 @@ export default function EquipmentDetail({ data, type, onClose }) {
     () => manager.getState(),
   )
 
+  useEffect(() => {
+    if (!initialTab) {
+      return
+    }
+
+    const tabExists = presenter.getTabs().some((tab) => tab.id === initialTab)
+
+    if (tabExists) {
+      presenter.changeTab(initialTab)
+    }
+  }, [presenter, initialTab])
+
   const tabs = presenter.getTabs()
   const rows = presenter.getRows(state.activeTab)
+
+  const isParametersTab = type === 'sensor' && state.activeTab === 'parameters'
+  const isMalfunctionsTab =
+    type === 'sensor' && state.activeTab === 'malfunctions'
 
   return (
     <article className="equipment-detail">
@@ -31,12 +61,12 @@ export default function EquipmentDetail({ data, type, onClose }) {
           className="equipment-detail__back"
           type="button"
           onClick={onClose}
-          aria-label="Назад"
+          aria-label={t('equipment.detail.back')}
         >
           <img src={strokeBackIcon} alt="" />
         </button>
 
-        <h2>{data.name || 'Без названия'}</h2>
+        <h2>{data.name || t('equipment.sidebar.untitled')}</h2>
       </header>
 
       <nav className="equipment-detail__tabs">
@@ -51,17 +81,32 @@ export default function EquipmentDetail({ data, type, onClose }) {
             type="button"
             onClick={() => presenter.changeTab(tab.id)}
           >
-            {tab.label}
+            {t(tab.labelKey)}
           </button>
         ))}
       </nav>
 
-      <div className="equipment-detail__content">
-        {rows.length > 0 ? (
+      <div key={state.activeTab} className="equipment-detail__content">
+        {isMalfunctionsTab ? (
+          <MalfunctionPanel
+            unitId={unitId}
+            unitName={unitName}
+            equipmentId={data.id}
+            equipmentName={data.name}
+            initialMalfunctionId={initialMalfunctionId}
+            isAdmin={isAdmin}
+          />
+        ) : isParametersTab ? (
+          <ParametersTab
+            parameters={state.parameters}
+            isLoading={state.isParametersLoading}
+            error={state.parametersError}
+          />
+        ) : rows.length > 0 ? (
           <PropertyList rows={rows} />
         ) : (
           <p className="equipment-detail__placeholder">
-            {presenter.getPlaceholder(state.activeTab)}
+            {t(presenter.getPlaceholder(state.activeTab))}
           </p>
         )}
       </div>
@@ -69,13 +114,106 @@ export default function EquipmentDetail({ data, type, onClose }) {
   )
 }
 
+function ParametersTab({ parameters, isLoading, error }) {
+  const { t } = useTranslation()
+
+  function formatParameterValue(value) {
+    if (value === null || value === undefined || value === '') {
+      return '—'
+    }
+
+    return String(value)
+  }
+
+  if (isLoading) {
+    return (
+      <p className="equipment-detail__placeholder">
+        {t('equipment.detail.parameters.loading')}
+      </p>
+    )
+  }
+
+  if (error) {
+    return (
+      <p className="equipment-detail__placeholder">
+        {error.message || t('equipment.errors.parametersLoad')}
+      </p>
+    )
+  }
+
+  if (!parameters.length) {
+    return (
+      <p className="equipment-detail__placeholder">
+        {t('equipment.detail.placeholders.parameters')}
+      </p>
+    )
+  }
+
+  return (
+    <div className="equipment-parameters">
+      <div className="equipment-parameters__row equipment-parameters__header">
+        <span>{t('equipment.detail.overview.columns.id')}</span>
+        <span>{t('equipment.detail.overview.columns.parameter')}</span>
+        <span>{t('equipment.detail.overview.columns.property')}</span>
+        <span>{t('equipment.detail.overview.columns.type')}</span>
+        <span>{t('equipment.detail.overview.columns.unit')}</span>
+      </div>
+
+      {parameters.map((item, index) => (
+        <div
+          className="equipment-parameters__row"
+          key={item.parameterId ?? item.id ?? index}
+        >
+          <span>{formatParameterValue(item.parameterId ?? item.id)}</span>
+          <span>{formatParameterValue(item.parameter ?? item.name)}</span>
+          <span>{formatParameterValue(item.property)}</span>
+          <span>{formatParameterValue(item.type)}</span>
+          <span>{formatParameterValue(item.unit)}</span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 function PropertyList({ rows }) {
+  const { intlLocale, t } = useTranslation()
+
+  const dateFormatter = useMemo(
+    () =>
+      new Intl.DateTimeFormat(intlLocale, {
+        year: 'numeric',
+        month: 'numeric',
+        day: 'numeric',
+      }),
+    [intlLocale],
+  )
+
+  function formatValue(value, format) {
+    if (value === null || value === undefined || value === '') {
+      return '—'
+    }
+
+    if (format === 'date') {
+      const date = new Date(value)
+
+      return Number.isNaN(date.getTime())
+        ? String(value)
+        : dateFormatter.format(date)
+    }
+
+    if (typeof value === 'boolean') {
+      return t(value ? 'common.boolean.yes' : 'common.boolean.no')
+    }
+
+    return String(value)
+  }
+
   return (
     <dl className="equipment-detail__properties">
       {rows.map((row) => (
-        <div className="equipment-detail__property" key={row.label}>
-          <dt>{row.label}</dt>
-          <dd>{row.value}</dd>
+        <div className="equipment-detail__property" key={row.labelKey}>
+          <dt>{t(row.labelKey)}</dt>
+          <dd>{formatValue(row.value, row.format)}</dd>
         </div>
       ))}
     </dl>

@@ -1,17 +1,18 @@
 import Modal from '../../../shared/ui/modal/Modal'
+import { useTranslation } from '../../../shared/lib/localization'
 
-const labels = {
-  id: 'ID',
-  time: 'Дата',
-  date: 'Дата',
-  ca: 'Центр сертификации',
-  expiry: 'Срок действия',
-  type: 'Тип',
-  state: 'Состояние',
-  node: 'Узел',
-  subject: 'Владелец',
-  issuer: 'Издатель',
-  serial: 'Серийный номер',
+const labelKeys = {
+  id: 'equipment.detail.certificate.fields.id',
+  time: 'equipment.detail.certificate.fields.date',
+  date: 'equipment.detail.certificate.fields.date',
+  ca: 'equipment.detail.certificate.fields.certificateAuthority',
+  expiry: 'equipment.detail.certificate.fields.expiry',
+  type: 'equipment.detail.certificate.fields.type',
+  state: 'equipment.detail.certificate.fields.state',
+  node: 'equipment.detail.certificate.fields.node',
+  subject: 'equipment.detail.certificate.fields.subject',
+  issuer: 'equipment.detail.certificate.fields.issuer',
+  serial: 'equipment.detail.certificate.fields.serialNumber',
 }
 
 function formatValue(value) {
@@ -27,6 +28,7 @@ function formatValue(value) {
 }
 
 export default function CertificateDetailModal({ certificate, onClose }) {
+  const { t } = useTranslation()
   if (!certificate) {
     return null
   }
@@ -34,14 +36,16 @@ export default function CertificateDetailModal({ certificate, onClose }) {
   return (
     <Modal
       isOpen
-      title={`Сертификат #${certificate.id ?? ''}`}
+      title={t('equipment.detail.certificate.title', {
+        id: certificate.id ?? '',
+      })}
       size="lg"
       onClose={onClose}
     >
       <dl className="certificate-detail">
         {Object.entries(certificate).map(([key, value]) => (
           <div className="certificate-detail__row" key={key}>
-            <dt>{labels[key] || key}</dt>
+            <dt>{labelKeys[key] ? t(labelKeys[key]) : key}</dt>
             <dd>{formatValue(value)}</dd>
           </div>
         ))}

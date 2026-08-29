@@ -12,7 +12,7 @@ export default class SchemeListSettingsEditorState {
     this.search = ''
 
     this.isLoading = true
-    this.error = ''
+    this.error = null
 
     Object.seal(this)
   }

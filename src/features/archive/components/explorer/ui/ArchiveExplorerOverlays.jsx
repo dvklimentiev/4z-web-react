@@ -1,7 +1,9 @@
 import DatasetContextMenu from '../../context-menu/ui/DatasetContextMenu'
 import DatasetProfileModal from '../../profile-form/ui/DatasetProfileModal'
+import { useTranslation } from '../../../../../shared/lib/localization'
 
 export default function ArchiveExplorerOverlays({ state, presenter }) {
+  const { t } = useTranslation()
   return (
     <>
       {state.isCreateOpen && (
@@ -10,8 +12,10 @@ export default function ArchiveExplorerOverlays({ state, presenter }) {
           parent={state.createParentDataset}
           title={
             state.createParentDataset
-              ? `Новый набор в «${state.createParentDataset.name}»`
-              : 'Новый набор данных'
+              ? t('archive.profileForm.createInTitle', {
+                  name: state.createParentDataset.name,
+                })
+              : t('archive.contextMenu.create')
           }
           onClose={() => presenter.closeCreate()}
           onSave={(profile) => presenter.createDataset(profile)}

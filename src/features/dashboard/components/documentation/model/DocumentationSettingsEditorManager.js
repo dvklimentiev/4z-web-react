@@ -1,5 +1,6 @@
 import DocumentationLink from './data/DocumentationLink'
 import DocumentationSettingsEditorState from './DocumentationSettingsEditorState'
+import { createErrorState } from '../../../../../shared/lib/errorState'
 
 export default class DocumentationSettingsEditorManager {
   constructor(settings = {}) {
@@ -48,14 +49,14 @@ export default class DocumentationSettingsEditorManager {
   setCustomTitle(title) {
     this.state.customTitle = typeof title === 'string' ? title : ''
 
-    this.state.error = ''
+    this.state.error = null
     this.commit()
   }
 
   setCustomUrl(url) {
     this.state.customUrl = typeof url === 'string' ? url : ''
 
-    this.state.error = ''
+    this.state.error = null
     this.commit()
   }
 
@@ -77,7 +78,7 @@ export default class DocumentationSettingsEditorManager {
     }
 
     this.state.selectedPresetIds = [...selectedIds]
-    this.state.error = ''
+    this.state.error = null
     this.commit()
 
     return [...this.state.selectedPresetIds]
@@ -100,7 +101,7 @@ export default class DocumentationSettingsEditorManager {
 
     this.state.customTitle = ''
     this.state.customUrl = ''
-    this.state.error = ''
+    this.state.error = null
     this.commit()
 
     return [...this.state.customLinks]
@@ -113,15 +114,14 @@ export default class DocumentationSettingsEditorManager {
       (link) => link.id !== id,
     )
 
-    this.state.error = ''
+    this.state.error = null
     this.commit()
 
     return [...this.state.customLinks]
   }
 
-  setError(error) {
-    this.state.error =
-      error instanceof Error ? error.message : String(error || '')
+  setError(error, fallbackCode = 'update') {
+    this.state.error = createErrorState(error, fallbackCode)
 
     this.commit()
   }

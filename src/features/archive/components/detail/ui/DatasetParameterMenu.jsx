@@ -1,13 +1,21 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
+import { useTranslation } from '../../../../../shared/lib/localization'
 
 const items = [
-  { action: 'replace', label: 'Изменить' },
+  {
+    action: 'replace',
+    labelKey: 'archive.parameterMenu.replace',
+  },
   { separator: true },
-  { action: 'remove', label: 'Удалить' },
+  {
+    action: 'remove',
+    labelKey: 'archive.parameterMenu.remove',
+  },
 ]
 
 export default function DatasetParameterMenu({ menu, onAction, onClose }) {
+  const { t } = useTranslation()
   const menuRef = useRef(null)
 
   useLayoutEffect(() => {
@@ -59,7 +67,7 @@ export default function DatasetParameterMenu({ menu, onAction, onClose }) {
                 onClick={() => onAction(item.action, menu.index)}
               >
                 <div className="__list-item--feed">
-                  <div className="__list-item--cell">{item.label}</div>
+                  <div className="__list-item--cell">{t(item.labelKey)}</div>
                 </div>
               </div>
             ),

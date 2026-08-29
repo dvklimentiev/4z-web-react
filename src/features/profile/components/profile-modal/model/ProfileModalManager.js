@@ -57,9 +57,10 @@ export default class ProfileModalManager {
     this.state.result = {
       type: result.type,
 
+      code: typeof result.code === 'string' ? result.code : '',
+
       message: typeof result.message === 'string' ? result.message : '',
     }
-
     this.commit()
   }
 

@@ -8,6 +8,10 @@ function getRequiredText(value, fieldName) {
   return text
 }
 
+function getOptionalText(value) {
+  return typeof value === 'string' ? value.trim() : ''
+}
+
 function normalizeUrl(value) {
   const source = getRequiredText(value, 'url')
 
@@ -27,7 +31,14 @@ function normalizeUrl(value) {
 export default class DocumentationLink {
   constructor(data = {}) {
     this.id = getRequiredText(data.id, 'id')
-    this.title = getRequiredText(data.title, 'title')
+
+    this.title = getOptionalText(data.title)
+    this.titleKey = getOptionalText(data.titleKey)
+
+    if (!this.title && !this.titleKey) {
+      throw new Error('Documentation link title or titleKey is required.')
+    }
+
     this.url = normalizeUrl(data.url)
 
     Object.freeze(this)

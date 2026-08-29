@@ -31,7 +31,7 @@ export default class SchemeProfileFormPresenter {
     const description = state.description.trim()
 
     if (!name) {
-      this.manager.setError('Введите название схемы')
+      this.manager.setError(null, 'nameRequired')
 
       return null
     }
@@ -45,14 +45,15 @@ export default class SchemeProfileFormPresenter {
       })
 
       if (result === null) {
-        throw new Error('Не удалось сохранить схему')
+        this.manager.failSaving(null, 'save')
+        return null
       }
 
       this.manager.finishSaving()
 
       return result
     } catch (error) {
-      this.manager.failSaving(error)
+      this.manager.failSaving(error, 'save')
 
       return null
     }

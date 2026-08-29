@@ -4,6 +4,7 @@ import DatasetReportSettingsModel from './DatasetReportSettingsModel'
 
 export default class DatasetReportSettingsFactory {
   static create({
+    locale,
     dataset = null,
     proxy = null,
     settings = null,
@@ -12,6 +13,7 @@ export default class DatasetReportSettingsFactory {
     const model = new DatasetReportSettingsModel()
 
     const initialData = model.createInitialData({
+      locale,
       dataset,
       proxy,
       settings,

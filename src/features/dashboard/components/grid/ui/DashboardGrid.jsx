@@ -9,6 +9,7 @@ import {
 } from '../model/dashboardGridLayoutAdapter'
 import { GridBackground } from 'react-grid-layout/extras'
 import './dashboardGrid.css'
+import { useTranslation } from '../../../../../shared/lib/localization'
 
 const MIN_EDITING_ROWS = 3
 
@@ -47,6 +48,7 @@ export default function DashboardGrid({
   onSelectWidget,
   onLayoutChange,
 }) {
+  const { t } = useTranslation()
   const { width, containerRef, mounted } = useContainerWidth({
     measureBeforeMount: true,
   })
@@ -98,10 +100,10 @@ export default function DashboardGrid({
       ref={containerRef}
       className="dashboard-grid-container"
       style={isGridEditing ? { minHeight: editingGridHeight } : undefined}
-      aria-label="Виджеты главного экрана"
+      aria-label={t('dashboard.grid.label')}
     >
       {widgets.length === 0 && (
-        <div className="dashboard-grid-empty">Виджеты не добавлены</div>
+        <div className="dashboard-grid-empty">{t('dashboard.grid.empty')}</div>
       )}
 
       {isGridEditing && mounted && (
@@ -120,7 +122,7 @@ export default function DashboardGrid({
 
       {isEditing && mounted && !isDesktopGrid && (
         <p className="dashboard-grid__compact-notice" role="status">
-          Перемещение и изменение размера доступны на широком экране
+          {t('dashboard.grid.compactNotice')}
         </p>
       )}
 

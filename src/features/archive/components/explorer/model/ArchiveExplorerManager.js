@@ -1,4 +1,5 @@
 import ArchiveExplorerState from './ArchiveExplorerState'
+import { createErrorState } from '../../../../../shared/lib/errorState'
 
 export default class ArchiveExplorerManager {
   constructor() {
@@ -45,7 +46,7 @@ export default class ArchiveExplorerManager {
   startListLoading() {
     this.update({
       isListLoading: true,
-      listError: '',
+      listError: null,
     })
   }
 
@@ -53,15 +54,15 @@ export default class ArchiveExplorerManager {
     this.update({
       items: Array.isArray(items) ? items : [],
       isListLoading: false,
-      listError: '',
+      listError: null,
     })
   }
 
-  failListLoading(error) {
+  failListLoading(error, fallbackCode = 'listLoad') {
     this.update({
       items: [],
       isListLoading: false,
-      listError: error,
+      listError: createErrorState(error, fallbackCode),
     })
   }
 
@@ -76,7 +77,7 @@ export default class ArchiveExplorerManager {
       selectedId: id,
       selectedDataset: null,
       isDetailLoading: true,
-      detailError: '',
+      detailError: null,
     })
   }
 
@@ -84,15 +85,15 @@ export default class ArchiveExplorerManager {
     this.update({
       selectedDataset: dataset,
       isDetailLoading: false,
-      detailError: '',
+      detailError: null,
     })
   }
 
-  failDetailLoading(error) {
+  failDetailLoading(error, fallbackCode = 'detailLoad') {
     this.update({
       selectedDataset: null,
       isDetailLoading: false,
-      detailError: error,
+      detailError: createErrorState(error, fallbackCode),
     })
   }
 
@@ -102,9 +103,15 @@ export default class ArchiveExplorerManager {
     })
   }
 
-  setDetailError(detailError) {
+  setDetailError(error, fallbackCode = 'update') {
     this.update({
-      detailError: typeof detailError === 'string' ? detailError : '',
+      detailError: createErrorState(error, fallbackCode),
+    })
+  }
+
+  clearDetailError() {
+    this.update({
+      detailError: null,
     })
   }
 
@@ -113,7 +120,7 @@ export default class ArchiveExplorerManager {
       selectedId: null,
       selectedDataset: null,
       isDetailLoading: false,
-      detailError: '',
+      detailError: null,
     })
   }
 

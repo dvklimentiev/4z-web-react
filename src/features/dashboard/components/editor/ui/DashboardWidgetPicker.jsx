@@ -2,19 +2,23 @@ import schemeIcon from '../../../../../assets/schemes/tree-item.png'
 import Modal from '../../../../../shared/ui/modal/Modal'
 import DashboardWidgetCatalog from '../model/DashboardWidgetCatalog'
 import documentationIcon from '../../../../../assets/dashboard/widget-documentation.png'
+import { useTranslation } from '../../../../../shared/lib/localization'
+import malfunctionIcon from '../../../../../assets/equipments/tree-sensor-error.png'
 
 const WIDGET_ICONS = {
   'scheme-list': schemeIcon,
   documentation: documentationIcon,
+  'malfunction-list': malfunctionIcon,
 }
 
 const WIDGET_DEFINITIONS = DashboardWidgetCatalog.getAll()
 
 export default function DashboardWidgetPicker({ isOpen, onSelect, onClose }) {
+  const { t } = useTranslation()
   return (
     <Modal
       isOpen={isOpen}
-      title="Добавить виджет"
+      title={t('dashboard.editor.addWidget')}
       size="md"
       onClose={onClose}
       showDefaultAction={false}
@@ -35,11 +39,11 @@ export default function DashboardWidgetPicker({ isOpen, onSelect, onClose }) {
 
             <span className="dashboard-widget-picker__content">
               <span className="dashboard-widget-picker__title">
-                {definition.title}
+                {t(definition.titleKey)}
               </span>
 
               <span className="dashboard-widget-picker__description">
-                {definition.description}
+                {t(definition.descriptionKey)}
               </span>
             </span>
           </button>

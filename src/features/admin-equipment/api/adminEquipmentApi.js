@@ -7,11 +7,20 @@ import {
 const LIST_TTL = 60 * 1000
 const DETAIL_TTL = 24 * 60 * 60 * 1000
 
-async function request(type, data) {
+function createAdminEquipmentError(code, message = '') {
+  const error = new Error(message)
+  error.code = code
+  return error
+}
+
+async function request(type, data, fallbackCode = 'adminEquipmentAction') {
   const response = await wsQuery(type, data)
 
   if (!response || response.error) {
-    throw new Error(response?.error?.message || 'Не удалось выполнить действие')
+    throw createAdminEquipmentError(
+      fallbackCode,
+      response?.error?.message || '',
+    )
   }
 
   return response
@@ -42,8 +51,9 @@ export async function findAdminEquipment(filter = {}) {
   }
 
   if (!response || response.error) {
-    throw new Error(
-      response?.error?.message || 'Не удалось загрузить оборудование',
+    throw createAdminEquipmentError(
+      'adminEquipmentLoad',
+      response?.error?.message || '',
     )
   }
 
@@ -63,7 +73,10 @@ export async function findAdminEquipmentModels() {
   }
 
   if (!response || response.error) {
-    throw new Error(response?.error?.message || 'Не удалось загрузить модели')
+    throw createAdminEquipmentError(
+      'adminEquipmentModelsLoad',
+      response?.error?.message || '',
+    )
   }
 
   return Array.isArray(response.responseData) ? response.responseData : []
@@ -77,7 +90,7 @@ export async function getAdminEquipment(id) {
   const response = await cachedApiCall(
     'admin.equipments.get',
     requestData,
-    () => request('equipments.get', requestData),
+    () => request('equipments.get', requestData, 'adminEquipmentDetailLoad'),
     DETAIL_TTL,
   )
 
@@ -85,23 +98,31 @@ export async function getAdminEquipment(id) {
 }
 
 export function checkAdminEquipment(uid) {
-  return request('equipments.check', {
-    uid,
-  })
+  return request(
+    'equipments.check',
+    {
+      uid,
+    },
+    'adminEquipmentCheck',
+  )
 }
 
 export async function createAdminEquipment(data) {
-  const response = await request('equipments.create', {
-    uid: data.uid,
-    unit: data.unit ? Number(data.unit) : null,
-    name: '',
-    version: '0.0.1',
-    model: data.model ? Number(data.model) : null,
-    date_made: data.date_made,
-    date_distrib: data.date_distrib || null,
-    date_activate: null,
-    enable: true,
-  })
+  const response = await request(
+    'equipments.create',
+    {
+      uid: data.uid,
+      unit: data.unit ? Number(data.unit) : null,
+      name: '',
+      version: '0.0.1',
+      model: data.model ? Number(data.model) : null,
+      date_made: data.date_made,
+      date_distrib: data.date_distrib || null,
+      date_activate: null,
+      enable: true,
+    },
+    'adminEquipmentCreate',
+  )
 
   clearCacheNamespace('admin.equipments.find')
 
@@ -109,10 +130,14 @@ export async function createAdminEquipment(data) {
 }
 
 export async function updateAdminEquipmentOptions(id, options) {
-  const response = await request('equipments.update', {
-    id: Number(id),
-    options,
-  })
+  const response = await request(
+    'equipments.update',
+    {
+      id: Number(id),
+      options,
+    },
+    'adminEquipmentOptionsSave',
+  )
 
   clearCacheNamespace('admin.equipments.find')
   clearCacheNamespace('admin.equipments.get')
@@ -121,9 +146,13 @@ export async function updateAdminEquipmentOptions(id, options) {
 }
 
 export async function blockAdminEquipment(id) {
-  const response = await request('equipments.block', {
-    id: Number(id),
-  })
+  const response = await request(
+    'equipments.block',
+    {
+      id: Number(id),
+    },
+    'adminEquipmentStatusChange',
+  )
 
   clearCacheNamespace('admin.equipments.find')
   clearCacheNamespace('admin.equipments.get')
@@ -132,9 +161,13 @@ export async function blockAdminEquipment(id) {
 }
 
 export async function unblockAdminEquipment(id) {
-  const response = await request('equipments.unblock', {
-    id: Number(id),
-  })
+  const response = await request(
+    'equipments.unblock',
+    {
+      id: Number(id),
+    },
+    'adminEquipmentStatusChange',
+  )
 
   clearCacheNamespace('admin.equipments.find')
   clearCacheNamespace('admin.equipments.get')
@@ -143,9 +176,13 @@ export async function unblockAdminEquipment(id) {
 }
 
 export async function removeAdminEquipment(id) {
-  const response = await request('equipments.remove', {
-    id: Number(id),
-  })
+  const response = await request(
+    'equipments.remove',
+    {
+      id: Number(id),
+    },
+    'adminEquipmentRemove',
+  )
 
   clearCacheNamespace('admin.equipments.find')
   clearCacheNamespace('admin.equipments.get')
@@ -170,7 +207,10 @@ export async function fetchAdminEquipmentEvents(id, filter = {}) {
   }
 
   if (!response || response.error) {
-    throw new Error(response?.error?.message || 'Не удалось загрузить события')
+    throw createAdminEquipmentError(
+      'adminEquipmentEventsLoad',
+      response?.error?.message || '',
+    )
   }
 
   return Array.isArray(response.responseData)
@@ -225,8 +265,9 @@ export async function fetchAdminEquipmentPermissions(id) {
   }
 
   if (!response || response.error) {
-    throw new Error(
-      response?.error?.message || 'Не удалось загрузить разрешения',
+    throw createAdminEquipmentError(
+      'adminEquipmentPermissionsLoad',
+      response?.error?.message || '',
     )
   }
 
@@ -238,10 +279,14 @@ export async function fetchAdminEquipmentPermissions(id) {
 }
 
 export async function addAdminEquipmentPermissions(id, users) {
-  const response = await request('equipments.permissions.add', {
-    id: Number(id),
-    users,
-  })
+  const response = await request(
+    'equipments.permissions.add',
+    {
+      id: Number(id),
+      users,
+    },
+    'adminEquipmentPermissionsAdd',
+  )
 
   clearCacheNamespace('admin.equipments.permissions.get')
 
@@ -263,17 +308,24 @@ export async function removeAdminEquipmentPermission(id, user) {
       Object.keys(response.error).length)
 
   if (!response || hasRealError) {
-    throw new Error(response?.error?.message || 'Не удалось убрать разрешение')
+    throw createAdminEquipmentError(
+      'adminEquipmentPermissionRemove',
+      response?.error?.message || '',
+    )
   }
   clearCacheNamespace('admin.equipments.permissions.get')
   return response
 }
 
 export async function setAdminEquipmentPaired(id, sensors) {
-  const response = await request('equipments.paired.set', {
-    equipment: Number(id),
-    sensors,
-  })
+  const response = await request(
+    'equipments.paired.set',
+    {
+      equipment: Number(id),
+      sensors,
+    },
+    'adminEquipmentPairingSave',
+  )
 
   clearCacheNamespace('admin.equipments.paired.get')
 
@@ -292,7 +344,10 @@ export async function removeAdminEquipmentPaired(sensor) {
       Object.keys(response.error).length)
 
   if (!response || hasRealError) {
-    throw new Error(response?.error?.message || 'Не удалось убрать сопряжение')
+    throw createAdminEquipmentError(
+      'adminEquipmentPairingRemove',
+      response?.error?.message || '',
+    )
   }
   clearCacheNamespace('admin.equipments.paired.get')
   return response
@@ -315,8 +370,9 @@ export async function fetchAdminEquipmentPaired(id) {
   }
 
   if (!response || response.error) {
-    throw new Error(
-      response?.error?.message || 'Не удалось загрузить сопряженные датчики',
+    throw createAdminEquipmentError(
+      'adminEquipmentPairingLoad',
+      response?.error?.message || '',
     )
   }
 

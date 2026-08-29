@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import './modal.css'
+import { useTranslation } from '../../lib/localization'
 
 const ANIMATION_DURATION = 180
 
@@ -10,7 +11,9 @@ export default function Modal({
   onClose,
   size = 'sm',
   showDefaultAction = true,
+  overlayClassName = '',
 }) {
+  const { t } = useTranslation()
   const [shouldRender, setShouldRender] = useState(isOpen)
   const [isClosing, setIsClosing] = useState(false)
 
@@ -44,16 +47,24 @@ export default function Modal({
     return null
   }
 
+  const overlayClasses = [
+    'ui-modal',
+    isClosing ? 'ui-modal--closing' : '',
+    overlayClassName,
+  ]
+    .filter(Boolean)
+    .join(' ')
+
   return (
-    <div className={isClosing ? 'ui-modal ui-modal--closing' : 'ui-modal'}>
+    <div className={overlayClasses}>
       <div className={`ui-modal__dialog ui-modal__dialog--${size}`}>
         {onClose && (
           <button
             type="button"
             className="ui-modal__close"
             onClick={onClose}
-            aria-label="Закрыть"
-            title="Закрыть"
+            aria-label={t('common.actions.close')}
+            title={t('common.actions.close')}
           >
             ×
           </button>
@@ -64,7 +75,7 @@ export default function Modal({
 
         {onClose && showDefaultAction && (
           <button type="button" className="ui-modal__button" onClick={onClose}>
-            ОК
+            {t('common.actions.confirm')}
           </button>
         )}
       </div>

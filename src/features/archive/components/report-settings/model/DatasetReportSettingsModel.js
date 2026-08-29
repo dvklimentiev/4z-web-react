@@ -1,6 +1,15 @@
+import { translate } from '../../../../../shared/lib/localization'
+
 const MAX_REPORT_TITLE_LENGTH = 200
 const MAX_FILE_NAME_LENGTH = 120
 const MAX_PARAMETER_NAME_LENGTH = 100
+
+function createValidationError(code, parameters = {}) {
+  return {
+    code,
+    parameters,
+  }
+}
 
 const INVALID_FILE_NAME_CHARACTERS = '<>:"/\\|?*'
 
@@ -95,7 +104,7 @@ function normalizeFileName(value) {
 
 function validateParameters(parameters, fieldErrors) {
   if (!Array.isArray(parameters)) {
-    fieldErrors.parameters = 'Параметры отчёта указаны некорректно.'
+    fieldErrors.parameters = createValidationError('parametersInvalid')
     return []
   }
 
@@ -104,7 +113,7 @@ function validateParameters(parameters, fieldErrors) {
   )
 
   if (!includedParameters.length) {
-    fieldErrors.parameters = 'Выберите хотя бы один параметр.'
+    fieldErrors.parameters = createValidationError('parameterRequired')
     return []
   }
 
@@ -119,25 +128,24 @@ function validateParameters(parameters, fieldErrors) {
         : ''
 
     if (!Number.isFinite(id) || id <= 0) {
-      fieldErrors.parameters = 'В отчёте присутствует некорректный параметр.'
+      fieldErrors.parameters = createValidationError('parameterInvalid')
       return []
     }
 
     if (ids.has(id)) {
-      fieldErrors.parameters =
-        'Один параметр не может быть добавлен в отчёт несколько раз.'
+      fieldErrors.parameters = createValidationError('parameterDuplicate')
       return []
     }
 
     if (!name) {
-      fieldErrors.parameters = 'Укажите названия для всех выбранных параметров.'
+      fieldErrors.parameters = createValidationError('parameterNamesRequired')
       return []
     }
 
     if (name.length > MAX_PARAMETER_NAME_LENGTH) {
-      fieldErrors.parameters =
-        `Название параметра не должно быть длиннее ` +
-        `${MAX_PARAMETER_NAME_LENGTH} символов.`
+      fieldErrors.parameters = createValidationError('parameterNameTooLong', {
+        max: MAX_PARAMETER_NAME_LENGTH,
+      })
 
       return []
     }
@@ -173,7 +181,7 @@ function normalizeInitialDate(value) {
   return date ? formatLocalDate(date) : ''
 }
 
-function createInitialParameters(proxy, settings) {
+function createInitialParameters(proxy, settings, locale) {
   const ids = Array.isArray(proxy?.ids) ? proxy.ids : []
   const names = Array.isArray(proxy?.names) ? proxy.names : []
 
@@ -192,7 +200,7 @@ function createInitialParameters(proxy, settings) {
     const originalName =
       typeof names[index] === 'string' && names[index].trim()
         ? names[index].trim()
-        : `Параметр ${id}`
+        : translate(locale, 'archive.parameters.defaultName', { id })
 
     const savedParameter = savedParametersById.get(Number(id))
 
@@ -209,16 +217,26 @@ function createInitialParameters(proxy, settings) {
 }
 
 export default class DatasetReportSettingsModel {
-  createInitialData({ dataset = null, proxy = null, settings = null } = {}) {
+  createInitialData({
+    locale,
+    dataset = null,
+    proxy = null,
+    settings = null,
+  } = {}) {
+    const defaultDatasetName = translate(
+      locale,
+      'archive.reportSettings.defaults.datasetName',
+    )
     const datasetName =
       typeof dataset?.name === 'string' && dataset.name.trim()
         ? dataset.name.trim()
-        : 'аналитические данные'
+        : defaultDatasetName
 
-    const defaultReportTitle = `Отчёт: ${datasetName}`.slice(
-      0,
-      MAX_REPORT_TITLE_LENGTH,
-    )
+    const defaultReportTitle = translate(
+      locale,
+      'archive.reportSettings.defaults.reportTitle',
+      { datasetName },
+    ).slice(0, MAX_REPORT_TITLE_LENGTH)
 
     const hasSavedSettings =
       settings && typeof settings === 'object' && !Array.isArray(settings)
@@ -242,13 +260,13 @@ export default class DatasetReportSettingsModel {
         hasSavedSettings ? settings.dateFinish : proxy?.dateFinish,
       ),
 
-      parameters: createInitialParameters(proxy, settings),
+      parameters: createInitialParameters(proxy, settings, locale),
     }
   }
 
   createConfig(state) {
     if (!state || typeof state !== 'object' || Array.isArray(state)) {
-      throw new Error('Состояние настроек отчёта указано некорректно.')
+      throw new Error()
     }
 
     const fieldErrors = {}
@@ -259,42 +277,40 @@ export default class DatasetReportSettingsModel {
     const fileName = normalizeFileName(state.fileName)
 
     if (!reportTitle) {
-      fieldErrors.reportTitle = 'Введите название отчёта.'
+      fieldErrors.reportTitle = createValidationError('reportTitleRequired')
     } else if (reportTitle.length > MAX_REPORT_TITLE_LENGTH) {
-      fieldErrors.reportTitle =
-        `Название отчёта не должно быть длиннее ` +
-        `${MAX_REPORT_TITLE_LENGTH} символов.`
+      fieldErrors.reportTitle = createValidationError('reportTitleTooLong', {
+        max: MAX_REPORT_TITLE_LENGTH,
+      })
     }
 
     if (!fileName) {
-      fieldErrors.fileName = 'Введите имя файла.'
+      fieldErrors.fileName = createValidationError('fileNameRequired')
     } else if (fileName.length > MAX_FILE_NAME_LENGTH) {
-      fieldErrors.fileName =
-        `Имя файла не должно быть длиннее ` +
-        `${MAX_FILE_NAME_LENGTH} символов.`
+      fieldErrors.fileName = createValidationError('fileNameTooLong', {
+        max: MAX_FILE_NAME_LENGTH,
+      })
     } else if (hasInvalidFileNameCharacters(fileName)) {
-      fieldErrors.fileName = 'Имя файла содержит недопустимые символы.'
+      fieldErrors.fileName = createValidationError('fileNameInvalidCharacters')
     } else if (/[. ]$/.test(fileName)) {
-      fieldErrors.fileName =
-        'Имя файла не должно заканчиваться точкой или пробелом.'
+      fieldErrors.fileName = createValidationError('fileNameInvalidEnding')
     } else if (RESERVED_FILE_NAME_PATTERN.test(fileName)) {
-      fieldErrors.fileName =
-        'Это имя файла зарезервировано операционной системой.'
+      fieldErrors.fileName = createValidationError('fileNameReserved')
     }
 
     const dateStart = parseLocalDate(state.dateStart)
     const dateFinish = parseLocalDate(state.dateFinish)
 
     if (!dateStart) {
-      fieldErrors.dateStart = 'Укажите корректное начало периода.'
+      fieldErrors.dateStart = createValidationError('dateStartInvalid')
     }
 
     if (!dateFinish) {
-      fieldErrors.dateFinish = 'Укажите корректное окончание периода.'
+      fieldErrors.dateFinish = createValidationError('dateFinishInvalid')
     }
 
     if (dateStart && dateFinish && dateStart >= dateFinish) {
-      fieldErrors.dateFinish = 'Окончание периода должно быть позже начала.'
+      fieldErrors.dateFinish = createValidationError('dateRangeInvalid')
     }
 
     const parameters = validateParameters(state.parameters, fieldErrors)

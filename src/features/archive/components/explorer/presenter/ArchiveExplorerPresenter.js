@@ -5,10 +5,6 @@ import DatasetTreeModel from '../../list/model/DatasetTreeModel'
 const MIN_SIDEBAR_WIDTH = 265
 const MAX_SIDEBAR_RATIO = 0.3
 
-function getErrorMessage(error, fallback) {
-  return error instanceof Error ? error.message : fallback
-}
-
 function copyDataset(source) {
   const dataset = Object.assign(new Dataset(), source)
 
@@ -107,7 +103,8 @@ export default class ArchiveExplorerPresenter {
       const unit = Number(this.unitId)
 
       if (!Number.isFinite(unit) || unit <= 0) {
-        throw new Error('Не указано подразделение для загрузки аналитики.')
+        this.manager.failListLoading(null, 'unitRequired')
+        return []
       }
 
       const filter = new DatasetsFilter({
@@ -122,9 +119,7 @@ export default class ArchiveExplorerPresenter {
 
       return items
     } catch (error) {
-      this.manager.failListLoading(
-        getErrorMessage(error, 'Не удалось загрузить наборы данных.'),
-      )
+      this.manager.failListLoading(error, 'listLoad')
 
       return []
     }
@@ -198,9 +193,7 @@ export default class ArchiveExplorerPresenter {
         return null
       }
 
-      this.manager.failDetailLoading(
-        getErrorMessage(error, 'Не удалось загрузить набор данных.'),
-      )
+      this.manager.failDetailLoading(error, 'detailLoad')
 
       return null
     }
@@ -385,7 +378,7 @@ export default class ArchiveExplorerPresenter {
 
     dataset.proxy.level = 0
 
-    this.manager.setDetailError('')
+    this.manager.clearDetailError()
 
     try {
       const result = await this.archiveManager.create(dataset)
@@ -401,9 +394,7 @@ export default class ArchiveExplorerPresenter {
 
       return result
     } catch (error) {
-      this.manager.setDetailError(
-        getErrorMessage(error, 'Не удалось создать набор данных.'),
-      )
+      this.manager.setDetailError(error, 'create')
 
       return null
     }
@@ -440,7 +431,7 @@ export default class ArchiveExplorerPresenter {
 
     const removedIds = getRemovedDatasetIds(state.items, id)
 
-    this.manager.setDetailError('')
+    this.manager.clearDetailError()
 
     try {
       const result = await this.archiveManager.remove(id)
@@ -470,9 +461,7 @@ export default class ArchiveExplorerPresenter {
 
       return result
     } catch (error) {
-      this.manager.setDetailError(
-        getErrorMessage(error, 'Не удалось удалить набор данных.'),
-      )
+      this.manager.setDetailError(error, 'remove')
 
       return null
     }
@@ -494,7 +483,7 @@ export default class ArchiveExplorerPresenter {
 
   async saveProfile(currentDataset, profile, { closeProfile = false } = {}) {
     if (!currentDataset) {
-      this.manager.setDetailError('Набор данных для редактирования не выбран.')
+      this.manager.setDetailError(null, 'datasetRequired')
 
       return null
     }
@@ -511,7 +500,7 @@ export default class ArchiveExplorerPresenter {
         : currentDataset.description
 
     this.manager.setDetailLoading(true)
-    this.manager.setDetailError('')
+    this.manager.clearDetailError()
 
     try {
       await this.archiveManager.updateProfile(dataset)
@@ -538,9 +527,7 @@ export default class ArchiveExplorerPresenter {
 
       this.manager.setDetailLoading(false)
 
-      this.manager.setDetailError(
-        getErrorMessage(error, 'Не удалось изменить набор данных.'),
-      )
+      this.manager.setDetailError(error, 'update')
 
       return null
     }

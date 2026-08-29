@@ -72,6 +72,7 @@ export default class DatasetPDFExporter {
   }
 
   async export({
+    locale,
     dataset,
     proxy,
     rows = [],
@@ -79,6 +80,7 @@ export default class DatasetPDFExporter {
     wasTruncated = false,
   } = {}) {
     const report = this.reportBuilder.build({
+      locale,
       dataset,
       proxy,
       rows,
@@ -87,6 +89,7 @@ export default class DatasetPDFExporter {
     })
 
     const pdfDocument = createElement(DatasetPDFDocument, {
+      locale,
       report,
     })
 

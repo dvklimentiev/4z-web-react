@@ -1,6 +1,6 @@
 export default class NavigationDrawerItem {
-  constructor({ label, action, path = null }) {
-    this.label = label
+  constructor({ labelKey, action, path = null }) {
+    this.labelKey = labelKey
     this.action = action
     this.path = path
 

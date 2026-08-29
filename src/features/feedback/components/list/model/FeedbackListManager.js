@@ -1,4 +1,5 @@
 import FeedbackListState from './FeedbackListState'
+import { createErrorState } from '../../../../../shared/lib/errorState'
 
 export default class FeedbackListManager {
   constructor() {
@@ -34,19 +35,19 @@ export default class FeedbackListManager {
 
   startLoading() {
     this.state.isLoading = true
-    this.state.error = ''
+    this.state.error = null
     this.commit()
   }
 
   setFeedbacks(feedbacks) {
     this.state.feedbacks = Array.isArray(feedbacks) ? feedbacks : []
-    this.state.error = ''
+    this.state.error = null
     this.commit()
   }
 
-  setError(error) {
+  setError(error, fallbackCode = 'listLoad') {
     this.state.feedbacks = []
-    this.state.error = typeof error === 'string' ? error : ''
+    this.state.error = createErrorState(error, fallbackCode)
     this.commit()
   }
 

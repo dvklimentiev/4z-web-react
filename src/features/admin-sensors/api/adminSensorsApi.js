@@ -7,16 +7,22 @@ import {
 const LIST_TTL = 60 * 1000
 const DETAIL_TTL = 24 * 60 * 60 * 1000
 
+function createAdminSensorsError(code, message = '') {
+  const error = new Error(message)
+  error.code = code
+  return error
+}
+
 function toArray(data) {
   if (Array.isArray(data)) return data
   return data ? Object.values(data) : []
 }
 
-async function request(type, data) {
+async function request(type, data, fallbackCode = 'action') {
   const response = await wsQuery(type, data)
 
   if (!response || response.error) {
-    throw new Error(response?.error?.message || 'Не удалось выполнить действие')
+    throw createAdminSensorsError(fallbackCode, response?.error?.message || '')
   }
 
   return response
@@ -55,7 +61,7 @@ export async function findAdminSensors(filter = {}) {
   }
 
   if (!response || response.error) {
-    throw new Error(response?.error?.message || 'Не удалось загрузить датчики')
+    throw createAdminSensorsError('load', response?.error?.message || '')
   }
 
   return toArray(response.responseData)
@@ -69,7 +75,7 @@ export async function getAdminSensor(id) {
   const response = await cachedApiCall(
     'admin.sensors.get',
     requestData,
-    () => request('sensors.get', requestData),
+    () => request('sensors.get', requestData, 'detailLoad'),
     DETAIL_TTL,
   )
 
@@ -77,22 +83,30 @@ export async function getAdminSensor(id) {
 }
 
 export function checkAdminSensor(address) {
-  return request('sensors.check', {
-    address,
-  })
+  return request(
+    'sensors.check',
+    {
+      address,
+    },
+    'check',
+  )
 }
 
 export async function createAdminSensor(data) {
-  const response = await request('sensors.create', {
-    id: data.id ? Number(data.id) : null,
-    address: data.address,
-    num: data.num ? Number(data.num) : null,
-    name: data.name || '',
-    firmware: data.firmware || '',
-    manufacturer: data.manufacturer || '',
-    date_made: data.date_made || null,
-    date_distrib: data.date_distrib || null,
-  })
+  const response = await request(
+    'sensors.create',
+    {
+      id: data.id ? Number(data.id) : null,
+      address: data.address,
+      num: data.num ? Number(data.num) : null,
+      name: data.name || '',
+      firmware: data.firmware || '',
+      manufacturer: data.manufacturer || '',
+      date_made: data.date_made || null,
+      date_distrib: data.date_distrib || null,
+    },
+    'create',
+  )
 
   clearCacheNamespace('admin.sensors.find')
 
@@ -100,15 +114,19 @@ export async function createAdminSensor(data) {
 }
 
 export async function updateAdminSensorOptions(id, options) {
-  const response = await request('sensors.update', {
-    id: Number(id),
-    options: {
-      num: options.num ? Number(options.num) : null,
-      name: options.name || '',
-      manufacturer: options.manufacturer || '',
-      firmware: options.firmware || '',
+  const response = await request(
+    'sensors.update',
+    {
+      id: Number(id),
+      options: {
+        num: options.num ? Number(options.num) : null,
+        name: options.name || '',
+        manufacturer: options.manufacturer || '',
+        firmware: options.firmware || '',
+      },
     },
-  })
+    'save',
+  )
 
   clearCacheNamespace('admin.sensors.find')
   clearCacheNamespace('admin.sensors.get')
@@ -117,9 +135,13 @@ export async function updateAdminSensorOptions(id, options) {
 }
 
 export async function removeAdminSensor(id) {
-  const response = await request('sensors.remove', {
-    id: Number(id),
-  })
+  const response = await request(
+    'sensors.remove',
+    {
+      id: Number(id),
+    },
+    'remove',
+  )
 
   clearCacheNamespace('admin.sensors.find')
   clearCacheNamespace('admin.sensors.get')
@@ -146,8 +168,9 @@ export async function fetchAdminSensorParameters(id) {
   }
 
   if (!response || response.error) {
-    throw new Error(
-      response?.error?.message || 'Не удалось загрузить параметры',
+    throw createAdminSensorsError(
+      'parametersLoad',
+      response?.error?.message || '',
     )
   }
 
@@ -171,7 +194,7 @@ export async function fetchAdminSensorEvents(id, filter = {}) {
   }
 
   if (!response || response.error) {
-    throw new Error(response?.error?.message || 'Не удалось загрузить события')
+    throw createAdminSensorsError('eventsLoad', response?.error?.message || '')
   }
 
   return toArray(response.responseData)
@@ -200,9 +223,7 @@ export async function fetchAdminSensorPairedEquipment(sensor) {
   }
 
   if (!response || response.error) {
-    throw new Error(
-      response?.error?.message || 'Не удалось загрузить сопряжение',
-    )
+    throw createAdminSensorsError('pairedLoad', response?.error?.message || '')
   }
 
   return response.responseData ? [response.responseData] : []

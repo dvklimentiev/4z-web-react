@@ -3,6 +3,7 @@ import EquipmentTreeModel from '../model/EquipmentTreeModel'
 import strokeBackIcon from '../../../../../assets/global/back.svg'
 import equipmentTreeIcon from '../../../../../assets/equipments/tree-equipment.png'
 import sensorTreeIcon from '../../../../../assets/equipments/tree-sensor.png'
+import { useTranslation } from '../../../../../shared/lib/localization'
 
 export default function EquipmentTree({
   items,
@@ -12,6 +13,7 @@ export default function EquipmentTree({
   onToggle,
   onSelect,
 }) {
+  const { t } = useTranslation()
   const nodes = useMemo(() => {
     const model = new EquipmentTreeModel(items)
 
@@ -38,7 +40,9 @@ export default function EquipmentTree({
   const tree = renderNodes(nodes)
 
   if (!tree.length) {
-    return <p className="equipment-tree__empty">Ничего не найдено</p>
+    return (
+      <p className="equipment-tree__empty">{t('equipment.sidebar.empty')}</p>
+    )
   }
 
   return <ul className="equipment-tree">{tree}</ul>
@@ -53,6 +57,7 @@ function EquipmentTreeItem({
   onToggle,
   onSelect,
 }) {
+  const { t } = useTranslation()
   const hasChildren = children.length > 0
   const shouldShowChildren = hasChildren && (isOpen || forceOpen)
 
@@ -69,7 +74,11 @@ function EquipmentTreeItem({
             className="equipment-tree__toggle"
             type="button"
             onClick={() => onToggle(item.id)}
-            aria-label={shouldShowChildren ? 'Свернуть' : 'Развернуть'}
+            aria-label={
+              shouldShowChildren
+                ? t('equipment.sidebar.collapse')
+                : t('equipment.sidebar.expand')
+            }
             aria-expanded={shouldShowChildren}
           >
             <img
@@ -100,7 +109,7 @@ function EquipmentTreeItem({
           </span>
 
           <span>
-            <strong>{item.name || 'Без названия'}</strong>
+            <strong>{item.name || t('equipment.sidebar.untitled')}</strong>
 
             {item.description && <small>{item.description}</small>}
           </span>

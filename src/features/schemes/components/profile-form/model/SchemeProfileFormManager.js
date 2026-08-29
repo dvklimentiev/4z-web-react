@@ -1,4 +1,5 @@
 import SchemeProfileFormState from './SchemeProfileFormState'
+import { createErrorState } from '../../../../../shared/lib/errorState'
 
 export default class SchemeProfileFormManager {
   constructor(profile = {}) {
@@ -51,33 +52,30 @@ export default class SchemeProfileFormManager {
     })
   }
 
-  setError(error) {
+  setError(error, fallbackCode = 'save') {
     this.update({
-      error: typeof error === 'string' ? error : '',
+      error: createErrorState(error, fallbackCode),
     })
   }
 
   startSaving() {
     this.update({
       isSaving: true,
-      error: '',
+      error: null,
     })
   }
 
   finishSaving() {
     this.update({
       isSaving: false,
-      error: '',
+      error: null,
     })
   }
 
-  failSaving(error) {
+  failSaving(error, fallbackCode = 'save') {
     this.update({
       isSaving: false,
-      error:
-        error instanceof Error
-          ? error.message
-          : String(error || 'Не удалось сохранить схему'),
+      error: createErrorState(error, fallbackCode),
     })
   }
 }

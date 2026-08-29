@@ -5,6 +5,7 @@ import SchemeTopBar from './SchemeTopBar'
 import SchemeViewer from './SchemeViewer'
 import useSchemeDetail from './useSchemeDetail'
 import useSchemeDetailResize from './useSchemeDetailResize'
+import { useTranslation } from '../../../../../shared/lib/localization'
 
 export default function SchemeDetail({
   scheme,
@@ -13,13 +14,25 @@ export default function SchemeDetail({
   onEdit,
   onUpdate,
 }) {
+  const { t } = useTranslation()
   const detailRef = useRef(null)
   const viewerRef = useRef(null)
-
   const { presenter, state } = useSchemeDetail({
     schemeId: scheme.id,
     schemesManager,
   })
+
+  const commandErrorKeys = {
+    commandNotAssigned: 'schemes.errors.commandNotAssigned',
+    commandSend: 'schemes.errors.commandSend',
+  }
+
+  const commandErrorText =
+    state.commandError?.message ||
+    t(
+      commandErrorKeys[state.commandError?.code] ||
+        'schemes.errors.commandSend',
+    )
 
   useSchemeDetailResize({
     detailRef,
@@ -32,10 +45,10 @@ export default function SchemeDetail({
       return
     }
 
-    UIToast.show(state.commandError, UIToast.LONG, UIToast.POSITION_BOTTOM)
+    UIToast.show(commandErrorText, UIToast.LONG, UIToast.POSITION_BOTTOM)
 
     presenter.clearCommandError()
-  }, [presenter, state.commandError])
+  }, [commandErrorText, presenter, state.commandError])
 
   return (
     <article

@@ -2,18 +2,22 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import DatasetChartModel from '../model/DatasetChartModel'
 import DatasetChartMenu from './DatasetChartMenu.jsx'
 import DatasetPlotlyAdapter from './DatasetPlotlyAdapter'
+import { useTranslation } from '../../../../../shared/lib/localization'
 
 export default function DatasetChart({ rows, proxy }) {
+  const { t } = useTranslation()
   const chartRef = useRef(null)
   const adapterRef = useRef(null)
 
   const [menu, setMenu] = useState(null)
 
   const chartState = useMemo(
-    () => new DatasetChartModel(rows, proxy).createState(),
-    [rows, proxy],
+    () =>
+      new DatasetChartModel(rows, proxy).createState((id) =>
+        t('archive.parameters.defaultName', { id }),
+      ),
+    [rows, proxy, t],
   )
-
   useEffect(() => {
     const element = chartRef.current
 
@@ -60,15 +64,13 @@ export default function DatasetChart({ rows, proxy }) {
   }
 
   if (!chartState.series.length) {
-    return <p className="dataset-chart__empty">Параметры не добавлены</p>
+    return (
+      <p className="dataset-chart__empty">{t('archive.chart.noParameters')}</p>
+    )
   }
 
   if (!chartState.times.length) {
-    return (
-      <p className="dataset-chart__empty">
-        За выбранный период данные для графика отсутствуют
-      </p>
-    )
+    return <p className="dataset-chart__empty">{t('archive.chart.noData')}</p>
   }
 
   return (

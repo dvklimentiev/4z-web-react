@@ -1,7 +1,3 @@
-function getErrorMessage(error, fallback) {
-  return error instanceof Error ? error.message : fallback
-}
-
 function createUserChangeData(profile) {
   return {
     name: profile.name.trim(),
@@ -87,7 +83,8 @@ export default class UserProfileFormPresenter {
 
       this.onResult?.({
         type: 'error',
-        message: getErrorMessage(error, 'Не удалось сохранить профиль.'),
+        code: typeof error?.code === 'string' ? error.code : 'userSave',
+        message: error instanceof Error ? error.message : '',
       })
 
       return null
@@ -116,7 +113,8 @@ export default class UserProfileFormPresenter {
 
       this.onResult?.({
         type: 'error',
-        message: getErrorMessage(error, 'Не удалось обработать аватар.'),
+        code: typeof error?.code === 'string' ? error.code : 'avatar',
+        message: error instanceof Error ? error.message : '',
       })
 
       return null

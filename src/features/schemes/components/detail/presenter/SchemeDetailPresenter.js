@@ -119,7 +119,7 @@ export default class SchemeDetailPresenter {
     const command = nodeProxy?.outgoing.find((item) => item.type === event.type)
 
     if (!command) {
-      this.manager.setCommandError('Команда не назначена')
+      this.manager.setCommandError(null, 'commandNotAssigned')
 
       return null
     }
@@ -130,7 +130,7 @@ export default class SchemeDetailPresenter {
         value: command.value,
       })
     } catch (error) {
-      this.manager.setCommandError(error)
+      this.manager.setCommandError(error, 'commandSend')
 
       return null
     }

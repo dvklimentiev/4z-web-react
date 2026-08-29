@@ -1,3 +1,11 @@
+function createAvatarError(code) {
+  const error = new Error()
+
+  error.code = code
+
+  return error
+}
+
 export default class AvatarImageProcessor {
   constructor(size = 90) {
     const normalizedSize = Number(size)
@@ -11,19 +19,19 @@ export default class AvatarImageProcessor {
 
   process(file) {
     if (!file) {
-      return Promise.reject(new Error('Файл изображения не выбран.'))
+      return Promise.reject(createAvatarError('avatarFileRequired'))
     }
 
     return new Promise((resolve, reject) => {
       const reader = new FileReader()
 
       reader.onerror = () => {
-        reject(new Error('Не удалось прочитать изображение.'))
+        reject(createAvatarError('avatarRead'))
       }
 
       reader.onload = () => {
         if (typeof reader.result !== 'string') {
-          reject(new Error('Получен неверный формат изображения.'))
+          reject(createAvatarError('avatarFormat'))
 
           return
         }
@@ -31,12 +39,12 @@ export default class AvatarImageProcessor {
         const image = new Image()
 
         image.onerror = () => {
-          reject(new Error('Не удалось обработать изображение.'))
+          reject(createAvatarError('avatarProcess'))
         }
 
         image.onload = () => {
           if (!image.width || !image.height) {
-            reject(new Error('Изображение имеет неверный размер.'))
+            reject(createAvatarError('avatarSize'))
 
             return
           }
@@ -46,7 +54,7 @@ export default class AvatarImageProcessor {
           const context = canvas.getContext('2d')
 
           if (!context) {
-            reject(new Error('Не удалось подготовить изображение.'))
+            reject(createAvatarError('avatarPrepare'))
 
             return
           }

@@ -3,8 +3,10 @@ import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { navigationDrawerManager, navigationDrawerRemoteAPI } from '../model'
 import { NavigationDrawerPresenter } from '../model/NavigationDrawerPresenter'
+import { useTranslation } from '../../../shared/lib/localization'
 
 export default function NavigationDrawer({ onAction }) {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const drawerRef = useRef(null)
 
@@ -52,13 +54,20 @@ export default function NavigationDrawer({ onAction }) {
   const { userName, userEmail, userAvatar, userInitial } =
     presenter.getAccountViewModel()
 
+  const displayUserName =
+    userName?.trim() || t('navigation.drawer.defaultUserName')
+
+  const displayUserInitial =
+    userInitial || displayUserName.charAt(0).toUpperCase()
+
   return (
     <>
       {isOpen && (
         <button
           type="button"
           className="navigation-drawer__backdrop"
-          aria-label="Закрыть меню"
+          aria-label={t('navigation.actions.closeMenu')}
+          title={t('navigation.actions.closeMenu')}
           onClick={() => presenter.close()}
         />
       )}
@@ -75,11 +84,15 @@ export default function NavigationDrawer({ onAction }) {
           <div className="navigation-drawer__account">
             <div className="navigation-drawer__account-body">
               <div className="navigation-drawer__avatar">
-                {userAvatar ? <img src={userAvatar} alt="" /> : userInitial}
+                {userAvatar ? (
+                  <img src={userAvatar} alt="" />
+                ) : (
+                  displayUserInitial
+                )}
               </div>
 
               <div className="navigation-drawer__account-name">
-                <a href="#">{userName}</a>
+                <a href="#">{displayUserName}</a>
                 <a href="#">{userEmail}</a>
               </div>
             </div>
@@ -92,7 +105,7 @@ export default function NavigationDrawer({ onAction }) {
                   type="button"
                   onClick={() => presenter.handleItemClick(item)}
                 >
-                  {item.label}
+                  {t(item.labelKey)}
                 </button>
               </li>
             ))}

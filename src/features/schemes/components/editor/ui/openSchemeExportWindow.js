@@ -1,6 +1,11 @@
-import Preferences from 'Lib/preferences/index.js'
 import UIWindowManager from 'UIKit/PopupWindow/UIWindowManager.js'
 import UIChartModelExportView from 'Modules/jsonExport/view/UIChartModelExportView.js'
+import Preferences from 'Lib/preferences/index.js'
+import { translate } from '../../../../../shared/lib/localization'
+
+function t(key) {
+  return translate(Preferences.G_LOC, key)
+}
 
 function downloadJSON(data) {
   const url = URL.createObjectURL(
@@ -17,13 +22,15 @@ function downloadJSON(data) {
 }
 
 export function openSchemeExportWindow(data) {
-  Preferences.G_LOC = 'ru'
-
   const windowManager = new UIWindowManager(document.body)
-  const exportWindow = windowManager.build('Export Data Model', '', {
-    mode: 'FULL',
-    width: '600px',
-  })
+  const exportWindow = windowManager.build(
+    t('schemes.editor.windows.exportModel'),
+    '',
+    {
+      mode: 'FULL',
+      width: '600px',
+    },
+  )
   exportWindow.element.classList.add('scheme-export-window')
   exportWindow.element.style.zIndex = '100'
 
