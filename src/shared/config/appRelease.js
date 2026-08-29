@@ -1,50 +1,67 @@
-import widgetsImage from './img/widget.gif'
-import widgetsListImage from './img/image.png'
+import addMalfunctionImage from './img/addManuf.jpg'
+import calendarImage from './img/calendar.jpg'
+import malfunctionDetailImage from './img/ManufDet.jpg'
+import malfunctionListImage from './img/ManufList.jpg'
+import malfunctionWidgetImage from './img/Widgets.jpg'
 
 export const APP_RELEASE = Object.freeze({
-  id: '26.08.01',
-  version: 'v26.08.01',
+  id: '26.09.01',
+  version: 'v26.09.01',
 
   changes: [
     {
       title: {
-        ru: 'Добавлена главная страница с виджетами',
-        en: 'Added a widget-based home page',
+        ru: 'Добавлен учёт неисправностей оборудования',
+        en: 'Added equipment malfunction tracking',
       },
 
       details: [
         {
           text: {
-            ru: 'На главной странице появился настраиваемый рабочий стол с виджетами.',
-            en: 'The home page now includes a customizable workspace with widgets.',
+            ru: 'В карточке датчика появился раздел «Неисправности».',
+            en: 'A Malfunctions section has been added to the sensor details.',
           },
 
-          image: widgetsImage,
+          image: malfunctionListImage,
 
           imageAlt: {
-            ru: 'Демонстрация рабочего стола с виджетами',
-            en: 'Widget workspace demonstration',
+            ru: 'Список неисправностей оборудования',
+            en: 'Equipment malfunction list',
           },
         },
 
         {
           text: {
-            ru: 'Виджеты можно добавлять, перемещать, изменять их размер и настраивать.',
-            en: 'Widgets can be added, moved, resized, and configured.',
+            ru: 'Добавлена регистрация неисправностей с указанием типа, описания, уровня важности, даты и состояния.',
+            en: 'Malfunctions can now be registered with a type, description, importance level, date, and status.',
+          },
+
+          image: addMalfunctionImage,
+
+          imageAlt: {
+            ru: 'Форма добавления неисправности',
+            en: 'Malfunction creation form',
           },
         },
 
         {
           text: {
-            ru: 'Добавлены виджеты «Схемы» и «Документация».',
-            en: 'Added the Schemes and Documentation widgets.',
+            ru: 'Поддерживается изменение состояния неисправности: «Обнаружена», «В работе», «Устранена» и «Закрыта».',
+            en: 'Malfunction statuses can be changed between Detected, In progress, Resolved, and Closed.',
           },
 
-          image: widgetsListImage,
+          image: malfunctionDetailImage,
 
           imageAlt: {
-            ru: 'Демонстрация виджетов',
-            en: 'Widget demonstration',
+            ru: 'Подробная информация о неисправности',
+            en: 'Malfunction details',
+          },
+        },
+
+        {
+          text: {
+            ru: 'Добавлена фильтрация неисправностей по периоду, уровню важности и состоянию.',
+            en: 'Malfunctions can be filtered by period, importance level, and status.',
           },
         },
       ],
@@ -52,29 +69,112 @@ export const APP_RELEASE = Object.freeze({
 
     {
       title: {
-        ru: 'Обновлён раздел «О приложении»',
-        en: 'Updated the About section',
+        ru: 'Добавлено управление типами неисправностей',
+        en: 'Added malfunction type management',
       },
 
       details: [
         {
           text: {
-            ru: 'Информация о приложении перенесена на отдельную страницу.',
-            en: 'Application information has been moved to a separate page.',
+            ru: 'Администраторам доступно создание, редактирование и удаление типов неисправностей.',
+            en: 'Administrators can create, edit, and delete malfunction types.',
           },
         },
 
         {
           text: {
-            ru: 'Добавлено отображение версии приложения и сведений о подписке.',
-            en: 'Added application version and subscription information.',
+            ru: 'Для каждого типа можно указать название, описание и уровень важности.',
+            en: 'A name, description, and importance level can be specified for each type.',
+          },
+        },
+      ],
+    },
+
+    {
+      title: {
+        ru: 'Добавлен виджет «Неисправности»',
+        en: 'Added the Malfunctions widget',
+      },
+
+      details: [
+        {
+          text: {
+            ru: 'На главную страницу добавлен виджет со списком неисправностей.',
+            en: 'A widget with a list of malfunctions has been added to the home page.',
+          },
+
+          image: malfunctionWidgetImage,
+
+          imageAlt: {
+            ru: 'Добавление виджета «Неисправности»',
+            en: 'Adding the Malfunctions widget',
           },
         },
 
         {
           text: {
-            ru: 'Добавлены ссылки на сайты продукта и разработчика.',
-            en: 'Added links to the product and developer websites.',
+            ru: 'В виджете отображаются название, описание, уровень важности, состояние и дата обнаружения неисправности.',
+            en: 'The widget displays the malfunction name, description, importance level, status, and detection date.',
+          },
+        },
+
+        {
+          text: {
+            ru: 'Из виджета можно перейти к выбранной неисправности в карточке оборудования.',
+            en: 'A selected malfunction can be opened directly from the widget in the equipment details.',
+          },
+        },
+      ],
+    },
+
+    {
+      title: {
+        ru: 'Добавлена поддержка русского и английского языков',
+        en: 'Added Russian and English language support',
+      },
+
+      details: [
+        {
+          text: {
+            ru: 'В настройках приложения можно выбрать русский, английский или системный язык.',
+            en: 'Russian, English, or the system language can be selected in the application settings.',
+          },
+        },
+
+        {
+          text: {
+            ru: 'Форматы дат, времени и чисел автоматически изменяются в соответствии с выбранным языком.',
+            en: 'Date, time, and number formats are automatically adjusted to the selected language.',
+          },
+        },
+      ],
+    },
+
+    {
+      title: {
+        ru: 'Улучшена работа с архивом',
+        en: 'Improved archive functionality',
+      },
+
+      details: [
+        {
+          text: {
+            ru: 'Обновлён выбор периода и времени при просмотре архивных данных.',
+            en: 'Period and time selection for viewing archived data has been updated.',
+          },
+
+          image: calendarImage,
+
+          imageAlt: {
+            ru: 'Обновлённый календарь выбора периода',
+            en: 'Updated period selection calendar',
+          },
+        },
+
+        {
+          text: {
+            ru: 'Улучшена настройка PDF-отчётов: можно указать заголовок, имя файла, период и состав отображаемых параметров.',
+            en: 'PDF report settings have been improved with options for the title, file name, period, and displayed parameters.',
           },
         },
       ],
@@ -89,8 +189,8 @@ export const APP_RELEASE = Object.freeze({
       details: [
         {
           text: {
-            ru: 'Исправлены обнаруженные ошибки и улучшена стабильность работы приложения.',
-            en: 'Fixed known issues and improved application stability.',
+            ru: 'Исправлены обнаруженные ошибки, улучшена обработка сообщений об ошибках и повышена стабильность работы приложения.',
+            en: 'Known issues were fixed, error handling was improved, and application stability was increased.',
           },
         },
       ],
