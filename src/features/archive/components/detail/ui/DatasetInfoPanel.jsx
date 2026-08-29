@@ -2,8 +2,8 @@ import { useEffect, useRef } from 'react'
 import 'Legacy/prototypeExtensions.js'
 import UIArchiveSettings from 'UI/archive/ArchiveSettings/index.js'
 import Preferences from 'Lib/preferences/index.js'
-import archiveParentIcon from '../../../../../assets/img/svg/arhive-parent.png'
-import archiveChildIcon from '../../../../../assets/img/svg/archive-child.png'
+import archiveParentIcon from '../../../../../assets/archive/tree-root.png'
+import archiveChildIcon from '../../../../../assets/archive/tree-item.png'
 
 export default function DatasetInfoPanel({ dataset, onUpdate, onResizeStart }) {
   const hostRef = useRef(null)

@@ -113,7 +113,7 @@ export default function DashboardGrid({
           margin={GRID_CONFIG.margin}
           containerPadding={GRID_CONFIG.containerPadding}
           rows={backgroundRows}
-          color="var(--color-surface-hover)"
+          color="var(--color-surface)"
           borderRadius={8}
         />
       )}

@@ -1,4 +1,4 @@
-import logo from '../../../assets/img/logo.png'
+import logo from '../../../assets/global/logo.png'
 import './mobileNotice.css'
 
 export default function MobileNotice() {

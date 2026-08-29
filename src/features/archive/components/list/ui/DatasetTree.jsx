@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
-import strokeBackIcon from '../../../../../assets/img/svg/stroke-back.svg'
-import archiveParentIcon from '../../../../../assets/img/svg/arhive-parent.png'
-import archiveChildIcon from '../../../../../assets/img/svg/archive-child.png'
+import strokeBackIcon from '../../../../../assets/global/back.svg'
+import archiveParentIcon from '../../../../../assets/archive/tree-root.png'
+import archiveChildIcon from '../../../../../assets/archive/tree-item.png'
 import DatasetTreeModel from '../model/DatasetTreeModel'
 
 export default function DatasetTree({

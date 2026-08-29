@@ -1,4 +1,4 @@
-import loadingIcon from '../../../assets/img/svg/rolling-splash-2.svg'
+import loadingIcon from '../../../assets/global/loader.svg'
 import './loader.css'
 
 export default function Loader({ className = '' }) {

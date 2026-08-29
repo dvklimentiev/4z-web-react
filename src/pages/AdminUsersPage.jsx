@@ -12,8 +12,8 @@ import {
 } from '../features/admin-users/api/adminUsersApi'
 import './adminUsersPage.css'
 import { findAdminOrganizations } from '../features/admin-organizations/api/adminOrganizationsApi'
-import eyeIcon from '../assets/img/svg/eye.svg'
-import eyeClosedIcon from '../assets/img/svg/eye-closed.svg'
+import eyeIcon from '../assets/global/eye.svg'
+import eyeClosedIcon from '../assets/global/eye-closed.svg'
 
 function isUserBlocked(user) {
   if (user?.enabled != null) {

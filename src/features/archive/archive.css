@@ -121,9 +121,16 @@
 }
 
 .archive-empty-state {
-  display: grid;
-  place-items: center;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
   color: var(--color-text-muted);
+}
+
+.archive-empty-state img {
+  width: 200px;
 }
 
 .archive-empty-state p {
@@ -711,7 +718,7 @@
   height: 16px;
   margin-left: 5px;
   border: 0;
-  background: url('/img/general/icon-window.png') center / 14px 14px no-repeat;
+  background: url('../../assets/global/window.png') center / 14px 14px no-repeat;
 }
 
 .dataset-top-bar .grv_dialog-menu__button.__menu {
@@ -719,7 +726,7 @@
   height: 16px;
   margin-left: 5px;
   border: 0;
-  background: url('/img/general/icon-dots.png') center / 4px 14px no-repeat;
+  background: url('../../assets/global/menu-dots.png') center / 4px 14px no-repeat;
 }
 
 .dataset-top-bar .grv_dialog-menu--options {
@@ -730,9 +737,25 @@
   color: var(--color-text-muted);
 }
 
-.dataset-filters__export {
+.dataset-filters__report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-left: auto;
+}
+
+.dataset-filters__report-actions button {
   font-weight: 600;
+}
+
+.dataset-filters button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.dataset-filters button:disabled:hover {
+  background: var(--color-surface);
+  color: var(--color-text);
 }
 
 .dataset-filters__page {

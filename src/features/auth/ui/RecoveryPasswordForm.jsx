@@ -4,7 +4,7 @@ import {
   setRecoveredPassword,
 } from '../api/accountAccessApi'
 import Loader from '../../../shared/ui/loader/Loader'
-import backIcon from '../../../assets/img/svg/stroke-back.svg'
+import backIcon from '../../../assets/global/back.svg'
 
 export default function RecoveryPasswordForm({ onBack, onSuccess }) {
   const [step, setStep] = useState(1)

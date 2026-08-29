@@ -58,6 +58,7 @@ export default class NavigationDrawerManager {
       new NavigationDrawerItem({
         label: 'О приложении',
         action: 'about',
+        path: '/about',
       }),
       new NavigationDrawerItem({
         label: 'Выйти',

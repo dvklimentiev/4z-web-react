@@ -28,6 +28,12 @@ export class NavigationDrawerPresenter {
       return
     }
 
+    if (typeof item.path === 'string' && item.path) {
+      this.navigate(item.path)
+      this.manager.close()
+      return
+    }
+
     this.onAction?.(item.action)
     this.manager.close()
   }

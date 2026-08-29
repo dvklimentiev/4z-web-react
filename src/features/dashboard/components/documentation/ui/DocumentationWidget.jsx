@@ -1,4 +1,5 @@
 import useDocumentationWidget from './useDocumentationWidget'
+import documentationSprite from '../../../../../assets/dashboard/documentation-sprite.svg'
 import './documentationWidget.css'
 
 export default function DocumentationWidget({ settings }) {
@@ -37,7 +38,7 @@ export default function DocumentationWidget({ settings }) {
                     aria-hidden="true"
                     focusable="false"
                   >
-                    <use href="/icons.svg#documentation-icon" />
+                    <use href={`${documentationSprite}#documentation-icon`} />
                   </svg>
 
                   <span className="documentation-widget__link-content">

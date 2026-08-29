@@ -1,8 +1,8 @@
 import { useMemo } from 'react'
 import EquipmentTreeModel from '../model/EquipmentTreeModel'
-import strokeBackIcon from '../../../../../assets/img/svg/stroke-back.svg'
-import equipmentTreeIcon from '../../../../../assets/img/svg/equipment-icon-tree.png'
-import sensorTreeIcon from '../../../../../assets/img/svg/sensor-icon-tree.png'
+import strokeBackIcon from '../../../../../assets/global/back.svg'
+import equipmentTreeIcon from '../../../../../assets/equipments/tree-equipment.png'
+import sensorTreeIcon from '../../../../../assets/equipments/tree-sensor.png'
 
 export default function EquipmentTree({
   items,

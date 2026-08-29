@@ -12,6 +12,7 @@ export const defaultSettings = {
   notice: false,
   noticeaccept: true,
   togreet: false,
+  dismissedUpdateVersion: null,
   hotKeySchemeCreate: 'KeyN',
   hotKeySchemeEdit: 'KeyE',
   hotKeySchemePrev: 'ArrowUp',

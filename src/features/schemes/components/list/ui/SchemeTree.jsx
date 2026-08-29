@@ -1,8 +1,8 @@
 import { useMemo } from 'react'
 import SchemeTreeModel from '../model/SchemeTreeModel'
-import strokeBackIcon from '../../../../../assets/img/svg/stroke-back.svg'
-import equipmentSchemesTreeIcon from '../../../../../assets/img/svg/equipmentSchemes-icon-tree.png'
-import schemesTreeIcon from '../../../../../assets/img/svg/schemes-icon-tree.png'
+import strokeBackIcon from '../../../../../assets/global/back.svg'
+import equipmentSchemesTreeIcon from '../../../../../assets/schemes/tree-root.png'
+import schemesTreeIcon from '../../../../../assets/schemes/tree-item.png'
 
 export default function SchemeTree({
   items,

@@ -10,6 +10,7 @@ import ArchivePage from '../pages/ArchivePage'
 import UsersPage from '../pages/UsersPage'
 import SettingsPage from '../pages/SettingsPage'
 import EquipmentsPage from '../pages/EquipmentsPage'
+import AboutPage from '../pages/AboutPage'
 
 // import WebRtcCallerPage from '../pages/WebRtcCallerPage'
 // import WebRtcCalleePage from '../pages/WebRtcCalleePage'
@@ -131,6 +132,10 @@ export const router = createBrowserRouter([
           {
             path: 'settings',
             element: <SettingsPage />,
+          },
+          {
+            path: 'about',
+            element: <AboutPage />,
           },
         ],
       },

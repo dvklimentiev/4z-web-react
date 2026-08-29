@@ -15,7 +15,9 @@ export default function DatasetDetailContent({
     <>
       <DatasetFilters
         filter={filter}
+        hasReportSettings={Boolean(state.reportSettings)}
         isExporting={state.isExporting}
+        canExportReport={Boolean(state.reportSettings)}
         onStartChange={(part, value) =>
           presenter.changeFilterStart(part, value)
         }
@@ -26,7 +28,8 @@ export default function DatasetDetailContent({
         onApply={() => presenter.applyProxy()}
         onPrevPage={() => presenter.changePage(filter.page - 1)}
         onNextPage={() => presenter.changePage(filter.page + 1)}
-        onExport={() => presenter.exportValues()}
+        onConfigureReport={() => presenter.openReportSettings()}
+        onExportReport={() => presenter.exportValues()}
       />
 
       {state.isValuesLoading && <Loader />}

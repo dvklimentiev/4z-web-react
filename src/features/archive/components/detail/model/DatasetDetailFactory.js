@@ -5,6 +5,7 @@ import DatasetFilterModel from './DatasetFilterModel'
 import DatasetParametersModel from './DatasetParametersModel'
 import DatasetPDFExporter from '../../report/DatasetPDFExporter'
 import DatasetPDFReportBuilder from '../../report/model/DatasetPDFReportBuilder'
+import DatasetReportExportModel from '../../report/model/DatasetReportExportModel'
 
 export default class DatasetDetailFactory {
   static create({ dataset, archiveManager, onDatasetChange = null } = {}) {
@@ -27,6 +28,10 @@ export default class DatasetDetailFactory {
       reportBuilder,
     })
 
+    const exportModel = new DatasetReportExportModel({
+      archiveManager,
+    })
+
     const presenter = new DatasetDetailPresenter({
       manager,
       archiveManager,
@@ -35,6 +40,7 @@ export default class DatasetDetailFactory {
       exporter,
       storage,
       onDatasetChange,
+      exportModel,
     })
 
     return {
@@ -45,6 +51,7 @@ export default class DatasetDetailFactory {
       reportBuilder,
       exporter,
       storage,
+      exportModel,
     }
   }
 }

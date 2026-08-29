@@ -1,0 +1,213 @@
+.dataset-report-settings {
+  display: grid;
+  max-height: calc(100vh - 160px);
+  gap: 16px;
+  overflow: hidden;
+  color: var(--color-text);
+  text-align: left;
+}
+
+.dataset-report-settings,
+.dataset-report-settings * {
+  box-sizing: border-box;
+}
+
+.dataset-report-settings__field {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+}
+
+.dataset-report-settings__field > span,
+.dataset-report-parameter__name > span {
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.dataset-report-settings input[type='text'],
+.dataset-report-settings input[type='datetime-local'] {
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 6px;
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.dataset-report-settings input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px
+    color-mix(in srgb, var(--color-primary) 14%, transparent);
+}
+
+.dataset-report-settings input[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+.dataset-report-settings input:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.dataset-report-settings__period {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.dataset-report-settings__parameters {
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 14px;
+  overflow: hidden;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 8px;
+}
+
+.dataset-report-settings__parameters legend {
+  padding: 0 6px;
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.dataset-report-settings__parameter-list {
+  display: grid;
+  max-height: 280px;
+  gap: 8px;
+  padding-right: 4px;
+  overflow-y: auto;
+}
+
+.dataset-report-parameter {
+  display: grid;
+  grid-template-columns:
+    minmax(170px, 0.8fr)
+    minmax(220px, 1.2fr);
+  gap: 12px;
+  padding: 10px;
+  align-items: center;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 7px;
+  background: var(--color-surface-muted);
+}
+
+.dataset-report-parameter--excluded {
+  opacity: 0.65;
+}
+
+.dataset-report-parameter__selector {
+  display: flex;
+  min-width: 0;
+  gap: 8px;
+  align-items: center;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.dataset-report-parameter__selector input {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--color-primary);
+}
+
+.dataset-report-parameter__selector span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dataset-report-parameter__name {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+
+.dataset-report-settings__field-error {
+  color: var(--color-danger);
+  font-size: 12px;
+}
+
+.dataset-report-settings__empty {
+  margin: 0;
+  padding: 18px;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.dataset-report-settings__error {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--color-danger) 35%, transparent);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--color-danger) 8%, transparent);
+  color: var(--color-danger);
+}
+
+.dataset-report-settings__actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.dataset-report-settings__actions button {
+  min-width: 130px;
+  min-height: 38px;
+  padding: 8px 16px;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 7px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dataset-report-settings__actions button[type='submit'] {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.dataset-report-settings__actions button:hover:not(:disabled) {
+  border-color: var(--color-primary);
+}
+
+.dataset-report-settings__actions button[type='submit']:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+
+.dataset-report-settings__actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 700px) {
+  .dataset-report-settings {
+    max-height: calc(100vh - 100px);
+  }
+
+  .dataset-report-settings__period,
+  .dataset-report-parameter {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dataset-report-settings__parameter-list {
+    max-height: 220px;
+  }
+
+  .dataset-report-settings__actions {
+    flex-direction: column-reverse;
+  }
+
+  .dataset-report-settings__actions button {
+    width: 100%;
+  }
+}

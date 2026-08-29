@@ -6,6 +6,7 @@ import {
 } from '../model/settingsStorage'
 import './settings.css'
 import { formatHotkey } from '../../../shared/lib/hotkeys'
+import { APP_RELEASE } from '../../../shared/config/appRelease'
 
 const switches = [
   ['currentinterrupt', 'Закрывать текущий диалог, если посетитель ушел'],
@@ -129,6 +130,21 @@ export default function ApplicationSettingsModal({ onClose }) {
               <span>{label}</span>
             </label>
           ))}
+
+          <label className="application-settings__switch">
+            <input
+              type="checkbox"
+              checked={settings.dismissedUpdateVersion === APP_RELEASE.id}
+              onChange={(event) =>
+                updateSetting(
+                  'dismissedUpdateVersion',
+                  event.target.checked ? APP_RELEASE.id : null,
+                )
+              }
+            />
+
+            <span>Не показывать окно об обновлении {APP_RELEASE.version}</span>
+          </label>
         </fieldset>
 
         <fieldset>

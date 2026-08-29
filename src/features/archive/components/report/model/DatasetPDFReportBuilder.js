@@ -1,5 +1,3 @@
-const MAX_REPORT_ROWS = 100
-
 const LEVEL_NAMES = {
   0: 'Текущие данные',
   1: 'История',
@@ -45,7 +43,18 @@ function formatValue(value) {
   return String(value)
 }
 
-function createParameters(proxy) {
+function createParameters(proxy, reportSettings) {
+  const configuredParameters = Array.isArray(reportSettings?.parameters)
+    ? reportSettings.parameters
+    : []
+
+  if (configuredParameters.length) {
+    return configuredParameters.map((parameter) => ({
+      id: parameter.id,
+      name: parameter.name || `Параметр ${parameter.id}`,
+    }))
+  }
+
   const ids = Array.isArray(proxy?.ids) ? proxy.ids : []
   const names = Array.isArray(proxy?.names) ? proxy.names : []
 
@@ -56,7 +65,13 @@ function createParameters(proxy) {
 }
 
 export default class DatasetPDFReportBuilder {
-  build({ dataset, proxy, rows = [] } = {}) {
+  build({
+    dataset,
+    proxy,
+    rows = [],
+    settings: reportSettings = null,
+    wasTruncated = false,
+  } = {}) {
     if (!dataset) {
       throw new Error('Dataset is required for PDF report.')
     }
@@ -65,17 +80,21 @@ export default class DatasetPDFReportBuilder {
       throw new Error('Dataset proxy is required for PDF report.')
     }
 
-    const parameters = createParameters(proxy)
+    const parameters = createParameters(proxy, reportSettings)
     const sourceRows = Array.isArray(rows) ? rows : []
 
-    const reportRows = sourceRows.slice(0, MAX_REPORT_ROWS).map((row) => ({
+    const reportRows = sourceRows.map((row) => ({
       time: formatDate(row?.time),
 
       values: parameters.map((parameter) => formatValue(row?.[parameter.id])),
     }))
 
     return {
-      title: 'Отчёт по аналитическим данным',
+      title:
+        typeof reportSettings?.reportTitle === 'string' &&
+        reportSettings.reportTitle.trim()
+          ? reportSettings.reportTitle.trim()
+          : 'Отчёт по аналитическим данным',
 
       dataset: {
         id: dataset.id,
@@ -84,8 +103,9 @@ export default class DatasetPDFReportBuilder {
       },
 
       period: {
-        start: formatDate(proxy.dateStart),
-        finish: formatDate(proxy.dateFinish),
+        start: formatDate(reportSettings?.dateStart ?? proxy.dateStart),
+
+        finish: formatDate(reportSettings?.dateFinish ?? proxy.dateFinish),
       },
 
       settings: {
@@ -98,12 +118,15 @@ export default class DatasetPDFReportBuilder {
           proxy.frequency === null || proxy.frequency === undefined
             ? '—'
             : String(proxy.frequency),
-
-        page: Math.max(0, Math.trunc(Number(proxy.page) || 0)) + 1,
       },
 
       parameters,
       rows: reportRows,
+
+      summary: {
+        rowCount: reportRows.length,
+        wasTruncated: Boolean(wasTruncated),
+      },
 
       generatedAt: formatDate(new Date()),
       hasData: reportRows.length > 0,
