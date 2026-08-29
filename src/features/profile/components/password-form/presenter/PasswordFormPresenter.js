@@ -1,7 +1,3 @@
-function getErrorMessage(error, fallback) {
-  return error instanceof Error ? error.message : fallback
-}
-
 export default class PasswordFormPresenter {
   constructor({ manager, profileManager, userId, onSuccess, onResult } = {}) {
     if (
@@ -61,7 +57,7 @@ export default class PasswordFormPresenter {
     if (!state.password) {
       this.onResult?.({
         type: 'error',
-        message: 'Введите новый пароль.',
+        code: 'passwordRequired',
       })
 
       return false
@@ -70,7 +66,7 @@ export default class PasswordFormPresenter {
     if (state.password !== state.repeatedPassword) {
       this.onResult?.({
         type: 'error',
-        message: 'Пароли не совпадают.',
+        code: 'passwordMismatch',
       })
 
       return false
@@ -94,7 +90,8 @@ export default class PasswordFormPresenter {
 
       this.onResult?.({
         type: 'error',
-        message: getErrorMessage(error, 'Не удалось изменить пароль.'),
+        code: typeof error?.code === 'string' ? error.code : 'passwordSave',
+        message: error instanceof Error ? error.message : '',
       })
 
       return false

@@ -19,9 +19,7 @@ function query(connector, type, data, options = {}) {
       }
 
       if (!response || response.error) {
-        reject(
-          new Error(response?.error?.message || 'Не удалось выполнить запрос'),
-        )
+        reject(new Error(response?.error?.message || ''))
         return
       }
 
@@ -67,6 +65,19 @@ export default class EquipmentsRemoteAPI {
       sort: null,
       page: 0,
     })
+  }
+
+  getSensorParameters(id) {
+    return query(
+      this.connector,
+      'sensors.parameters.get',
+      {
+        id: Number(id),
+      },
+      {
+        emptyAsArray: true,
+      },
+    )
   }
 
   getEquipmentParameters(id) {

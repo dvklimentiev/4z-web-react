@@ -21,3 +21,22 @@ export function getAuthUserId(authData) {
     null
   )
 }
+
+export function getAuthUnitName(authData) {
+  const unit = authData?.unit
+  const user = authData?.user
+  const userUnit = user?.unit
+
+  const name =
+    unit?.name ??
+    unit?.units_name ??
+    user?.unitName ??
+    user?.units_name ??
+    userUnit?.name ??
+    userUnit?.units_name ??
+    authData?.raw?.unit?.name ??
+    authData?.raw?.user?.units_name ??
+    ''
+
+  return typeof name === 'string' ? name.trim() : ''
+}

@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { useTranslation } from '../../../../../shared/lib/localization'
 
 export default function DatasetReportParameterRow({
   parameter,
@@ -6,6 +7,7 @@ export default function DatasetReportParameterRow({
   onIncludedChange,
   onDisplayNameChange,
 }) {
+  const { t } = useTranslation()
   const checkboxId = useId()
   const nameInputId = useId()
 
@@ -14,7 +16,9 @@ export default function DatasetReportParameterRow({
   const originalName =
     typeof parameter?.originalName === 'string' && parameter.originalName.trim()
       ? parameter.originalName
-      : `Параметр ${parameterId ?? '—'}`
+      : t('archive.parameters.defaultName', {
+          id: parameterId ?? '—',
+        })
 
   const displayName =
     typeof parameter?.displayName === 'string' ? parameter.displayName : ''
@@ -47,7 +51,7 @@ export default function DatasetReportParameterRow({
       </label>
 
       <label className="dataset-report-parameter__name" htmlFor={nameInputId}>
-        <span>Название в отчёте</span>
+        <span>{t('archive.reportSettings.fields.displayName')}</span>
 
         <input
           id={nameInputId}

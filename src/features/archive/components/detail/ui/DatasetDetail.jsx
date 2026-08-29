@@ -8,6 +8,14 @@ import DatasetTopBar from './DatasetTopBar'
 import useDatasetDetail from './useDatasetDetail'
 import useDatasetInfoResize from './useDatasetInfoResize'
 import useDatasetParameterPicker from './useDatasetParameterPicker'
+import { useTranslation } from '../../../../../shared/lib/localization'
+
+const EXPORT_ERROR_KEYS = {
+  settingsRequired: 'archive.report.errors.settingsRequired',
+  invalidSettings: 'archive.report.errors.invalidSettings',
+  invalidData: 'archive.report.errors.invalidData',
+  build: 'archive.report.errors.build',
+}
 
 export default function DatasetDetail({
   dataset,
@@ -19,6 +27,7 @@ export default function DatasetDetail({
   onUpdate,
   onDatasetChange,
 }) {
+  const { t } = useTranslation()
   const detailRef = useRef(null)
 
   const { state, presenter } = useDatasetDetail({
@@ -26,6 +35,11 @@ export default function DatasetDetail({
     archiveManager,
     onDatasetChange,
   })
+
+  const exportErrorText = state.exportError
+    ? state.exportError.message ||
+      t(EXPORT_ERROR_KEYS[state.exportError.code] || EXPORT_ERROR_KEYS.build)
+    : ''
 
   useDatasetInfoResize({
     detailRef,
@@ -95,7 +109,7 @@ export default function DatasetDetail({
 
       <Modal
         isOpen={Boolean(state.exportError)}
-        title="Не удалось сформировать PDF"
+        title={t('archive.report.errorTitle')}
         onClose={() => presenter.clearExportError()}
       >
         <div className="archive-export-notice">
@@ -105,7 +119,7 @@ export default function DatasetDetail({
             alt=""
           />
 
-          <p>{state.exportError}</p>
+          <p>{exportErrorText}</p>
         </div>
       </Modal>
     </>

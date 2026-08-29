@@ -8,12 +8,25 @@ import EquipmentsRemoteAPI from '../../../model/remoteAPI'
 import EquipmentsSidebar from '../../list/ui/EquipmentsSidebar'
 import EquipmentsExplorerManager from '../model/EquipmentsExplorerManager'
 import EquipmentsExplorerPresenter from '../presenter/EquipmentsExplorerPresenter'
+import EquipmentsExplorerStorage from '../model/EquipmentsExplorerStorage'
+import { useTranslation } from '../../../../../shared/lib/localization'
 import '../../../ui/equipments.css'
 
-export default function EquipmentsExplorer({ unitId, userId }) {
+export default function EquipmentsExplorer({
+  unitId,
+  unitName,
+  userId,
+  isAdmin,
+  initialPartId = null,
+  initialMalfunctionId = null,
+}) {
+  const { t } = useTranslation()
+
   const pageRef = useRef(null)
 
   const manager = useMemo(() => new EquipmentsExplorerManager(), [])
+
+  const storage = useMemo(() => new EquipmentsExplorerStorage(), [])
 
   const equipmentsManager = useMemo(
     () => new EquipmentsManager(new EquipmentsRemoteAPI(ajwsx)),
@@ -27,15 +40,25 @@ export default function EquipmentsExplorer({ unitId, userId }) {
         equipmentsManager,
         unitId,
         userId,
-        storage: window.localStorage,
+        storage,
+        initialPartId,
       }),
-    [manager, equipmentsManager, unitId, userId],
+    [manager, equipmentsManager, storage, unitId, userId, initialPartId],
   )
 
   const state = useSyncExternalStore(
     (listener) => manager.subscribe(listener),
     () => manager.getState(),
   )
+
+  const detailErrorKeys = {
+    invalidItem: 'equipment.errors.invalidItem',
+    detailLoad: 'equipment.errors.detailLoad',
+  }
+
+  const detailErrorText =
+    state.detailError?.message ||
+    t(detailErrorKeys[state.detailError?.code] || 'equipment.errors.detailLoad')
 
   useEffect(() => {
     presenter.initialize()
@@ -95,15 +118,21 @@ export default function EquipmentsExplorer({ unitId, userId }) {
       {state.isDetailLoading && <Loader className="equipment-detail-state" />}
 
       {!state.isDetailLoading && state.detailError && (
-        <p className="equipment-detail-state">{state.detailError}</p>
+        <p className="equipment-detail-state">{detailErrorText}</p>
       )}
 
       {!state.isDetailLoading && !state.detailError && state.detail && (
         <EquipmentDetail
-          key={`${state.selected?.type}:${state.detail.id}`}
+          key={`${state.selected?.type}:${state.detail.id}:${initialMalfunctionId ?? ''}`}
           data={state.detail}
           type={state.selected?.type}
+          unitId={unitId}
+          unitName={unitName}
+          initialTab={initialMalfunctionId ? 'malfunctions' : null}
+          initialMalfunctionId={initialMalfunctionId}
           onClose={() => presenter.closeDetail()}
+          equipmentsManager={equipmentsManager}
+          isAdmin={isAdmin}
         />
       )}
 

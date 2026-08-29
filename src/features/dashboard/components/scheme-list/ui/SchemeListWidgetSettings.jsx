@@ -1,8 +1,18 @@
 import useSchemeListSettingsEditor from './useSchemeListSettingsEditor'
 import './schemeListWidgetSettings.css'
+import { useTranslation } from '../../../../../shared/lib/localization'
 
 export default function SchemeListWidgetSettings({ presenter }) {
+  const { t } = useTranslation()
   const { state, visibleItems } = useSchemeListSettingsEditor(presenter)
+
+  const errorText =
+    state.error?.message ||
+    t(
+      state.error?.code === 'unitRequired'
+        ? 'dashboard.schemeList.errors.unitRequired'
+        : 'dashboard.schemeList.errors.load',
+    )
 
   return (
     <div className="scheme-list-settings">
@@ -11,37 +21,43 @@ export default function SchemeListWidgetSettings({ presenter }) {
           type="search"
           className="scheme-list-settings__search"
           value={state.search}
-          placeholder="Поиск схем"
-          aria-label="Поиск схем"
+          placeholder={t('dashboard.schemeList.search')}
+          aria-label={t('dashboard.schemeList.search')}
           disabled={state.isLoading}
           onChange={(event) => presenter.changeSearch(event.target.value)}
         />
 
         <span className="scheme-list-settings__count">
-          Выбрано: {state.selectedIds.length}
+          {t('dashboard.schemeList.selected', {
+            count: state.selectedIds.length,
+          })}
         </span>
       </div>
 
       {state.isLoading && (
-        <p className="scheme-list-settings__status">Загрузка схем...</p>
+        <p className="scheme-list-settings__status">
+          {t('dashboard.schemeList.loading')}
+        </p>
       )}
 
       {!state.isLoading && state.error && (
         <div className="scheme-list-settings__status">
-          <p>{state.error}</p>
+          <p>{errorText}</p>
 
           <button
             type="button"
             className="scheme-list-settings__retry"
             onClick={() => presenter.load()}
           >
-            Повторить
+            {t('common.actions.retry')}
           </button>
         </div>
       )}
 
       {!state.isLoading && !state.error && visibleItems.length === 0 && (
-        <p className="scheme-list-settings__status">Схемы не найдены</p>
+        <p className="scheme-list-settings__status">
+          {t('dashboard.schemeList.notFound')}
+        </p>
       )}
 
       {!state.isLoading && !state.error && visibleItems.length > 0 && (

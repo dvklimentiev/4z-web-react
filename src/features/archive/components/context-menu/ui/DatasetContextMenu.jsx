@@ -1,25 +1,27 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
+import { useTranslation } from '../../../../../shared/lib/localization'
 
 const MENU_ITEMS = [
   {
     action: 'create',
-    label: 'Новый набор данных',
+    labelKey: 'archive.contextMenu.create',
   },
   {
     action: 'edit',
-    label: 'Редактировать',
+    labelKey: 'archive.contextMenu.edit',
   },
   {
     separator: true,
   },
   {
     action: 'remove',
-    label: 'Удалить',
+    labelKey: 'archive.contextMenu.remove',
   },
 ]
 
 export default function DatasetContextMenu({ menu, onAction, onClose }) {
+  const { t } = useTranslation()
   const menuRef = useRef(null)
 
   const visibleItems =
@@ -90,7 +92,7 @@ export default function DatasetContextMenu({ menu, onAction, onClose }) {
                 onClick={() => onAction(item.action, menu.item)}
               >
                 <span className="__list-item--feed">
-                  <span className="__list-item--cell">{item.label}</span>
+                  <span className="__list-item--cell">{t(item.labelKey)}</span>
                 </span>
               </button>
             ),

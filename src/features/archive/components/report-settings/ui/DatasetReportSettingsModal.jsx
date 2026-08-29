@@ -2,6 +2,7 @@ import { useId } from 'react'
 import Modal from '../../../../../shared/ui/modal/Modal'
 import DatasetReportParameterRow from './DatasetReportParameterRow'
 import useDatasetReportSettings from './useDatasetReportSettings'
+import { useTranslation } from '../../../../../shared/lib/localization'
 import './datasetReportSettings.css'
 
 function FieldError({ id, message }) {
@@ -16,6 +17,27 @@ function FieldError({ id, message }) {
   )
 }
 
+function getValidationErrorText(t, error) {
+  if (!error) {
+    return ''
+  }
+
+  if (typeof error === 'string') {
+    return error
+  }
+
+  if (typeof error.code !== 'string' || !error.code) {
+    return ''
+  }
+
+  return t(`archive.reportSettings.validation.${error.code}`, error.parameters)
+}
+
+const ERROR_KEYS = {
+  invalidState: 'archive.reportSettings.errors.invalidState',
+  save: 'archive.reportSettings.errors.save',
+}
+
 export default function DatasetReportSettingsModal({
   isOpen,
   dataset,
@@ -24,6 +46,7 @@ export default function DatasetReportSettingsModal({
   onClose,
   onSave,
 }) {
+  const { t } = useTranslation()
   const reportTitleId = useId()
   const reportTitleErrorId = useId()
 
@@ -45,6 +68,29 @@ export default function DatasetReportSettingsModal({
     onSave,
   })
 
+  const reportTitleError = getValidationErrorText(
+    t,
+    state.fieldErrors.reportTitle,
+  )
+
+  const fileNameError = getValidationErrorText(t, state.fieldErrors.fileName)
+
+  const dateStartError = getValidationErrorText(t, state.fieldErrors.dateStart)
+
+  const dateFinishError = getValidationErrorText(
+    t,
+    state.fieldErrors.dateFinish,
+  )
+
+  const parametersError = getValidationErrorText(
+    t,
+    state.fieldErrors.parameters,
+  )
+
+  const errorText = state.error
+    ? state.error.message || t(ERROR_KEYS[state.error.code] || ERROR_KEYS.save)
+    : ''
+
   function handleClose() {
     if (!state.isSaving) {
       onClose?.()
@@ -59,7 +105,7 @@ export default function DatasetReportSettingsModal({
   return (
     <Modal
       isOpen={isOpen}
-      title="Настройка отчёта"
+      title={t('archive.reportSettings.title')}
       size="lg"
       showDefaultAction={false}
       onClose={handleClose}
@@ -73,47 +119,37 @@ export default function DatasetReportSettingsModal({
           className="dataset-report-settings__field"
           htmlFor={reportTitleId}
         >
-          <span>Название отчёта</span>
+          <span>{t('archive.reportSettings.fields.reportTitle')}</span>
 
           <input
             id={reportTitleId}
             type="text"
             value={state.reportTitle}
             disabled={state.isSaving}
-            aria-invalid={Boolean(state.fieldErrors.reportTitle)}
-            aria-describedby={
-              state.fieldErrors.reportTitle ? reportTitleErrorId : undefined
-            }
+            aria-invalid={Boolean(reportTitleError)}
+            aria-describedby={reportTitleError ? reportTitleErrorId : undefined}
             onChange={(event) =>
               presenter.changeReportTitle(event.target.value)
             }
           />
 
-          <FieldError
-            id={reportTitleErrorId}
-            message={state.fieldErrors.reportTitle}
-          />
+          <FieldError id={reportTitleErrorId} message={reportTitleError} />
         </label>
 
         <label className="dataset-report-settings__field" htmlFor={fileNameId}>
-          <span>Имя PDF-файла</span>
+          <span>{t('archive.reportSettings.fields.fileName')}</span>
 
           <input
             id={fileNameId}
             type="text"
             value={state.fileName}
             disabled={state.isSaving}
-            aria-invalid={Boolean(state.fieldErrors.fileName)}
-            aria-describedby={
-              state.fieldErrors.fileName ? fileNameErrorId : undefined
-            }
+            aria-invalid={Boolean(fileNameError)}
+            aria-describedby={fileNameError ? fileNameErrorId : undefined}
             onChange={(event) => presenter.changeFileName(event.target.value)}
           />
 
-          <FieldError
-            id={fileNameErrorId}
-            message={state.fieldErrors.fileName}
-          />
+          <FieldError id={fileNameErrorId} message={fileNameError} />
         </label>
 
         <div className="dataset-report-settings__period">
@@ -121,7 +157,7 @@ export default function DatasetReportSettingsModal({
             className="dataset-report-settings__field"
             htmlFor={dateStartId}
           >
-            <span>Начало периода</span>
+            <span>{t('archive.reportSettings.fields.dateStart')}</span>
 
             <input
               id={dateStartId}
@@ -129,26 +165,21 @@ export default function DatasetReportSettingsModal({
               step="1"
               value={state.dateStart}
               disabled={state.isSaving}
-              aria-invalid={Boolean(state.fieldErrors.dateStart)}
-              aria-describedby={
-                state.fieldErrors.dateStart ? dateStartErrorId : undefined
-              }
+              aria-invalid={Boolean(dateStartError)}
+              aria-describedby={dateStartError ? dateStartErrorId : undefined}
               onChange={(event) =>
                 presenter.changeDateStart(event.target.value)
               }
             />
 
-            <FieldError
-              id={dateStartErrorId}
-              message={state.fieldErrors.dateStart}
-            />
+            <FieldError id={dateStartErrorId} message={dateStartError} />
           </label>
 
           <label
             className="dataset-report-settings__field"
             htmlFor={dateFinishId}
           >
-            <span>Окончание периода</span>
+            <span>{t('archive.reportSettings.fields.dateFinish')}</span>
 
             <input
               id={dateFinishId}
@@ -156,30 +187,23 @@ export default function DatasetReportSettingsModal({
               step="1"
               value={state.dateFinish}
               disabled={state.isSaving}
-              aria-invalid={Boolean(state.fieldErrors.dateFinish)}
-              aria-describedby={
-                state.fieldErrors.dateFinish ? dateFinishErrorId : undefined
-              }
+              aria-invalid={Boolean(dateFinishError)}
+              aria-describedby={dateFinishError ? dateFinishErrorId : undefined}
               onChange={(event) =>
                 presenter.changeDateFinish(event.target.value)
               }
             />
 
-            <FieldError
-              id={dateFinishErrorId}
-              message={state.fieldErrors.dateFinish}
-            />
+            <FieldError id={dateFinishErrorId} message={dateFinishError} />
           </label>
         </div>
 
         <fieldset
           className="dataset-report-settings__parameters"
           disabled={state.isSaving}
-          aria-describedby={
-            state.fieldErrors.parameters ? parametersErrorId : undefined
-          }
+          aria-describedby={parametersError ? parametersErrorId : undefined}
         >
-          <legend>Параметры отчёта</legend>
+          <legend>{t('archive.reportSettings.parameters')}</legend>
 
           <div className="dataset-report-settings__parameter-list">
             {state.parameters.map((parameter, index) => (
@@ -198,30 +222,29 @@ export default function DatasetReportSettingsModal({
 
             {!state.parameters.length && (
               <p className="dataset-report-settings__empty">
-                В аналитике нет параметров, доступных для отчёта.
+                {t('archive.reportSettings.noParameters')}
               </p>
             )}
           </div>
 
-          <FieldError
-            id={parametersErrorId}
-            message={state.fieldErrors.parameters}
-          />
+          <FieldError id={parametersErrorId} message={parametersError} />
         </fieldset>
 
-        {state.error && (
+        {errorText && (
           <p className="dataset-report-settings__error" role="alert">
-            {state.error}
+            {errorText}
           </p>
         )}
 
         <div className="dataset-report-settings__actions">
           <button type="button" disabled={state.isSaving} onClick={handleClose}>
-            Отмена
+            {t('common.actions.cancel')}
           </button>
 
           <button type="submit" disabled={state.isSaving}>
-            {state.isSaving ? 'Сохранение…' : 'Сохранить настройки'}
+            {state.isSaving
+              ? t('common.status.saving')
+              : t('archive.reportSettings.save')}
           </button>
         </div>
       </form>

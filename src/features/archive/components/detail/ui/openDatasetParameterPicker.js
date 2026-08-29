@@ -5,6 +5,11 @@ import { ajwsx } from '../../../../../legacy/core/networkLayer/wss'
 import EquipmentsManager from '../../../../equipments/model/manager'
 import EquipmentsRemoteAPI from '../../../../equipments/model/remoteAPI'
 import EquipmentsFilter from '../../../../equipments/model/filter/EquipmentsFilter'
+import { translate } from '../../../../../shared/lib/localization'
+
+function t(key, parameters) {
+  return translate(Preferences.G_LOC, key, parameters)
+}
 
 const equipmentsManager = new EquipmentsManager(new EquipmentsRemoteAPI(ajwsx))
 
@@ -13,13 +18,15 @@ export function openDatasetParameterPicker({
   excludedIds = [],
   onSelect,
 }) {
-  Preferences.G_LOC = 'ru'
-
   const windowManager = new UIWindowManager(document.body)
-  const pickerWindow = windowManager.build('Выбор параметра', '', {
-    mode: 'FULL',
-    width: '800px',
-  })
+  const pickerWindow = windowManager.build(
+    t('archive.parameterPicker.title'),
+    '',
+    {
+      mode: 'FULL',
+      width: '800px',
+    },
+  )
   pickerWindow.element.classList.add('dataset-parameter-window')
 
   const picker = new UIParametersPicker()
@@ -58,13 +65,17 @@ export function openDatasetParameterPicker({
 
   picker.on('parameters.select', (parameter) => {
     if (excludedIds.includes(Number(parameter.parameterId))) {
-      window.alert('Этот параметр уже добавлен')
+      window.alert(t('archive.parameterPicker.alreadyAdded'))
       return
     }
 
     onSelect?.({
       id: Number(parameter.parameterId),
-      name: parameter.parameter || `Параметр ${parameter.parameterId}`,
+      name:
+        parameter.parameter ||
+        t('archive.parameters.defaultName', {
+          id: parameter.parameterId,
+        }),
     })
 
     pickerWindow.close()

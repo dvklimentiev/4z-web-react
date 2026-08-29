@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import Preferences from 'Lib/preferences/index.js'
+import { useTranslation } from '../../../../../shared/lib/localization'
 import UISchemeDetailTopMenu from 'Modules/schemaDetail/view/UISchemeDetailTopMenu.js'
 import 'UIKit/TopHeaderView/main.scss'
 
@@ -17,10 +17,24 @@ function getCurrentPage(scheme) {
   }
 }
 
-export default function SchemeTopBar({ scheme, onBack, onToggleInfo, onEdit, onZoomIn, onZoomOut }) {
+export default function SchemeTopBar({
+  scheme,
+  onBack,
+  onToggleInfo,
+  onEdit,
+  onZoomIn,
+  onZoomOut,
+}) {
+  const { locale } = useTranslation()
   const hostRef = useRef(null)
   const menuRef = useRef(null)
-  const callbacksRef = useRef({ onBack, onToggleInfo, onEdit, onZoomIn, onZoomOut })
+  const callbacksRef = useRef({
+    onBack,
+    onToggleInfo,
+    onEdit,
+    onZoomIn,
+    onZoomOut,
+  })
 
   useEffect(() => {
     callbacksRef.current = { onBack, onToggleInfo, onEdit, onZoomIn, onZoomOut }
@@ -28,8 +42,6 @@ export default function SchemeTopBar({ scheme, onBack, onToggleInfo, onEdit, onZ
 
   useEffect(() => {
     const host = hostRef.current
-
-    Preferences.G_LOC = 'ru'
 
     const menu = new UISchemeDetailTopMenu()
 
@@ -55,7 +67,7 @@ export default function SchemeTopBar({ scheme, onBack, onToggleInfo, onEdit, onZ
       host.replaceChildren()
       menuRef.current = null
     }
-  }, [])
+  }, [locale])
 
   useEffect(() => {
     const menu = menuRef.current

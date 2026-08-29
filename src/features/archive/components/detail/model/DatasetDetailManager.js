@@ -1,6 +1,7 @@
 import Dataset from '../../../model/data/Dataset'
 import DatasetProxy from '../../../model/data/DatasetProxy'
 import DatasetDetailState from './DatasetDetailState'
+import { createErrorState } from '../../../../../shared/lib/errorState'
 
 const EDITABLE_PROXY_FIELDS = new Set([
   'values',
@@ -185,7 +186,7 @@ export default class DatasetDetailManager {
   startValuesLoading() {
     this.update({
       isValuesLoading: true,
-      valuesError: '',
+      valuesError: null,
     })
   }
 
@@ -193,30 +194,29 @@ export default class DatasetDetailManager {
     this.update({
       values: Array.isArray(values) ? values : [],
       isValuesLoading: false,
-      valuesError: '',
+      valuesError: null,
     })
   }
 
-  failValuesLoading(error) {
+  failValuesLoading(error, fallbackCode = 'valuesLoad') {
     this.update({
       values: [],
       isValuesLoading: false,
-      valuesError: error instanceof Error ? error.message : String(error || ''),
+      valuesError: createErrorState(error, fallbackCode),
     })
   }
 
-  setValuesError(error) {
+  setValuesError(error, fallbackCode = 'valuesLoad') {
     this.update({
       isValuesLoading: false,
-
-      valuesError: error instanceof Error ? error.message : String(error || ''),
+      valuesError: createErrorState(error, fallbackCode),
     })
   }
 
   clearValues() {
     this.update({
       values: [],
-      valuesError: '',
+      valuesError: null,
     })
   }
 
@@ -314,30 +314,27 @@ export default class DatasetDetailManager {
   startExport() {
     this.update({
       isExporting: true,
-      exportError: '',
+      exportError: null,
     })
   }
 
   finishExport() {
     this.update({
       isExporting: false,
-      exportError: '',
+      exportError: null,
     })
   }
 
-  failExport(error) {
-    const message = error instanceof Error ? error.message : String(error || '')
-
+  failExport(error, fallbackCode = 'build') {
     this.update({
       isExporting: false,
-
-      exportError: message || 'Не удалось сформировать PDF-отчёт.',
+      exportError: createErrorState(error, fallbackCode),
     })
   }
 
   clearExportError() {
     this.update({
-      exportError: '',
+      exportError: null,
     })
   }
 

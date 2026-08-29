@@ -1,7 +1,12 @@
-const LEVEL_NAMES = {
-  0: 'Текущие данные',
-  1: 'История',
-  2: 'Долгая история',
+import {
+  getIntlLocale,
+  translate,
+} from '../../../../../shared/lib/localization'
+
+const LEVEL_KEYS = {
+  0: 'current',
+  1: 'history',
+  2: 'longHistory',
 }
 
 function parseDate(value) {
@@ -17,14 +22,14 @@ function parseDate(value) {
   return Number.isNaN(date.getTime()) ? null : date
 }
 
-function formatDate(value) {
+function formatDate(value, locale) {
   const date = parseDate(value)
 
   if (!date) {
     return value ? String(value) : '—'
   }
 
-  return date.toLocaleString('ru-RU', {
+  return date.toLocaleString(getIntlLocale(locale), {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
@@ -43,7 +48,7 @@ function formatValue(value) {
   return String(value)
 }
 
-function createParameters(proxy, reportSettings) {
+function createParameters(proxy, reportSettings, t) {
   const configuredParameters = Array.isArray(reportSettings?.parameters)
     ? reportSettings.parameters
     : []
@@ -51,7 +56,9 @@ function createParameters(proxy, reportSettings) {
   if (configuredParameters.length) {
     return configuredParameters.map((parameter) => ({
       id: parameter.id,
-      name: parameter.name || `Параметр ${parameter.id}`,
+      name:
+        parameter.name ||
+        t('archive.parameters.defaultName', { id: parameter.id }),
     }))
   }
 
@@ -60,12 +67,13 @@ function createParameters(proxy, reportSettings) {
 
   return ids.map((id, index) => ({
     id,
-    name: names[index] || `Параметр ${id}`,
+    name: names[index] || t('archive.parameters.defaultName', { id }),
   }))
 }
 
 export default class DatasetPDFReportBuilder {
   build({
+    locale,
     dataset,
     proxy,
     rows = [],
@@ -80,37 +88,47 @@ export default class DatasetPDFReportBuilder {
       throw new Error('Dataset proxy is required for PDF report.')
     }
 
-    const parameters = createParameters(proxy, reportSettings)
+    const t = (key, parameters) => translate(locale, key, parameters)
+
+    const parameters = createParameters(proxy, reportSettings, t)
     const sourceRows = Array.isArray(rows) ? rows : []
 
     const reportRows = sourceRows.map((row) => ({
-      time: formatDate(row?.time),
+      time: formatDate(row?.time, locale),
 
       values: parameters.map((parameter) => formatValue(row?.[parameter.id])),
     }))
+
+    const levelKey = LEVEL_KEYS[Number(proxy.level)]
 
     return {
       title:
         typeof reportSettings?.reportTitle === 'string' &&
         reportSettings.reportTitle.trim()
           ? reportSettings.reportTitle.trim()
-          : 'Отчёт по аналитическим данным',
+          : t('archive.report.defaults.title'),
 
       dataset: {
         id: dataset.id,
-        name: dataset.name || 'Без названия',
+        name: dataset.name || t('archive.report.defaults.datasetName'),
         description: dataset.description || '—',
       },
 
       period: {
-        start: formatDate(reportSettings?.dateStart ?? proxy.dateStart),
+        start: formatDate(reportSettings?.dateStart ?? proxy.dateStart, locale),
 
-        finish: formatDate(reportSettings?.dateFinish ?? proxy.dateFinish),
+        finish: formatDate(
+          reportSettings?.dateFinish ?? proxy.dateFinish,
+          locale,
+        ),
       },
 
       settings: {
-        level:
-          LEVEL_NAMES[Number(proxy.level)] || `Уровень ${proxy.level ?? '—'}`,
+        level: levelKey
+          ? t(`archive.report.levels.${levelKey}`)
+          : t('archive.report.levels.unknown', {
+              level: proxy.level ?? '—',
+            }),
 
         aggregate: proxy.aggregate || '—',
 
@@ -128,7 +146,7 @@ export default class DatasetPDFReportBuilder {
         wasTruncated: Boolean(wasTruncated),
       },
 
-      generatedAt: formatDate(new Date()),
+      generatedAt: formatDate(new Date(), locale),
       hasData: reportRows.length > 0,
     }
   }

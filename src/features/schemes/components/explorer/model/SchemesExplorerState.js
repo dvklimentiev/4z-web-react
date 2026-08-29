@@ -7,10 +7,10 @@ export default class SchemesExplorerState {
     this.selectedScheme = null
 
     this.isListLoading = true
-    this.listError = ''
+    this.listError = null
 
     this.isDetailLoading = false
-    this.detailError = ''
+    this.detailError = null
 
     this.isProfileOpen = false
     this.isCreateOpen = false

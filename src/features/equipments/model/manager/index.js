@@ -179,6 +179,18 @@ export default class EquipmentsManager {
     return SensorJSONDecoder.parse(data)
   }
 
+  async getSensorParameters(id) {
+    const sensorId = Number(String(id).split('.').at(-1))
+
+    if (!Number.isFinite(sensorId) || sensorId <= 0) {
+      throw new Error('Invalid sensor id.')
+    }
+
+    const data = await this.remoteAPI.getSensorParameters(sensorId)
+
+    return toArray(data)
+  }
+
   async getEquipmentParameters(id) {
     const equipmentId = Number(String(id).split('.')[0])
 

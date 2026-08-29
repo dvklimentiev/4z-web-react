@@ -4,6 +4,7 @@ import ProfileResultModal from '../../result-modal/ui/ProfileResultModal'
 import UserProfileForm from '../../user-form/ui/UserProfileForm'
 import useProfileModal from './useProfileModal'
 import './profileModal.css'
+import { useTranslation } from '../../../../../shared/lib/localization'
 
 export default function ProfileModal({
   user,
@@ -12,6 +13,7 @@ export default function ProfileModal({
   onUserChange,
   onUnitChange,
 }) {
+  const { t } = useTranslation()
   const { state, presenter } = useProfileModal({
     user,
   })
@@ -24,7 +26,7 @@ export default function ProfileModal({
     <>
       <Modal
         isOpen
-        title="Профиль пользователя"
+        title={t('profile.title')}
         size="lg"
         onClose={onClose}
         showDefaultAction={false}
@@ -34,7 +36,7 @@ export default function ProfileModal({
             <div
               className="profile-modal-view__tabs"
               role="tablist"
-              aria-label="Раздел профиля"
+              aria-label={t('profile.tabs.ariaLabel')}
             >
               <button
                 type="button"
@@ -43,7 +45,7 @@ export default function ProfileModal({
                 className={state.activeTab === 'user' ? 'is-active' : ''}
                 onClick={() => presenter.selectUserTab()}
               >
-                Пользователь
+                {t('profile.tabs.user')}
               </button>
 
               <button
@@ -53,7 +55,7 @@ export default function ProfileModal({
                 className={state.activeTab === 'company' ? 'is-active' : ''}
                 onClick={() => presenter.selectCompanyTab()}
               >
-                Организация
+                {t('profile.tabs.company')}
               </button>
             </div>
           )}

@@ -15,12 +15,7 @@ function query(connector, type, data, options = {}) {
       }
 
       if (!response || response.error) {
-        reject(
-          new Error(
-            response?.error?.message ||
-              'Не удалось получить сведения о лицензиях.',
-          ),
-        )
+        reject(new Error(response?.error?.message || ''))
         return
       }
 

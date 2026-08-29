@@ -6,10 +6,10 @@ export default class EquipmentsExplorerState {
     this.detail = null
 
     this.isTreeLoading = true
-    this.treeError = ''
+    this.treeError = null
 
     this.isDetailLoading = false
-    this.detailError = ''
+    this.detailError = null
 
     this.sidebarWidth = 265
     this.isResizing = false

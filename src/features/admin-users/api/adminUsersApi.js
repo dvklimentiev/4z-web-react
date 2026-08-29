@@ -6,21 +6,31 @@ import {
 
 const LIST_TTL = 60 * 1000
 
-async function request(type, data) {
+function createAdminUsersError(code, message = '') {
+  const error = new Error(message)
+  error.code = code
+  return error
+}
+
+async function request(type, data, fallbackCode = 'adminUserAction') {
   const response = await wsQuery(type, data)
 
   if (!response || response.error) {
-    throw new Error(response?.error?.message || 'Не удалось выполнить действие')
+    throw createAdminUsersError(fallbackCode, response?.error?.message || '')
   }
 
   return response
 }
 
 export async function updateAdminUser(userId, attr) {
-  const response = await request('users.update', {
-    id: Number(userId),
-    attr,
-  })
+  const response = await request(
+    'users.update',
+    {
+      id: Number(userId),
+      attr,
+    },
+    'adminUserSave',
+  )
 
   clearCacheNamespace('admin.users.find')
 
@@ -28,12 +38,16 @@ export async function updateAdminUser(userId, attr) {
 }
 
 export async function changeAdminUserPassword(userId, password) {
-  const response = await request('users.update', {
-    id: Number(userId),
-    attr: {
-      password,
+  const response = await request(
+    'users.update',
+    {
+      id: Number(userId),
+      attr: {
+        password,
+      },
     },
-  })
+    'adminUserPassword',
+  )
 
   clearCacheNamespace('admin.users.find')
 
@@ -63,8 +77,9 @@ export async function findAdminUsers(filter = {}) {
   }
 
   if (!response || response.error) {
-    throw new Error(
-      response?.error?.message || 'Не удалось загрузить пользователей',
+    throw createAdminUsersError(
+      'adminUsersLoad',
+      response?.error?.message || '',
     )
   }
 
@@ -72,14 +87,18 @@ export async function findAdminUsers(filter = {}) {
 }
 
 export async function createAdminUser(data) {
-  const response = await request('users.create', {
-    unit: data.unit ? Number(data.unit) : null,
-    name: data.name,
-    email: data.email,
-    passwd: data.password,
-    phone: data.phone,
-    roles: data.admin ? 'admin' : 'customer',
-  })
+  const response = await request(
+    'users.create',
+    {
+      unit: data.unit ? Number(data.unit) : null,
+      name: data.name,
+      email: data.email,
+      passwd: data.password,
+      phone: data.phone,
+      roles: data.admin ? 'admin' : 'customer',
+    },
+    'adminUserCreate',
+  )
 
   clearCacheNamespace('admin.users.find')
 
@@ -87,9 +106,13 @@ export async function createAdminUser(data) {
 }
 
 export async function blockAdminUser(userId) {
-  const response = await request('users.block', {
-    id: Number(userId),
-  })
+  const response = await request(
+    'users.block',
+    {
+      id: Number(userId),
+    },
+    'adminUserStatus',
+  )
 
   clearCacheNamespace('admin.users.find')
 
@@ -97,9 +120,13 @@ export async function blockAdminUser(userId) {
 }
 
 export async function unblockAdminUser(userId) {
-  const response = await request('users.unblock', {
-    id: Number(userId),
-  })
+  const response = await request(
+    'users.unblock',
+    {
+      id: Number(userId),
+    },
+    'adminUserStatus',
+  )
 
   clearCacheNamespace('admin.users.find')
 

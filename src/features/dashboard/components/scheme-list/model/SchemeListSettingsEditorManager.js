@@ -1,5 +1,6 @@
 import SchemeListSettings from './data/SchemeListSettings'
 import SchemeListSettingsEditorState from './SchemeListSettingsEditorState'
+import { createErrorState } from '../../../../../shared/lib/errorState'
 
 export default class SchemeListSettingsEditorManager {
   constructor(settings = {}) {
@@ -38,7 +39,7 @@ export default class SchemeListSettingsEditorManager {
 
   startLoading() {
     this.state.isLoading = true
-    this.state.error = ''
+    this.state.error = null
     this.commit()
   }
 
@@ -46,14 +47,14 @@ export default class SchemeListSettingsEditorManager {
     this.state.items = Array.isArray(items) ? items : []
 
     this.state.isLoading = false
-    this.state.error = ''
+    this.state.error = null
     this.commit()
   }
 
-  failLoading(error) {
+  failLoading(error, fallbackCode = 'load') {
     this.state.items = []
     this.state.isLoading = false
-    this.state.error = error
+    this.state.error = createErrorState(error, fallbackCode)
     this.commit()
   }
 

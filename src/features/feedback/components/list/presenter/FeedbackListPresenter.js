@@ -1,26 +1,30 @@
 import FeedbacksFilter from '../../../model/filter'
+import {
+  createTranslator,
+  getIntlLocale,
+} from '../../../../../shared/lib/localization'
 
-const STATE_LABELS = {
-  OPEN: 'Новое',
-  ASSIGNED: 'Назначено',
-  IN_PROGRESS: 'В работе',
-  PENDING_CUSTOMER: 'Ожидает ответа',
-  RESOLVED: 'Решено',
-  CLOSED: 'Закрыто',
+const STATE_KEYS = {
+  OPEN: 'open',
+  ASSIGNED: 'assigned',
+  IN_PROGRESS: 'inProgress',
+  PENDING_CUSTOMER: 'pendingCustomer',
+  RESOLVED: 'resolved',
+  CLOSED: 'closed',
 }
 
-function formatDate(value) {
+function formatDate(value, intlLocale, fallback) {
   if (!value) {
-    return 'Дата не указана'
+    return fallback
   }
 
   const date = value instanceof Date ? value : new Date(value)
 
   if (Number.isNaN(date.getTime())) {
-    return 'Дата не указана'
+    return fallback
   }
 
-  return new Intl.DateTimeFormat('ru-RU', {
+  return new Intl.DateTimeFormat(intlLocale, {
     dateStyle: 'short',
     timeStyle: 'short',
   }).format(date)
@@ -40,7 +44,7 @@ export default class FeedbackListPresenter {
     this.manager.startLoading()
 
     if (!Number.isInteger(user)) {
-      this.manager.setError('Не удалось определить пользователя')
+      this.manager.setError(null, 'userRequired')
       this.manager.finishLoading()
       return
     }
@@ -58,7 +62,7 @@ export default class FeedbackListPresenter {
       }
     } catch (error) {
       if (requestId === this.requestId) {
-        this.manager.setError(error.message || 'Не удалось загрузить обращения')
+        this.manager.setError(error, 'listLoad')
       }
     } finally {
       if (requestId === this.requestId) {
@@ -71,20 +75,43 @@ export default class FeedbackListPresenter {
     this.requestId += 1
   }
 
-  createViewModels(feedbacks) {
-    return feedbacks.map((feedback, index) => ({
-      key:
-        feedback.id ??
-        `${feedback.date?.getTime?.() ?? feedback.date ?? 'feedback'}-${index}`,
-      id: feedback.id,
-      subject: feedback.subject || `Обращение #${feedback.id ?? '—'}`,
-      message: feedback.message || 'Текст обращения отсутствует',
-      state: feedback.state,
-      stateLabel:
-        STATE_LABELS[feedback.state] || feedback.state || 'Без статуса',
-      dateLabel: formatDate(feedback.date),
-      level: feedback.level ?? '—',
-      equipmentName: feedback.equipment?.name || '',
-    }))
+  createViewModels(feedbacks, locale) {
+    const t = createTranslator(locale)
+    const intlLocale = getIntlLocale(locale)
+
+    return feedbacks.map((feedback, index) => {
+      const stateKey = STATE_KEYS[feedback.state]
+
+      return {
+        key:
+          feedback.id ??
+          `${feedback.date?.getTime?.() ?? feedback.date ?? 'feedback'}-${index}`,
+
+        id: feedback.id,
+
+        subject:
+          feedback.subject ||
+          t('feedback.list.defaults.subject', {
+            id: feedback.id ?? '—',
+          }),
+
+        message: feedback.message || t('feedback.list.defaults.message'),
+
+        state: feedback.state,
+
+        stateLabel: stateKey
+          ? t(`feedback.list.states.${stateKey}`)
+          : feedback.state || t('feedback.list.defaults.state'),
+
+        dateLabel: formatDate(
+          feedback.date,
+          intlLocale,
+          t('feedback.list.defaults.date'),
+        ),
+
+        level: feedback.level ?? '—',
+        equipmentName: feedback.equipment?.name || '',
+      }
+    })
   }
 }

@@ -1,4 +1,5 @@
 import EquipmentsExplorerState from './EquipmentsExplorerState'
+import { createErrorState } from '../../../../../shared/lib/errorState'
 
 export default class EquipmentsExplorerManager {
   constructor() {
@@ -59,8 +60,13 @@ export default class EquipmentsExplorerManager {
     this.commit()
   }
 
-  setTreeError(error) {
-    this.state.treeError = error
+  setTreeError(error, fallbackCode = 'treeLoad') {
+    this.state.treeError = createErrorState(error, fallbackCode)
+    this.commit()
+  }
+
+  clearTreeError() {
+    this.state.treeError = null
     this.commit()
   }
 
@@ -79,15 +85,20 @@ export default class EquipmentsExplorerManager {
     this.commit()
   }
 
-  setDetailError(error) {
-    this.state.detailError = error
+  setDetailError(error, fallbackCode = 'detailLoad') {
+    this.state.detailError = createErrorState(error, fallbackCode)
+    this.commit()
+  }
+
+  clearDetailError() {
+    this.state.detailError = null
     this.commit()
   }
 
   clearDetail() {
     this.state.selected = null
     this.state.detail = null
-    this.state.detailError = ''
+    this.state.detailError = null
     this.state.isDetailLoading = false
     this.commit()
   }

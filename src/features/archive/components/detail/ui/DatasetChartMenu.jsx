@@ -1,17 +1,23 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
+import { useTranslation } from '../../../../../shared/lib/localization'
 
 export default function DatasetChartMenu({ menu, onAction, onClose }) {
+  const { t } = useTranslation()
   const menuRef = useRef(null)
 
   const items = [
     {
       action: 'visibility',
-      label: menu.isVisible ? 'Скрыть' : 'Отобразить',
+      label: menu.isVisible
+        ? t('archive.chart.menu.hide')
+        : t('archive.chart.menu.show'),
     },
     {
       action: 'shape',
-      label: menu.isLinear ? 'Ступенчатый' : 'Линейный',
+      label: menu.isLinear
+        ? t('archive.chart.menu.stepped')
+        : t('archive.chart.menu.linear'),
     },
   ]
 

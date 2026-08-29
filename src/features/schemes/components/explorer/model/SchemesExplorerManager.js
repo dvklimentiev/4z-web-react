@@ -1,4 +1,5 @@
 import SchemesExplorerState from './SchemesExplorerState'
+import { createErrorState } from '../../../../../shared/lib/errorState'
 
 export default class SchemesExplorerManager {
   constructor() {
@@ -43,7 +44,7 @@ export default class SchemesExplorerManager {
   startListLoading() {
     this.update({
       isListLoading: true,
-      listError: '',
+      listError: null,
     })
   }
 
@@ -51,15 +52,15 @@ export default class SchemesExplorerManager {
     this.update({
       items: Array.isArray(items) ? items : [],
       isListLoading: false,
-      listError: '',
+      listError: null,
     })
   }
 
-  failListLoading(error) {
+  failListLoading(error, fallbackCode = 'listLoad') {
     this.update({
       items: [],
       isListLoading: false,
-      listError: error,
+      listError: createErrorState(error, fallbackCode),
     })
   }
 
@@ -74,7 +75,7 @@ export default class SchemesExplorerManager {
       selectedId: id,
       selectedScheme: null,
       isDetailLoading: true,
-      detailError: '',
+      detailError: null,
     })
   }
 
@@ -82,15 +83,15 @@ export default class SchemesExplorerManager {
     this.update({
       selectedScheme: scheme,
       isDetailLoading: false,
-      detailError: '',
+      detailError: null,
     })
   }
 
-  failDetailLoading(error) {
+  failDetailLoading(error, fallbackCode = 'detailLoad') {
     this.update({
       selectedScheme: null,
       isDetailLoading: false,
-      detailError: error,
+      detailError: createErrorState(error, fallbackCode),
     })
   }
 
@@ -100,9 +101,15 @@ export default class SchemesExplorerManager {
     })
   }
 
-  setDetailError(detailError) {
+  setDetailError(error, fallbackCode = 'update') {
     this.update({
-      detailError,
+      detailError: createErrorState(error, fallbackCode),
+    })
+  }
+
+  clearDetailError() {
+    this.update({
+      detailError: null,
     })
   }
 
@@ -111,7 +118,7 @@ export default class SchemesExplorerManager {
       selectedId: null,
       selectedScheme: null,
       isDetailLoading: false,
-      detailError: '',
+      detailError: null,
     })
   }
 

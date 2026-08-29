@@ -41,8 +41,8 @@ export default class DocumentationWidgetPresenter {
       })
 
       this.manager.setLinks([...linksById.values()])
-    } catch (error) {
-      this.manager.setError(error)
+    } catch {
+      this.manager.setError(null, 'initialize')
     }
   }
 }

@@ -254,23 +254,28 @@
   font-size: 13px;
 }
 
-.dataset-filters select,
-.dataset-filters input,
-.dataset-filters button {
+.dataset-filters > select,
+.dataset-filters > button,
+.dataset-filters__report-actions > button,
+.dataset-period-picker__input,
+.dataset-time-picker__input {
   min-height: 36px;
   padding: 7px 10px;
+  box-sizing: border-box;
   border: 1px solid var(--color-border-soft);
   border-radius: 5px;
   background: var(--color-surface);
   color: var(--color-text);
 }
 
-.dataset-filters button {
+.dataset-filters > button,
+.dataset-filters__report-actions > button {
   border-color: var(--color-primary);
   cursor: pointer;
 }
 
-.dataset-filters button:hover {
+.dataset-filters > button:hover,
+.dataset-filters__report-actions > button:hover {
   background: var(--color-primary);
   color: white;
 }
@@ -672,12 +677,108 @@
   align-items: center;
 }
 
-.dataset-filters__period input[type='date'] {
-  min-width: 140px;
+.react-datepicker-wrapper.dataset-period-picker {
+  flex: 0 0 320px;
+  width: 320px;
+  min-width: 320px;
 }
 
-.dataset-filters__period input[type='time'] {
-  min-width: 105px;
+.dataset-period-picker__input,
+.dataset-time-picker__input {
+  width: 100%;
+  cursor: pointer;
+  text-align: center;
+}
+
+.react-datepicker-wrapper.dataset-time-picker {
+  flex: 0 0 90px;
+  width: 90px;
+  min-width: 90px;
+}
+
+.dataset-time-picker__input {
+  width: 100%;
+  cursor: pointer;
+  text-align: center;
+}
+
+.react-datepicker-popper.dataset-period-picker__popper {
+  z-index: 1000;
+}
+
+.dataset-period-picker__calendar.react-datepicker {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: inherit;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 18%);
+}
+
+.dataset-period-picker__calendar .react-datepicker__header {
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface-muted);
+}
+
+.dataset-period-picker__calendar .react-datepicker__month-select,
+.dataset-period-picker__calendar .react-datepicker__year-select {
+  padding: 4px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.dataset-period-picker__calendar .react-datepicker__current-month,
+.dataset-period-picker__calendar .react-datepicker__day-name,
+.dataset-period-picker__calendar .react-datepicker__day {
+  color: var(--color-text);
+}
+
+.dataset-period-picker__calendar .react-datepicker__day--in-range,
+.dataset-period-picker__calendar .react-datepicker__day--in-selecting-range {
+  background: color-mix(
+    in srgb,
+    var(--color-primary) 25%,
+    var(--color-surface)
+  );
+  color: var(--color-text);
+}
+
+.dataset-period-picker__calendar .react-datepicker__day--selected,
+.dataset-period-picker__calendar .react-datepicker__day--range-start,
+.dataset-period-picker__calendar .react-datepicker__day--range-end {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.dataset-period-picker__calendar .react-datepicker-time__header {
+  color: var(--color-text);
+}
+
+.dataset-period-picker__calendar .react-datepicker__time-container {
+  border-left: 1px solid var(--color-border);
+}
+
+.dataset-period-picker__calendar
+  .react-datepicker__time-container
+  .react-datepicker__time {
+  background: var(--color-surface);
+}
+
+.dataset-period-picker__calendar .react-datepicker__time-list-item {
+  color: var(--color-text);
+  transition: background-color 150ms ease;
+}
+
+.dataset-period-picker__calendar .react-datepicker__time-list-item:hover {
+  background: var(--color-surface-hover) !important;
+}
+
+.dataset-period-picker__calendar .react-datepicker__time-list-item--selected {
+  background: var(--color-primary) !important;
+  color: var(--color-on-primary) !important;
 }
 
 .dataset-top-bar {
@@ -726,7 +827,8 @@
   height: 16px;
   margin-left: 5px;
   border: 0;
-  background: url('../../assets/global/menu-dots.png') center / 4px 14px no-repeat;
+  background: url('../../assets/global/menu-dots.png') center / 4px 14px
+    no-repeat;
 }
 
 .dataset-top-bar .grv_dialog-menu--options {
@@ -748,12 +850,14 @@
   font-weight: 600;
 }
 
-.dataset-filters button:disabled {
+.dataset-filters > button:disabled,
+.dataset-filters__report-actions > button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
 
-.dataset-filters button:disabled:hover {
+.dataset-filters > button:disabled:hover,
+.dataset-filters__report-actions > button:disabled:hover {
   background: var(--color-surface);
   color: var(--color-text);
 }

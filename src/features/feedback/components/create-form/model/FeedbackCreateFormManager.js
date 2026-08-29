@@ -1,4 +1,5 @@
 import FeedbackCreateFormState from './FeedbackCreateFormState'
+import { createErrorState } from '../../../../../shared/lib/errorState'
 
 export default class FeedbackCreateFormManager {
   constructor() {
@@ -58,8 +59,8 @@ export default class FeedbackCreateFormManager {
     this.commit()
   }
 
-  setError(error) {
-    this.state.error = error
+  setError(error, fallbackCode = 'create') {
+    this.state.error = createErrorState(error, fallbackCode)
     this.commit()
   }
 
@@ -73,7 +74,7 @@ export default class FeedbackCreateFormManager {
   }
 
   clearError() {
-    this.state.error = ''
+    this.state.error = null
     this.commit()
   }
 }

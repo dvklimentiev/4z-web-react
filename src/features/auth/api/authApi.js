@@ -1,5 +1,11 @@
 import { wsQuery } from '../../../shared/api/wsClient'
 
+function createAuthError(code) {
+  const error = new Error()
+  error.code = code
+  return error
+}
+
 function createPlatformEndpoint() {
   return {
     deviceToken: null,
@@ -22,29 +28,27 @@ export async function loginUser({ login, password }) {
   console.log('user.signIn response:', response)
 
   if (!response || response.error) {
-    const code = response?.error?.code
-
-    throw new Error(getAuthErrorMessage(code))
+    throw createAuthError(getAuthErrorCode(response?.error?.code))
   }
 
   if (!response.responseData) {
-    throw new Error('Сервер не вернул данные пользователя')
+    throw createAuthError('userDataMissing')
   }
 
   return response.responseData
 }
 
-function getAuthErrorMessage(code) {
+function getAuthErrorCode(code) {
   switch (code) {
     case 203:
-      return 'Пользователь уже авторизован'
+      return 'alreadyAuthorized'
     case 404:
-      return 'Неверный логин или пароль'
+      return 'invalidCredentials'
     case 413:
-      return 'Превышено число попыток'
+      return 'tooManyAttempts'
     case 501:
-      return 'Достигнуто максимальное число операторов'
+      return 'operatorLimitReached'
     default:
-      return 'Ошибка авторизации'
+      return 'authorization'
   }
 }

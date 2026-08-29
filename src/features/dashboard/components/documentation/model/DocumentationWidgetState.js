@@ -1,7 +1,7 @@
 export default class DocumentationWidgetState {
   constructor() {
     this.links = []
-    this.error = ''
+    this.error = null
 
     Object.seal(this)
   }

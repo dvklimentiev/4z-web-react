@@ -1,6 +1,21 @@
 import { LEGACY_SYSTEM_STATE_KEYS, SYSTEM_STATE_STORAGE_KEY } from './keys'
 import { getSystemState, saveSystemState } from './storage'
 
+function isPlainObject(value) {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+}
+
+function readObject(key) {
+  try {
+    const value = localStorage.getItem(key)
+    const parsedValue = JSON.parse(value || 'null')
+
+    return isPlainObject(parsedValue) ? parsedValue : null
+  } catch {
+    return null
+  }
+}
+
 function readJsonArray(key) {
   try {
     const value = localStorage.getItem(key)
@@ -45,11 +60,20 @@ export function migrateSystemState() {
   const hadSystemState = hasSystemState()
   const currentState = getSystemState()
 
+  const storedSystemState = readObject(SYSTEM_STATE_STORAGE_KEY)
+
+  const legacyApplicationSettings = readObject(
+    LEGACY_SYSTEM_STATE_KEYS.applicationSettings,
+  )
+
   const legacyArchiveOpenIds = readJsonArray(
     LEGACY_SYSTEM_STATE_KEYS.archiveOpenIds,
   )
   const legacySchemesOpenIds = readJsonArray(
     LEGACY_SYSTEM_STATE_KEYS.schemesOpenIds,
+  )
+  const legacyEquipmentsOpenIds = readJsonArray(
+    LEGACY_SYSTEM_STATE_KEYS.equipmentsOpenIds,
   )
   const legacyArchiveInfoOpen = readBoolean(
     LEGACY_SYSTEM_STATE_KEYS.archiveInfoOpen,
@@ -59,6 +83,13 @@ export function migrateSystemState() {
 
   const nextState = {
     ...currentState,
+
+    settings: isPlainObject(storedSystemState?.settings)
+      ? currentState.settings
+      : {
+          ...currentState.settings,
+          ...(legacyApplicationSettings || {}),
+        },
 
     archive: {
       ...currentState.archive,
@@ -75,6 +106,14 @@ export function migrateSystemState() {
         hadSystemState && currentState.schemes.treeOpenIds.length
           ? currentState.schemes.treeOpenIds
           : legacySchemesOpenIds,
+    },
+
+    equipment: {
+      ...currentState.equipment,
+      treeOpenIds:
+        hadSystemState && currentState.equipment.treeOpenIds.length
+          ? currentState.equipment.treeOpenIds
+          : legacyEquipmentsOpenIds,
     },
 
     layout: {

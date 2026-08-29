@@ -1,11 +1,12 @@
 import { useEffect, useRef } from 'react'
 import 'Legacy/prototypeExtensions.js'
 import UISchemeSettings from 'UI/scheme/SchemeSettings/index.js'
-import Preferences from 'Lib/preferences/index.js'
+import { useTranslation } from '../../../../../shared/lib/localization'
 import equipmentSchemesTreeIcon from '../../../../../assets/schemes/tree-root.png'
 import schemesTreeIcon from '../../../../../assets/schemes/tree-item.png'
 
 export default function SchemeInfoPanel({ scheme, onUpdate, onResizeStart }) {
+  const { locale } = useTranslation()
   const hostRef = useRef(null)
   const panelRef = useRef(null)
   const onUpdateRef = useRef(onUpdate)
@@ -16,8 +17,6 @@ export default function SchemeInfoPanel({ scheme, onUpdate, onResizeStart }) {
 
   useEffect(() => {
     const host = hostRef.current
-
-    Preferences.G_LOC = 'ru'
 
     const panel = new UISchemeSettings()
 
@@ -34,7 +33,7 @@ export default function SchemeInfoPanel({ scheme, onUpdate, onResizeStart }) {
       host.replaceChildren()
       panelRef.current = null
     }
-  }, [])
+  }, [locale])
 
   useEffect(() => {
     panelRef.current?.setData(scheme)

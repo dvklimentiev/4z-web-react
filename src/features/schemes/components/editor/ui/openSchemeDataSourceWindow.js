@@ -1,4 +1,3 @@
-import Preferences from 'Lib/preferences/index.js'
 import UIWindowManager from 'UIKit/PopupWindow/UIWindowManager.js'
 import UIParametersPicker from 'Modules/parametersPicker/view/UIParametersPicker.js'
 import UIGChartDataProxyConfiguratorView from 'Modules/schemeProxy/view/UIGChartDataProxyConfiguratorView.js'
@@ -7,14 +6,24 @@ import { ajwsx } from '../../../../../legacy/core/networkLayer/wss'
 import EquipmentsManager from '../../../../equipments/model/manager'
 import EquipmentsRemoteAPI from '../../../../equipments/model/remoteAPI'
 import EquipmentsFilter from '../../../../equipments/model/filter/EquipmentsFilter'
+import Preferences from 'Lib/preferences/index.js'
+import { translate } from '../../../../../shared/lib/localization'
+
+function t(key) {
+  return translate(Preferences.G_LOC, key)
+}
 
 const equipmentsManager = new EquipmentsManager(new EquipmentsRemoteAPI(ajwsx))
 
 function openParameterPicker(windowManager, target, unitId) {
-  const pickerWindow = windowManager.build('Выбор параметра', '', {
-    mode: 'FULL',
-    width: '800px',
-  })
+  const pickerWindow = windowManager.build(
+    t('schemes.editor.windows.parameterPicker'),
+    '',
+    {
+      mode: 'FULL',
+      width: '800px',
+    },
+  )
   pickerWindow.element.classList.add('scheme-parameter-picker-window')
   pickerWindow.element.style.zIndex = '120'
 
@@ -67,8 +76,6 @@ export function openSchemeDataSourceWindow({
   unitId = 1,
   onSave,
 }) {
-  Preferences.G_LOC = 'ru'
-
   document
     .querySelectorAll(
       '.scheme-data-source-window, .scheme-parameter-picker-window',
@@ -76,10 +83,14 @@ export function openSchemeDataSourceWindow({
     .forEach((element) => element.remove())
 
   const windowManager = new UIWindowManager(document.body)
-  const dataSourceWindow = windowManager.build('Источник данных', '', {
-    mode: 'FULL',
-    width: '800px',
-  })
+  const dataSourceWindow = windowManager.build(
+    t('schemes.editor.windows.dataSource'),
+    '',
+    {
+      mode: 'FULL',
+      width: '800px',
+    },
+  )
   dataSourceWindow.element.classList.add('scheme-data-source-window')
   dataSourceWindow.element.style.zIndex = '110'
 

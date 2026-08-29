@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
+import { useTranslation } from '../shared/lib/localization'
 import {
   blockAdminEquipment,
   checkAdminEquipment,
@@ -23,28 +24,129 @@ import { findAdminSensors } from '../features/admin-sensors/api/adminSensorsApi'
 import './adminEquipmentPage.css'
 
 const ownedOptions = [
-  { value: 'all', label: 'Все' },
-  { value: 'owned', label: 'Активировано' },
-  { value: 'unowned', label: 'Не активировано' },
+  {
+    value: 'all',
+    labelKey: 'adminEquipment.filters.allActivationStates',
+  },
+  {
+    value: 'owned',
+    labelKey: 'adminEquipment.filters.activated',
+  },
+  {
+    value: 'unowned',
+    labelKey: 'adminEquipment.filters.notActivated',
+  },
 ]
 
 const eventLevelOptions = [
-  { value: 'all', label: 'Все уровни' },
-  { value: 'info', label: 'Информация' },
-  { value: 'warn', label: 'Предупреждение' },
-  { value: 'error', label: 'Ошибка' },
+  {
+    value: 'all',
+    labelKey: 'adminEquipment.events.levels.all',
+  },
+  {
+    value: 'info',
+    labelKey: 'adminEquipment.events.levels.info',
+  },
+  {
+    value: 'warn',
+    labelKey: 'adminEquipment.events.levels.warning',
+  },
+  {
+    value: 'error',
+    labelKey: 'adminEquipment.events.levels.error',
+  },
 ]
 
 const eventTypeOptions = [
-  { value: 'all', label: 'Все типы' },
-  { value: 'equipment.onLaunch', label: 'Запуск' },
-  { value: 'equipment.onStart', label: 'Работа' },
-  { value: 'equipment.onStop', label: 'Стоп' },
-  { value: 'equipment.onError', label: 'Ошибка' },
-  { value: 'equipment.unSubscribed', label: 'Связь утеряна' },
-  { value: 'equipment.onSubscribe', label: 'Связь установлена' },
-  { value: 'equipment.changeOptions', label: 'Настройки изменены' },
+  {
+    value: 'all',
+    labelKey: 'adminEquipment.events.types.all',
+  },
+  {
+    value: 'equipment.onLaunch',
+    labelKey: 'adminEquipment.events.types.launch',
+  },
+  {
+    value: 'equipment.onStart',
+    labelKey: 'adminEquipment.events.types.start',
+  },
+  {
+    value: 'equipment.onStop',
+    labelKey: 'adminEquipment.events.types.stop',
+  },
+  {
+    value: 'equipment.onError',
+    labelKey: 'adminEquipment.events.types.error',
+  },
+  {
+    value: 'equipment.unSubscribed',
+    labelKey: 'adminEquipment.events.types.connectionLost',
+  },
+  {
+    value: 'equipment.onSubscribe',
+    labelKey: 'adminEquipment.events.types.connectionEstablished',
+  },
+  {
+    value: 'equipment.changeOptions',
+    labelKey: 'adminEquipment.events.types.optionsChanged',
+  },
 ]
+
+const ADMIN_EQUIPMENT_ERROR_KEYS = {
+  adminEquipmentAction: 'adminEquipment.errors.action',
+  adminEquipmentLoad: 'adminEquipment.errors.load',
+  adminEquipmentModelsLoad: 'adminEquipment.errors.modelsLoad',
+  adminEquipmentDetailLoad: 'adminEquipment.errors.detailLoad',
+  adminEquipmentEventsLoad: 'adminEquipment.errors.eventsLoad',
+  adminEquipmentCertificatesLoad: 'adminEquipment.errors.certificatesLoad',
+  adminEquipmentPermissionsLoad: 'adminEquipment.errors.permissionsLoad',
+  adminEquipmentSensorsLoad: 'adminEquipment.errors.sensorsLoad',
+  adminEquipmentPermissionRemove: 'adminEquipment.errors.permissionRemove',
+  adminEquipmentPairingLoad: 'adminEquipment.errors.pairingLoad',
+  adminEquipmentPairingRemove: 'adminEquipment.errors.pairingRemove',
+  adminEquipmentCheck: 'adminEquipment.errors.check',
+  adminEquipmentCreate: 'adminEquipment.errors.create',
+  adminEquipmentOptionsSave: 'adminEquipment.errors.optionsSave',
+  adminEquipmentStatusChange: 'adminEquipment.errors.statusChange',
+  adminEquipmentRemove: 'adminEquipment.errors.remove',
+  adminEquipmentPermissionsAdd: 'adminEquipment.errors.permissionsAdd',
+  adminEquipmentPairingSave: 'adminEquipment.errors.pairingSave',
+  adminEquipmentOrganizationNotFound:
+    'adminEquipment.validation.organizationNotFound',
+  adminEquipmentEquipmentOrganizationNotFound:
+    'adminEquipment.validation.equipmentOrganizationNotFound',
+  adminEquipmentSerialNumberRequired:
+    'adminEquipment.validation.serialNumberRequired',
+  adminEquipmentModelRequired: 'adminEquipment.validation.modelRequired',
+  adminEquipmentManufactureDateRequired:
+    'adminEquipment.validation.manufactureDateRequired',
+}
+
+function getAdminEquipmentErrorText(error, fallbackCode, t) {
+  if (!error) {
+    return ''
+  }
+
+  if (typeof error === 'string') {
+    return error
+  }
+
+  return (
+    error.message ||
+    t(
+      ADMIN_EQUIPMENT_ERROR_KEYS[error.code] ||
+        ADMIN_EQUIPMENT_ERROR_KEYS[fallbackCode] ||
+        ADMIN_EQUIPMENT_ERROR_KEYS.adminEquipmentAction,
+    )
+  )
+}
+
+function createAdminEquipmentErrorResult(code, message = '') {
+  return {
+    code,
+    message,
+  }
+}
 
 function getRoles(user) {
   if (Array.isArray(user?.roles)) {
@@ -70,23 +172,29 @@ function createEventFilters() {
   }
 }
 
-function formatDateTime(value) {
+function formatDateTime(value, intlLocale) {
   if (!value) return '-'
 
   const date = new Date(value)
 
   if (Number.isNaN(date.getTime())) return value
 
-  return new Intl.DateTimeFormat('ru-RU', {
+  return new Intl.DateTimeFormat(intlLocale, {
     dateStyle: 'short',
     timeStyle: 'medium',
   }).format(date)
 }
 
-function getEventTypeLabel(type) {
-  return (
-    eventTypeOptions.find((item) => item.value === type)?.label || type || '-'
-  )
+function getEventTypeLabel(type, t) {
+  const option = eventTypeOptions.find((item) => item.value === type)
+
+  return option ? t(option.labelKey) : type || '-'
+}
+
+function getEventLevelLabel(level, t) {
+  const option = eventLevelOptions.find((item) => item.value === level)
+
+  return option ? t(option.labelKey) : level || '-'
 }
 
 function createEquipmentForm() {
@@ -146,7 +254,7 @@ function mergeEquipmentDetail(listItem, detail) {
   }
 }
 
-function formatDate(value) {
+function formatDate(value, intlLocale) {
   if (!value) {
     return '-'
   }
@@ -157,7 +265,7 @@ function formatDate(value) {
     return value
   }
 
-  return new Intl.DateTimeFormat('ru-RU').format(date)
+  return new Intl.DateTimeFormat(intlLocale).format(date)
 }
 
 function getEquipmentId(item) {
@@ -178,16 +286,24 @@ function getSensorId(sensor) {
   return sensor?.id ?? sensor?.sensor ?? sensor?.sensor_id ?? sensor?.sensorId
 }
 
-function formatSensorName(sensor) {
-  return sensor?.name || sensor?.address || `Датчик ${getSensorId(sensor)}`
+function formatSensorName(sensor, t) {
+  return (
+    sensor?.name ||
+    sensor?.address ||
+    t('adminEquipment.fallbacks.sensor', {
+      id: getSensorId(sensor),
+    })
+  )
 }
 
-function formatUserName(user) {
+function formatUserName(user, t) {
   return (
     user?.name ||
     user?.email ||
     user?.phone ||
-    `Пользователь ${getUserId(user)}`
+    t('adminEquipment.fallbacks.user', {
+      id: getUserId(user),
+    })
   )
 }
 
@@ -228,6 +344,7 @@ function isActivated(item) {
 }
 
 export default function AdminEquipmentPage() {
+  const { t, intlLocale } = useTranslation()
   const { authData } = useOutletContext()
   const unitId = getUnitId(authData)
 
@@ -235,6 +352,7 @@ export default function AdminEquipmentPage() {
 
   const [items, setItems] = useState([])
   const [search, setSearch] = useState('')
+  const [debouncedSearch, setDebouncedSearch] = useState('')
   const [owned, setOwned] = useState('all')
   const [model, setModel] = useState('all')
   const [isLoading, setIsLoading] = useState(true)
@@ -276,13 +394,63 @@ export default function AdminEquipmentPage() {
   const [selectedSensorIds, setSelectedSensorIds] = useState([])
   const [isSensorsLoading, setIsSensorsLoading] = useState(false)
 
+  const loadErrorText = getAdminEquipmentErrorText(
+    loadError,
+    'adminEquipmentLoad',
+    t,
+  )
+
+  const actionErrorText = getAdminEquipmentErrorText(
+    actionError,
+    'adminEquipmentAction',
+    t,
+  )
+
+  const detailErrorText = getAdminEquipmentErrorText(
+    detailError,
+    'adminEquipmentDetailLoad',
+    t,
+  )
+
+  const eventsErrorText = getAdminEquipmentErrorText(
+    eventsError,
+    'adminEquipmentEventsLoad',
+    t,
+  )
+
+  const certificatesErrorText = getAdminEquipmentErrorText(
+    certificatesError,
+    'adminEquipmentCertificatesLoad',
+    t,
+  )
+
+  const permissionsErrorText = getAdminEquipmentErrorText(
+    permissionsError,
+    'adminEquipmentPermissionsLoad',
+    t,
+  )
+
+  const pairedErrorText = getAdminEquipmentErrorText(
+    pairedError,
+    'adminEquipmentPairingLoad',
+    t,
+  )
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search)
+    }, 250)
+
+    return () => clearTimeout(timer)
+  }, [search])
+
   const filters = useMemo(
     () => ({
       unit: isCurrentSuperAdmin ? null : unitId,
-      search: search.trim() || null,
+      search: debouncedSearch.trim() || null,
       page: 0,
     }),
-    [isCurrentSuperAdmin, unitId, search],
+    [isCurrentSuperAdmin, unitId, debouncedSearch],
   )
 
   const modelOptions = useMemo(() => {
@@ -295,11 +463,17 @@ export default function AdminEquipmentPage() {
         return
       }
 
-      map.set(String(id), item.model_name || `Модель ${id}`)
+      map.set(
+        String(id),
+        item.model_name ||
+          t('adminEquipment.fallbacks.model', {
+            id,
+          }),
+      )
     })
 
     return Array.from(map, ([id, name]) => ({ id, name }))
-  }, [items])
+  }, [items, t])
 
   const filteredItems = useMemo(() => {
     return items.filter((item) => {
@@ -377,7 +551,9 @@ export default function AdminEquipmentPage() {
   const loadEquipment = useCallback(
     async (nextFilters = filters) => {
       if (!unitId && !isCurrentSuperAdmin) {
-        setLoadError('Не найдена организация')
+        setLoadError(
+          createAdminEquipmentErrorResult('adminEquipmentOrganizationNotFound'),
+        )
         setIsLoading(false)
         return
       }
@@ -389,7 +565,7 @@ export default function AdminEquipmentPage() {
         const data = await findAdminEquipment(nextFilters)
         setItems(data)
       } catch (error) {
-        setLoadError(error.message)
+        setLoadError(error)
       } finally {
         setIsLoading(false)
       }
@@ -398,11 +574,8 @@ export default function AdminEquipmentPage() {
   )
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      loadEquipment()
-    }, 250)
-
-    return () => clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    loadEquipment()
   }, [loadEquipment])
 
   function patchEquipmentPermissionCount(equipmentId, count) {
@@ -441,7 +614,7 @@ export default function AdminEquipmentPage() {
       setPermissions(normalizedPermissions)
       patchEquipmentPermissionCount(id, normalizedPermissions.length)
     } catch (error) {
-      setPermissionsError(error.message)
+      setPermissionsError(error)
     } finally {
       setIsPermissionsLoading(false)
     }
@@ -471,7 +644,7 @@ export default function AdminEquipmentPage() {
 
       setEvents(data)
     } catch (error) {
-      setEventsError(error.message)
+      setEventsError(error)
     } finally {
       setIsEventsLoading(false)
     }
@@ -512,7 +685,7 @@ export default function AdminEquipmentPage() {
 
       setCertificates(data)
     } catch (error) {
-      setCertificatesError(error.message)
+      setCertificatesError(error)
     } finally {
       setIsCertificatesLoading(false)
     }
@@ -546,7 +719,12 @@ export default function AdminEquipmentPage() {
       const permissionUnitId = getEquipmentUnitId(selectedEquipment)
 
       if (!permissionUnitId) {
-        throw new Error('Не найдена организация оборудования')
+        setPermissionsError(
+          createAdminEquipmentErrorResult(
+            'adminEquipmentEquipmentOrganizationNotFound',
+          ),
+        )
+        return []
       }
 
       const userItems = await findAdminUsers({
@@ -574,7 +752,7 @@ export default function AdminEquipmentPage() {
       try {
         await loadPermissionUsers()
       } catch (error) {
-        setPermissionsError(error.message)
+        setPermissionsError(error)
       }
     }
   }
@@ -614,7 +792,7 @@ export default function AdminEquipmentPage() {
       closeUserPicker()
       await loadPermissions(selectedEquipment)
     } catch (error) {
-      setPermissionsError(error.message)
+      setPermissionsError(error)
     } finally {
       setIsPermissionsSaving(false)
     }
@@ -632,7 +810,7 @@ export default function AdminEquipmentPage() {
       await removeAdminEquipmentPermission(selectedEquipment.id, userId)
       await loadPermissions(selectedEquipment)
     } catch (error) {
-      setPermissionsError(error.message)
+      setPermissionsError(error)
     } finally {
       setIsPermissionsSaving(false)
     }
@@ -669,7 +847,7 @@ export default function AdminEquipmentPage() {
 
       await loadPermissions(selectedEquipment)
     } catch (error) {
-      setPermissionsError(error.message)
+      setPermissionsError(error)
     } finally {
       setIsPermissionsSaving(false)
     }
@@ -691,7 +869,7 @@ export default function AdminEquipmentPage() {
       setPairedSensors(data)
       return data
     } catch (error) {
-      setPairedError(error.message)
+      setPairedError(error)
       return []
     } finally {
       setIsPairedLoading(false)
@@ -707,7 +885,12 @@ export default function AdminEquipmentPage() {
 
       setSensors(data)
     } catch (error) {
-      setPairedError(error.message)
+      setPairedError(
+        createAdminEquipmentErrorResult(
+          'adminEquipmentSensorsLoad',
+          error.message || '',
+        ),
+      )
     } finally {
       setIsSensorsLoading(false)
     }
@@ -760,7 +943,7 @@ export default function AdminEquipmentPage() {
       closeSensorPicker()
       await loadPairedSensors(selectedEquipment)
     } catch (error) {
-      setPairedError(error.message)
+      setPairedError(error)
     } finally {
       setIsPairedSaving(false)
     }
@@ -778,7 +961,7 @@ export default function AdminEquipmentPage() {
       await removeAdminEquipmentPaired(sensorId)
       await loadPairedSensors(selectedEquipment)
     } catch (error) {
-      setPairedError(error.message)
+      setPairedError(error)
     } finally {
       setIsPairedSaving(false)
     }
@@ -799,7 +982,7 @@ export default function AdminEquipmentPage() {
         ),
       )
     } catch (error) {
-      setActionError(error.message)
+      setActionError(error)
     } finally {
       setBusyId(null)
     }
@@ -820,7 +1003,7 @@ export default function AdminEquipmentPage() {
         ),
       )
     } catch (error) {
-      setActionError(error.message)
+      setActionError(error)
     } finally {
       setBusyId(null)
     }
@@ -830,7 +1013,13 @@ export default function AdminEquipmentPage() {
     const id = getEquipmentId(item)
     const name = item.name || item.uid || id
 
-    if (!window.confirm(`Удалить оборудование ${name}?`)) {
+    if (
+      !window.confirm(
+        t('adminEquipment.actions.confirmRemove', {
+          name,
+        }),
+      )
+    ) {
       return
     }
 
@@ -842,7 +1031,7 @@ export default function AdminEquipmentPage() {
 
       setItems((current) => current.filter((row) => getEquipmentId(row) !== id))
     } catch (error) {
-      setActionError(error.message)
+      setActionError(error)
     } finally {
       setBusyId(null)
     }
@@ -872,17 +1061,25 @@ export default function AdminEquipmentPage() {
     const uid = createForm.uid.trim()
 
     if (!uid) {
-      setActionError('Введите серийный номер')
+      setActionError(
+        createAdminEquipmentErrorResult('adminEquipmentSerialNumberRequired'),
+      )
       return
     }
 
     if (createForm.model === 'all') {
-      setActionError('Выберите модель')
+      setActionError(
+        createAdminEquipmentErrorResult('adminEquipmentModelRequired'),
+      )
       return
     }
 
     if (!createForm.date_made) {
-      setActionError('Укажите дату производства')
+      setActionError(
+        createAdminEquipmentErrorResult(
+          'adminEquipmentManufactureDateRequired',
+        ),
+      )
       return
     }
 
@@ -903,7 +1100,7 @@ export default function AdminEquipmentPage() {
       closeCreateModal()
       await loadEquipment(filters)
     } catch (error) {
-      setActionError(error.message)
+      setActionError(error)
     } finally {
       setIsCreating(false)
     }
@@ -942,7 +1139,7 @@ export default function AdminEquipmentPage() {
       setSelectedEquipment(equipment)
       setOptionsForm(createOptionsForm(equipment))
     } catch (error) {
-      setDetailError(error.message)
+      setDetailError(error)
     } finally {
       setIsDetailLoading(false)
     }
@@ -1016,7 +1213,7 @@ export default function AdminEquipmentPage() {
         ),
       )
     } catch (error) {
-      setActionError(error.message)
+      setActionError(error)
     } finally {
       setIsOptionsSaving(false)
     }
@@ -1026,8 +1223,12 @@ export default function AdminEquipmentPage() {
     <section className="admin-equipment-page">
       <header className="admin-equipment-page__header">
         <div>
-          <h1>Оборудование</h1>
-          <p>{filteredItems.length} всего</p>
+          <h1>{t('adminEquipment.title')}</h1>
+          <p>
+            {t('adminEquipment.total', {
+              count: filteredItems.length,
+            })}
+          </p>
         </div>
 
         <button
@@ -1036,7 +1237,7 @@ export default function AdminEquipmentPage() {
           disabled={!unitId}
           onClick={openCreateModal}
         >
-          Добавить
+          {t('adminEquipment.actions.add')}
         </button>
       </header>
 
@@ -1044,7 +1245,7 @@ export default function AdminEquipmentPage() {
         <input
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Поиск"
+          placeholder={t('adminEquipment.searchPlaceholder')}
         />
 
         <select
@@ -1053,7 +1254,7 @@ export default function AdminEquipmentPage() {
         >
           {ownedOptions.map((option) => (
             <option key={option.value} value={option.value}>
-              {option.label}
+              {t(option.labelKey)}
             </option>
           ))}
         </select>
@@ -1062,7 +1263,7 @@ export default function AdminEquipmentPage() {
           value={model}
           onChange={(event) => setModel(event.target.value)}
         >
-          <option value="all">Все модели</option>
+          <option value="all">{t('adminEquipment.filters.allModels')}</option>
           {modelOptions.map((item) => (
             <option key={item.id} value={item.id}>
               {item.name}
@@ -1071,28 +1272,28 @@ export default function AdminEquipmentPage() {
         </select>
 
         <button type="button" onClick={() => loadEquipment(filters)}>
-          Обновить
+          {t('adminEquipment.actions.refresh')}
         </button>
       </div>
 
-      {loadError && (
-        <div className="admin-equipment-page__error">{loadError}</div>
+      {loadErrorText && (
+        <div className="admin-equipment-page__error">{loadErrorText}</div>
       )}
-      {actionError && (
-        <div className="admin-equipment-page__error">{actionError}</div>
+      {actionErrorText && (
+        <div className="admin-equipment-page__error">{actionErrorText}</div>
       )}
 
       <div className="admin-equipment-table">
         <div className="admin-equipment-table__head">
-          <span>Статус</span>
+          <span>{t('adminEquipment.columns.status')}</span>
           <span>ID</span>
-          <span>Серийный номер</span>
-          <span>Дата</span>
-          <span>Модель</span>
-          <span>Тип</span>
-          <span>Название</span>
-          <span>Ошибки</span>
-          <span>Действия</span>
+          <span>{t('adminEquipment.columns.serialNumber')}</span>
+          <span>{t('adminEquipment.columns.date')}</span>
+          <span>{t('adminEquipment.columns.model')}</span>
+          <span>{t('adminEquipment.columns.type')}</span>
+          <span>{t('adminEquipment.columns.name')}</span>
+          <span>{t('adminEquipment.columns.errors')}</span>
+          <span>{t('adminEquipment.columns.actions')}</span>
         </div>
 
         {filteredItems.map((item) => {
@@ -1104,22 +1305,22 @@ export default function AdminEquipmentPage() {
               <span>
                 {blocked ? (
                   <span className="admin-equipment-status admin-equipment-status--blocked">
-                    Заблокировано
+                    {t('adminEquipment.status.blocked')}
                   </span>
                 ) : isActivated(item) ? (
                   <span className="admin-equipment-status admin-equipment-status--active">
-                    Активировано
+                    {t('adminEquipment.status.activated')}
                   </span>
                 ) : (
                   <span className="admin-equipment-status">
-                    Не активировано
+                    {t('adminEquipment.status.notActivated')}
                   </span>
                 )}
               </span>
 
               <span>{id}</span>
               <span>{item.uid || '-'}</span>
-              <span>{formatDate(item.date_made)}</span>
+              <span>{formatDate(item.date_made, intlLocale)}</span>
               <span>{item.model_name || '-'}</span>
               <span>{item.kind || '-'}</span>
               <span>{item.name || '-'}</span>
@@ -1131,7 +1332,7 @@ export default function AdminEquipmentPage() {
                   disabled={busyId === id}
                   onClick={() => openEquipmentDetail(item)}
                 >
-                  Просмотр
+                  {t('adminEquipment.actions.view')}
                 </button>
 
                 {blocked ? (
@@ -1140,7 +1341,7 @@ export default function AdminEquipmentPage() {
                     disabled={busyId === id}
                     onClick={() => handleUnblock(item)}
                   >
-                    Разблокировать
+                    {t('adminEquipment.actions.unblock')}
                   </button>
                 ) : (
                   <button
@@ -1148,7 +1349,7 @@ export default function AdminEquipmentPage() {
                     disabled={busyId === id}
                     onClick={() => handleBlock(item)}
                   >
-                    Блокировать
+                    {t('adminEquipment.actions.block')}
                   </button>
                 )}
 
@@ -1157,7 +1358,7 @@ export default function AdminEquipmentPage() {
                   disabled={busyId === id || Number(item.permission) > 0}
                   onClick={() => handleRemove(item)}
                 >
-                  Удалить
+                  {t('adminEquipment.actions.remove')}
                 </button>
               </span>
             </div>
@@ -1166,13 +1367,13 @@ export default function AdminEquipmentPage() {
 
         {isLoading && (
           <div className="admin-equipment-table__empty">
-            Загрузка оборудования...
+            {t('adminEquipment.states.listLoading')}
           </div>
         )}
 
         {!isLoading && !filteredItems.length && (
           <div className="admin-equipment-table__empty">
-            Оборудование не найдено
+            {t('adminEquipment.states.listEmpty')}
           </div>
         )}
       </div>
@@ -1180,14 +1381,14 @@ export default function AdminEquipmentPage() {
       {isCreateOpen && (
         <div className="admin-equipment-modal">
           <div className="admin-equipment-modal__dialog">
-            <h2>Добавить оборудование</h2>
+            <h2>{t('adminEquipment.modals.add')}</h2>
 
             <form
               className="admin-equipment-form"
               onSubmit={handleCreateSubmit}
             >
               <label>
-                Серийный номер
+                {t('adminEquipment.fields.serialNumber')}
                 <input
                   name="uid"
                   value={createForm.uid}
@@ -1197,13 +1398,15 @@ export default function AdminEquipmentPage() {
               </label>
 
               <label>
-                Модель
+                {t('adminEquipment.fields.model')}
                 <select
                   name="model"
                   value={createForm.model}
                   onChange={handleCreateChange}
                 >
-                  <option value="all">Выберите модель</option>
+                  <option value="all">
+                    {t('adminEquipment.options.selectModel')}
+                  </option>
                   {modelOptions.map((item) => (
                     <option key={item.id} value={item.id}>
                       {item.name}
@@ -1213,7 +1416,7 @@ export default function AdminEquipmentPage() {
               </label>
 
               <label>
-                Дата производства
+                {t('adminEquipment.fields.manufactureDate')}
                 <input
                   type="date"
                   name="date_made"
@@ -1223,7 +1426,7 @@ export default function AdminEquipmentPage() {
               </label>
 
               <label>
-                Дата продажи
+                {t('adminEquipment.fields.saleDate')}
                 <input
                   type="date"
                   name="date_distrib"
@@ -1234,11 +1437,13 @@ export default function AdminEquipmentPage() {
 
               <div className="admin-equipment-form__actions">
                 <button type="submit" disabled={isCreating}>
-                  {isCreating ? 'Создание...' : 'Создать'}
+                  {isCreating
+                    ? t('adminEquipment.actions.creating')
+                    : t('adminEquipment.actions.create')}
                 </button>
 
                 <button type="button" onClick={closeCreateModal}>
-                  Закрыть
+                  {t('common.actions.close')}
                 </button>
               </div>
             </form>
@@ -1251,21 +1456,28 @@ export default function AdminEquipmentPage() {
           <div className="admin-equipment-modal__dialog admin-equipment-modal__dialog--wide">
             <div className="admin-equipment-detail__header">
               <div>
-                <h2>{selectedEquipment?.name || 'Оборудование'}</h2>
+                <h2>
+                  {selectedEquipment?.name ||
+                    t('adminEquipment.modals.equipment')}
+                </h2>
                 <p>{selectedEquipment?.uid || selectedEquipment?.id || ''}</p>
               </div>
 
               <button type="button" onClick={closeEquipmentDetail}>
-                Закрыть
+                {t('common.actions.close')}
               </button>
             </div>
 
             {isDetailLoading && (
-              <div className="admin-equipment-table__empty">Загрузка...</div>
+              <div className="admin-equipment-table__empty">
+                {t('adminEquipment.states.detailLoading')}
+              </div>
             )}
 
-            {detailError && (
-              <div className="admin-equipment-page__error">{detailError}</div>
+            {detailErrorText && (
+              <div className="admin-equipment-page__error">
+                {detailErrorText}
+              </div>
             )}
 
             {selectedEquipment && (
@@ -1276,7 +1488,7 @@ export default function AdminEquipmentPage() {
                     className={activeTab === 'overview' ? 'is-active' : ''}
                     onClick={() => handleDetailTabChange('overview')}
                   >
-                    Обзор
+                    {t('adminEquipment.tabs.overview')}
                   </button>
 
                   <button
@@ -1284,7 +1496,7 @@ export default function AdminEquipmentPage() {
                     className={activeTab === 'options' ? 'is-active' : ''}
                     onClick={() => handleDetailTabChange('options')}
                   >
-                    Настройки
+                    {t('adminEquipment.tabs.options')}
                   </button>
 
                   <button
@@ -1292,7 +1504,7 @@ export default function AdminEquipmentPage() {
                     className={activeTab === 'certificates' ? 'is-active' : ''}
                     onClick={() => handleDetailTabChange('certificates')}
                   >
-                    Сертификаты
+                    {t('adminEquipment.tabs.certificates')}
                   </button>
 
                   <button
@@ -1300,7 +1512,7 @@ export default function AdminEquipmentPage() {
                     className={activeTab === 'events' ? 'is-active' : ''}
                     onClick={() => handleDetailTabChange('events')}
                   >
-                    События
+                    {t('adminEquipment.tabs.events')}
                   </button>
 
                   <button
@@ -1308,7 +1520,7 @@ export default function AdminEquipmentPage() {
                     className={activeTab === 'permissions' ? 'is-active' : ''}
                     onClick={() => handleDetailTabChange('permissions')}
                   >
-                    Разрешения
+                    {t('adminEquipment.tabs.permissions')}
                   </button>
 
                   <button
@@ -1316,7 +1528,7 @@ export default function AdminEquipmentPage() {
                     className={activeTab === 'paired' ? 'is-active' : ''}
                     onClick={() => handleDetailTabChange('paired')}
                   >
-                    Сопряжение
+                    {t('adminEquipment.tabs.pairing')}
                   </button>
                 </nav>
 
@@ -1328,67 +1540,71 @@ export default function AdminEquipmentPage() {
                     </div>
 
                     <div>
-                      <span>Серийный номер</span>
+                      <span>{t('adminEquipment.fields.serialNumber')}</span>
                       <strong>{formatValue(selectedEquipment.uid)}</strong>
                     </div>
 
                     <div>
-                      <span>Модель</span>
+                      <span>{t('adminEquipment.fields.model')}</span>
                       <strong>
                         {formatValue(selectedEquipment.model_name)}
                       </strong>
                     </div>
 
                     <div>
-                      <span>Тип модели</span>
+                      <span>{t('adminEquipment.fields.modelType')}</span>
                       <strong>{formatValue(selectedEquipment.kind)}</strong>
                     </div>
 
                     <div>
-                      <span>Дата производства</span>
-                      <strong>{formatDate(selectedEquipment.date_made)}</strong>
-                    </div>
-
-                    <div>
-                      <span>Дата продажи</span>
+                      <span>{t('adminEquipment.fields.manufactureDate')}</span>
                       <strong>
-                        {formatDate(selectedEquipment.date_distrib)}
+                        {formatDate(selectedEquipment.date_made, intlLocale)}
                       </strong>
                     </div>
 
                     <div>
-                      <span>Переносное</span>
+                      <span>{t('adminEquipment.fields.saleDate')}</span>
                       <strong>
-                        {Number(selectedEquipment.is_portable) ? 'Да' : 'Нет'}
+                        {formatDate(selectedEquipment.date_distrib, intlLocale)}
                       </strong>
                     </div>
 
                     <div>
-                      <span>Организация</span>
+                      <span>{t('adminEquipment.fields.portable')}</span>
+                      <strong>
+                        {Number(selectedEquipment.is_portable)
+                          ? t('common.boolean.yes')
+                          : t('common.boolean.no')}
+                      </strong>
+                    </div>
+
+                    <div>
+                      <span>{t('adminEquipment.fields.organization')}</span>
                       <strong>
                         {formatValue(selectedEquipment.units_name)}
                       </strong>
                     </div>
 
                     <div>
-                      <span>Название</span>
+                      <span>{t('adminEquipment.fields.name')}</span>
                       <strong>{formatValue(selectedEquipment.name)}</strong>
                     </div>
 
                     <div>
-                      <span>Локация</span>
+                      <span>{t('adminEquipment.fields.location')}</span>
                       <strong>{formatValue(selectedEquipment.location)}</strong>
                     </div>
 
                     <div className="admin-equipment-detail__grid-wide">
-                      <span>Описание</span>
+                      <span>{t('adminEquipment.fields.description')}</span>
                       <strong>
                         {formatValue(selectedEquipment.description)}
                       </strong>
                     </div>
 
                     <div className="admin-equipment-detail__grid-wide">
-                      <span>Документация</span>
+                      <span>{t('adminEquipment.fields.documentation')}</span>
                       <strong>{formatValue(selectedEquipment.docs)}</strong>
                     </div>
                   </div>
@@ -1400,7 +1616,7 @@ export default function AdminEquipmentPage() {
                     onSubmit={handleOptionsSubmit}
                   >
                     <label>
-                      Название
+                      {t('adminEquipment.fields.name')}
                       <input
                         name="name"
                         value={optionsForm.name}
@@ -1409,7 +1625,7 @@ export default function AdminEquipmentPage() {
                     </label>
 
                     <label>
-                      Описание
+                      {t('adminEquipment.fields.description')}
                       <input
                         name="description"
                         value={optionsForm.description}
@@ -1418,7 +1634,7 @@ export default function AdminEquipmentPage() {
                     </label>
 
                     <label>
-                      Локация
+                      {t('adminEquipment.fields.location')}
                       <input
                         name="location"
                         value={optionsForm.location}
@@ -1428,7 +1644,9 @@ export default function AdminEquipmentPage() {
 
                     <div className="admin-equipment-form__actions">
                       <button type="submit" disabled={isOptionsSaving}>
-                        {isOptionsSaving ? 'Сохранение...' : 'Сохранить'}
+                        {isOptionsSaving
+                          ? t('common.status.saving')
+                          : t('common.actions.save')}
                       </button>
                     </div>
                   </form>
@@ -1436,25 +1654,33 @@ export default function AdminEquipmentPage() {
 
                 {activeTab === 'certificates' && (
                   <div className="admin-equipment-certificates">
-                    {certificatesError && (
+                    {certificatesErrorText && (
                       <div className="admin-equipment-page__error">
-                        {certificatesError}
+                        {certificatesErrorText}
                       </div>
                     )}
 
                     {isCertificatesLoading ? (
                       <div className="admin-equipment-table__empty">
-                        Загрузка сертификатов...
+                        {t('adminEquipment.certificates.states.loading')}
                       </div>
                     ) : certificates.length ? (
                       <div className="admin-equipment-certificates__table">
                         <div className="admin-equipment-certificates__head">
                           <span>ID</span>
-                          <span>Дата</span>
+                          <span>
+                            {t('adminEquipment.certificates.columns.date')}
+                          </span>
                           <span>CA</span>
-                          <span>Срок действия</span>
-                          <span>Тип</span>
-                          <span>Состояние</span>
+                          <span>
+                            {t('adminEquipment.certificates.columns.validity')}
+                          </span>
+                          <span>
+                            {t('adminEquipment.certificates.columns.type')}
+                          </span>
+                          <span>
+                            {t('adminEquipment.certificates.columns.state')}
+                          </span>
                         </div>
 
                         {certificates.map((certificate, index) => (
@@ -1463,7 +1689,9 @@ export default function AdminEquipmentPage() {
                             key={certificate.id ?? index}
                           >
                             <span>{formatValue(certificate.id)}</span>
-                            <span>{formatDateTime(certificate.time)}</span>
+                            <span>
+                              {formatDateTime(certificate.time, intlLocale)}
+                            </span>
                             <span>{formatValue(certificate.ca)}</span>
                             <span>{formatValue(certificate.expiry)}</span>
                             <span>{formatValue(certificate.type)}</span>
@@ -1473,7 +1701,7 @@ export default function AdminEquipmentPage() {
                       </div>
                     ) : (
                       <div className="admin-equipment-table__empty">
-                        Сертификаты не найдены
+                        {t('adminEquipment.certificates.states.empty')}
                       </div>
                     )}
                   </div>
@@ -1492,7 +1720,7 @@ export default function AdminEquipmentPage() {
                       >
                         {eventLevelOptions.map((option) => (
                           <option key={option.value} value={option.value}>
-                            {option.label}
+                            {t(option.labelKey)}
                           </option>
                         ))}
                       </select>
@@ -1504,7 +1732,7 @@ export default function AdminEquipmentPage() {
                       >
                         {eventTypeOptions.map((option) => (
                           <option key={option.value} value={option.value}>
-                            {option.label}
+                            {t(option.labelKey)}
                           </option>
                         ))}
                       </select>
@@ -1524,7 +1752,7 @@ export default function AdminEquipmentPage() {
                       />
 
                       <button type="submit" disabled={isEventsLoading}>
-                        Применить
+                        {t('adminEquipment.events.actions.apply')}
                       </button>
 
                       <button
@@ -1532,27 +1760,31 @@ export default function AdminEquipmentPage() {
                         disabled={isEventsLoading}
                         onClick={handleEventFilterReset}
                       >
-                        Сбросить
+                        {t('adminEquipment.events.actions.reset')}
                       </button>
                     </form>
 
-                    {eventsError && (
+                    {eventsErrorText && (
                       <div className="admin-equipment-page__error">
-                        {eventsError}
+                        {eventsErrorText}
                       </div>
                     )}
 
                     {isEventsLoading ? (
                       <div className="admin-equipment-table__empty">
-                        Загрузка событий...
+                        {t('adminEquipment.events.states.loading')}
                       </div>
                     ) : events.length ? (
                       <div className="admin-equipment-events__table">
                         <div className="admin-equipment-events__head">
-                          <span>Время</span>
-                          <span>Уровень</span>
-                          <span>Тип</span>
-                          <span>Сообщение</span>
+                          <span>{t('adminEquipment.events.columns.time')}</span>
+                          <span>
+                            {t('adminEquipment.events.columns.level')}
+                          </span>
+                          <span>{t('adminEquipment.events.columns.type')}</span>
+                          <span>
+                            {t('adminEquipment.events.columns.message')}
+                          </span>
                         </div>
 
                         {events.map((event, index) => (
@@ -1560,16 +1792,18 @@ export default function AdminEquipmentPage() {
                             className="admin-equipment-events__row"
                             key={event.id ?? index}
                           >
-                            <span>{formatDateTime(event.date)}</span>
-                            <span>{formatValue(event.level)}</span>
-                            <span>{getEventTypeLabel(event.type)}</span>
+                            <span>
+                              {formatDateTime(event.date, intlLocale)}
+                            </span>
+                            <span>{getEventLevelLabel(event.level, t)}</span>
+                            <span>{getEventTypeLabel(event.type, t)}</span>
                             <span>{formatValue(event.message)}</span>
                           </div>
                         ))}
                       </div>
                     ) : (
                       <div className="admin-equipment-table__empty">
-                        События не найдены
+                        {t('adminEquipment.events.states.empty')}
                       </div>
                     )}
                   </div>
@@ -1585,7 +1819,7 @@ export default function AdminEquipmentPage() {
                           disabled={isPermissionsSaving || isUsersLoading}
                           onChange={handleToggleAllPermissions}
                         />
-                        <span>Для всех</span>
+                        <span>{t('adminEquipment.permissions.allUsers')}</span>
                       </label>
 
                       <button
@@ -1595,20 +1829,20 @@ export default function AdminEquipmentPage() {
                         onClick={openUserPicker}
                       >
                         {isUsersLoading
-                          ? 'Загрузка...'
-                          : 'Добавить сотрудников'}
+                          ? t('adminEquipment.permissions.states.usersLoading')
+                          : t('adminEquipment.permissions.addUsers')}
                       </button>
                     </div>
 
-                    {permissionsError && (
+                    {permissionsErrorText && (
                       <div className="admin-equipment-page__error">
-                        {permissionsError}
+                        {permissionsErrorText}
                       </div>
                     )}
 
                     {isPermissionsLoading ? (
                       <div className="admin-equipment-table__empty">
-                        Загрузка разрешений...
+                        {t('adminEquipment.permissions.states.loading')}
                       </div>
                     ) : permissions.length ? (
                       <div className="admin-equipment-permissions__table">
@@ -1625,7 +1859,7 @@ export default function AdminEquipmentPage() {
                               className="admin-equipment-permissions__row"
                               key={userId}
                             >
-                              <strong>{formatUserName(user)}</strong>
+                              <strong>{formatUserName(user, t)}</strong>
                               <span>{formatValue(user.email)}</span>
                               <span>{formatValue(user.phone)}</span>
 
@@ -1634,7 +1868,7 @@ export default function AdminEquipmentPage() {
                                 disabled={isPermissionsSaving || !userId}
                                 onClick={() => handleRemovePermission(userId)}
                               >
-                                Убрать
+                                {t('adminEquipment.permissions.actions.remove')}
                               </button>
                             </div>
                           )
@@ -1642,7 +1876,7 @@ export default function AdminEquipmentPage() {
                       </div>
                     ) : (
                       <div className="admin-equipment-table__empty">
-                        Разрешения не назначены
+                        {t('adminEquipment.permissions.states.empty')}
                       </div>
                     )}
                   </div>
@@ -1657,28 +1891,38 @@ export default function AdminEquipmentPage() {
                         disabled={isPairedSaving || isSensorsLoading}
                         onClick={openSensorPicker}
                       >
-                        {isSensorsLoading ? 'Загрузка...' : 'Добавить датчики'}
+                        {isSensorsLoading
+                          ? t('adminEquipment.pairing.states.sensorsLoading')
+                          : t('adminEquipment.pairing.addSensors')}
                       </button>
                     </div>
 
-                    {pairedError && (
+                    {pairedErrorText && (
                       <div className="admin-equipment-page__error">
-                        {pairedError}
+                        {pairedErrorText}
                       </div>
                     )}
 
                     {isPairedLoading ? (
                       <div className="admin-equipment-table__empty">
-                        Загрузка сопряжения...
+                        {t('adminEquipment.pairing.states.loading')}
                       </div>
                     ) : pairedSensors.length ? (
                       <div className="admin-equipment-paired__table">
                         <div className="admin-equipment-paired__head">
-                          <span>ID</span>
-                          <span>MAC адрес</span>
-                          <span>Название</span>
-                          <span>Производитель</span>
-                          <span>ПО</span>
+                          <span>{t('adminEquipment.pairing.columns.id')}</span>
+                          <span>
+                            {t('adminEquipment.pairing.columns.macAddress')}
+                          </span>
+                          <span>
+                            {t('adminEquipment.pairing.columns.name')}
+                          </span>
+                          <span>
+                            {t('adminEquipment.pairing.columns.manufacturer')}
+                          </span>
+                          <span>
+                            {t('adminEquipment.pairing.columns.firmware')}
+                          </span>
                           <span></span>
                         </div>
 
@@ -1692,7 +1936,7 @@ export default function AdminEquipmentPage() {
                             >
                               <span>{formatValue(sensorId)}</span>
                               <span>{formatValue(sensor.address)}</span>
-                              <span>{formatSensorName(sensor)}</span>
+                              <span>{formatSensorName(sensor, t)}</span>
                               <span>{formatValue(sensor.manufacturer)}</span>
                               <span>{formatValue(sensor.firmware)}</span>
 
@@ -1703,7 +1947,7 @@ export default function AdminEquipmentPage() {
                                   handleRemovePairedSensor(sensorId)
                                 }
                               >
-                                Убрать
+                                {t('adminEquipment.pairing.actions.remove')}
                               </button>
                             </div>
                           )
@@ -1711,7 +1955,7 @@ export default function AdminEquipmentPage() {
                       </div>
                     ) : (
                       <div className="admin-equipment-table__empty">
-                        Сопряженные датчики не найдены
+                        {t('adminEquipment.pairing.states.empty')}
                       </div>
                     )}
                   </div>
@@ -1722,12 +1966,16 @@ export default function AdminEquipmentPage() {
                     <div className="admin-equipment-picker-modal__dialog">
                       <div className="admin-equipment-picker-modal__header">
                         <div>
-                          <h3>Добавить датчики</h3>
-                          <p>{selectedSensorIds.length} выбрано</p>
+                          <h3>{t('adminEquipment.pairing.picker.title')}</h3>
+                          <p>
+                            {t('adminEquipment.picker.selected', {
+                              count: selectedSensorIds.length,
+                            })}
+                          </p>
                         </div>
 
                         <button type="button" onClick={closeSensorPicker}>
-                          Закрыть
+                          {t('common.actions.close')}
                         </button>
                       </div>
 
@@ -1737,13 +1985,15 @@ export default function AdminEquipmentPage() {
                         onChange={(event) =>
                           setSensorPickerSearch(event.target.value)
                         }
-                        placeholder="Поиск по названию, MAC, производителю или версии ПО"
+                        placeholder={t(
+                          'adminEquipment.pairing.picker.searchPlaceholder',
+                        )}
                       />
 
                       <div className="admin-equipment-picker-modal__list">
                         {isSensorsLoading && (
                           <div className="admin-equipment-table__empty">
-                            Загрузка датчиков...
+                            {t('adminEquipment.pairing.picker.loading')}
                           </div>
                         )}
 
@@ -1767,7 +2017,7 @@ export default function AdminEquipmentPage() {
                               />
 
                               <span>
-                                <strong>{formatSensorName(sensor)}</strong>
+                                <strong>{formatSensorName(sensor, t)}</strong>
                                 <small>
                                   {[
                                     sensor.address,
@@ -1785,14 +2035,14 @@ export default function AdminEquipmentPage() {
                         {!isSensorsLoading &&
                           !filteredAvailableSensors.length && (
                             <div className="admin-equipment-table__empty">
-                              Доступные датчики не найдены
+                              {t('adminEquipment.pairing.picker.empty')}
                             </div>
                           )}
                       </div>
 
                       <div className="admin-equipment-picker-modal__actions">
                         <button type="button" onClick={closeSensorPicker}>
-                          Отмена
+                          {t('common.actions.cancel')}
                         </button>
 
                         <button
@@ -1800,7 +2050,9 @@ export default function AdminEquipmentPage() {
                           disabled={!selectedSensorIds.length || isPairedSaving}
                           onClick={handleAddSelectedSensors}
                         >
-                          {isPairedSaving ? 'Добавление...' : 'Добавить'}
+                          {isPairedSaving
+                            ? t('adminEquipment.picker.adding')
+                            : t('common.actions.add')}
                         </button>
                       </div>
                     </div>
@@ -1812,12 +2064,18 @@ export default function AdminEquipmentPage() {
                     <div className="admin-equipment-picker-modal__dialog">
                       <div className="admin-equipment-picker-modal__header">
                         <div>
-                          <h3>Добавить сотрудников</h3>
-                          <p>{selectedPermissionUserIds.length} выбрано</p>
+                          <h3>
+                            {t('adminEquipment.permissions.picker.title')}
+                          </h3>
+                          <p>
+                            {t('adminEquipment.picker.selected', {
+                              count: selectedPermissionUserIds.length,
+                            })}
+                          </p>
                         </div>
 
                         <button type="button" onClick={closeUserPicker}>
-                          Закрыть
+                          {t('common.actions.close')}
                         </button>
                       </div>
 
@@ -1827,13 +2085,15 @@ export default function AdminEquipmentPage() {
                         onChange={(event) =>
                           setUserPickerSearch(event.target.value)
                         }
-                        placeholder="Поиск по ФИО, почте или телефону"
+                        placeholder={t(
+                          'adminEquipment.permissions.picker.searchPlaceholder',
+                        )}
                       />
 
                       <div className="admin-equipment-picker-modal__list">
                         {isUsersLoading && (
                           <div className="admin-equipment-table__empty">
-                            Загрузка сотрудников...
+                            {t('adminEquipment.permissions.picker.loading')}
                           </div>
                         )}
                         {filteredAvailableUsers.map((user) => {
@@ -1854,7 +2114,7 @@ export default function AdminEquipmentPage() {
                               />
 
                               <span>
-                                <strong>{formatUserName(user)}</strong>
+                                <strong>{formatUserName(user, t)}</strong>
                                 <small>
                                   {[user.email, user.phone]
                                     .filter(Boolean)
@@ -1867,14 +2127,14 @@ export default function AdminEquipmentPage() {
 
                         {!isUsersLoading && !filteredAvailableUsers.length && (
                           <div className="admin-equipment-table__empty">
-                            Сотрудники не найдены
+                            {t('adminEquipment.permissions.picker.empty')}
                           </div>
                         )}
                       </div>
 
                       <div className="admin-equipment-picker-modal__actions">
                         <button type="button" onClick={closeUserPicker}>
-                          Отмена
+                          {t('common.actions.cancel')}
                         </button>
 
                         <button
@@ -1885,7 +2145,9 @@ export default function AdminEquipmentPage() {
                           }
                           onClick={handleAddSelectedPermissions}
                         >
-                          {isPermissionsSaving ? 'Добавление...' : 'Добавить'}
+                          {isPermissionsSaving
+                            ? t('adminEquipment.picker.adding')
+                            : t('common.actions.add')}
                         </button>
                       </div>
                     </div>

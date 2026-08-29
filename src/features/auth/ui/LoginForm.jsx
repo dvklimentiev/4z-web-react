@@ -11,6 +11,9 @@ import backIcon from '../../../assets/global/back.svg'
 import RecoveryPasswordForm from './RecoveryPasswordForm'
 import RegistrationForm from './RegistrationForm'
 
+import { useTranslation } from '../../../shared/lib/localization'
+import { toggleTheme } from '../../../shared/lib/theme'
+
 import {
   saveAuthData,
   saveLocalAccount,
@@ -24,18 +27,21 @@ import {
   getLocalAdminAccounts,
 } from '../model/authStorage'
 
+import logoBlue from '../../../assets/global/LogoBlue.svg'
+
+const AUTH_ERROR_KEYS = {
+  authorization: 'auth.login.errors.authorization',
+  alreadyAuthorized: 'auth.login.errors.alreadyAuthorized',
+  invalidCredentials: 'auth.login.errors.invalidCredentials',
+  tooManyAttempts: 'auth.login.errors.tooManyAttempts',
+  operatorLimitReached: 'auth.login.errors.operatorLimitReached',
+  userDataMissing: 'auth.login.errors.userDataMissing',
+  adminAccessDenied: 'auth.login.errors.adminAccessDenied',
+}
+
 export default function LoginForm() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
-
-  function toggleTheme() {
-    const root = document.documentElement
-    const currentTheme =
-      root.dataset.theme || localStorage.getItem('theme') || 'light'
-    const nextTheme = currentTheme === 'light' ? 'dark' : 'light'
-
-    root.dataset.theme = nextTheme
-    localStorage.setItem('theme', nextTheme)
-  }
 
   const [accounts, setAccounts] = useState(() => getLocalAccounts())
   const [selectedAccount, setSelectedAccount] = useState(
@@ -50,7 +56,7 @@ export default function LoginForm() {
   const [password, setPassword] = useState('')
   const [isPasswordShown, setIsPasswordShown] = useState(false)
   const [error, setError] = useState('')
-  const [modalText, setModalText] = useState('')
+  const [modalMessageKey, setModalMessageKey] = useState('')
   const canShowPassword = Boolean(selectedAccount || login.trim())
   const [isLoading, setIsLoading] = useState(false)
   const [authMode, setAuthMode] = useState('user')
@@ -72,12 +78,12 @@ export default function LoginForm() {
     const authLogin = selectedAccount?.login || login.trim()
 
     if (!authLogin) {
-      setModalText('Введите почту')
+      setModalMessageKey('auth.login.validation.emailRequired')
       return
     }
 
     if (!password) {
-      setModalText('Введите пароль')
+      setModalMessageKey('auth.login.validation.passwordRequired')
       return
     }
 
@@ -137,7 +143,13 @@ export default function LoginForm() {
       setAccounts(getLocalAccounts())
       navigate('/dashboard')
     } catch (err) {
-      setError(err.message || 'Ошибка авторизации')
+      const errorKey = AUTH_ERROR_KEYS[err.code]
+
+      setError(
+        errorKey
+          ? t(errorKey)
+          : err.message || t('auth.login.errors.authorization'),
+      )
     } finally {
       setIsLoading(false)
     }
@@ -220,7 +232,7 @@ export default function LoginForm() {
     setPassword('')
     setView('email')
     setAccessView('login')
-    setModalText('Пароль успешно изменён')
+    setModalMessageKey('auth.login.messages.passwordChanged')
   }
 
   function handleRegistrationSuccess(account) {
@@ -231,7 +243,7 @@ export default function LoginForm() {
     setPassword(account.password)
     setView('email')
     setAccessView('login')
-    setModalText('Аккаунт успешно создан')
+    setModalMessageKey('auth.login.messages.accountCreated')
   }
 
   function getAccountAvatar(account) {
@@ -248,11 +260,14 @@ export default function LoginForm() {
 
   return (
     <div className="auth-page">
-      <div className="auth-logo">
-        <span className="auth-logo__img" />
-      </div>
-
       <div className="auth-card">
+        <div className="auth-logo" aria-hidden="true">
+          <img
+            src={logoBlue}
+            className="auth-logo__img auth-logo__img--blue"
+            alt=""
+          />
+        </div>
         {accessView === 'recovery' ? (
           <RecoveryPasswordForm
             onBack={handleAccessBack}
@@ -270,7 +285,7 @@ export default function LoginForm() {
                 className="auth-mode-switch"
                 data-auth-mode={authMode}
                 role="tablist"
-                aria-label="Тип входа"
+                aria-label={t('auth.login.modeLabel')}
               >
                 <button
                   type="button"
@@ -286,7 +301,7 @@ export default function LoginForm() {
                     alt=""
                     className="auth-mode-switch__icon"
                   />
-                  <span>Пользователь</span>
+                  <span>{t('auth.login.userMode')}</span>
                 </button>
 
                 <button
@@ -303,14 +318,14 @@ export default function LoginForm() {
                     alt=""
                     className="auth-mode-switch__icon"
                   />
-                  <span>Администратор</span>
+                  <span>{t('auth.login.adminMode')}</span>
                 </button>
               </div>
               <h1 className="auth-title">
                 <span key={view} className="auth-text-swap">
                   {view === 'accounts'
-                    ? 'Выберите аккаунт для входа'
-                    : 'Войдите, чтобы продолжить'}
+                    ? t('auth.login.chooseAccountTitle')
+                    : t('auth.login.signInTitle')}
                 </span>
               </h1>
 
@@ -352,7 +367,7 @@ export default function LoginForm() {
                     onClick={handleUseAnotherAccount}
                   >
                     <span key="other-account" className="auth-text-swap">
-                      Другая учетная запись
+                      {t('auth.login.otherAccount')}
                     </span>
                   </button>
                 </>
@@ -403,8 +418,8 @@ export default function LoginForm() {
                             type="button"
                             className="auth-back-button"
                             onClick={handleBackToAccounts}
-                            aria-label="Назад к списку учетных записей"
-                            title="Назад"
+                            aria-label={t('auth.login.backToAccounts')}
+                            title={t('auth.login.back')}
                           >
                             <img src={backIcon} alt="" />
                           </button>
@@ -444,7 +459,7 @@ export default function LoginForm() {
                           type={isPasswordShown ? 'text' : 'password'}
                           value={password}
                           onChange={(event) => setPassword(event.target.value)}
-                          placeholder="Пароль"
+                          placeholder={t('auth.login.passwordPlaceholder')}
                           className="auth-input auth-input--password"
                           autoComplete="current-password"
                         />
@@ -456,14 +471,14 @@ export default function LoginForm() {
                           onClick={() => setIsPasswordShown((value) => !value)}
                           aria-label={
                             isPasswordShown
-                              ? 'Скрыть пароль'
-                              : 'Показать пароль'
+                              ? t('auth.login.hidePassword')
+                              : t('auth.login.showPassword')
                           }
                           aria-pressed={isPasswordShown}
                           title={
                             isPasswordShown
-                              ? 'Скрыть пароль'
-                              : 'Показать пароль'
+                              ? t('auth.login.hidePassword')
+                              : t('auth.login.showPassword')
                           }
                         >
                           <img
@@ -486,7 +501,9 @@ export default function LoginForm() {
                       key={isLoading ? 'loading' : 'login'}
                       className="auth-text-swap"
                     >
-                      {isLoading ? 'Авторизация...' : 'Войти'}
+                      {isLoading
+                        ? t('auth.login.submitting')
+                        : t('auth.login.submit')}
                     </span>
                   </button>
                 </>
@@ -521,9 +538,9 @@ export default function LoginForm() {
                   type="button"
                   className="auth-account-switch"
                   onClick={handleShowAccounts}
-                  title="Сменить аккаунт"
+                  title={t('auth.login.switchAccount')}
                 >
-                  Сменить аккаунт
+                  {t('auth.login.switchAccount')}
                 </button>
               )}
 
@@ -531,7 +548,8 @@ export default function LoginForm() {
                 type="button"
                 className="auth-theme-toggle"
                 onClick={toggleTheme}
-                title="Theme"
+                title={t('navigation.actions.toggleTheme')}
+                aria-label={t('navigation.actions.toggleTheme')}
               >
                 ◐
               </button>
@@ -540,10 +558,10 @@ export default function LoginForm() {
         )}
       </div>
       <Modal
-        isOpen={Boolean(modalText)}
-        title={modalText}
+        isOpen={Boolean(modalMessageKey)}
+        title={modalMessageKey ? t(modalMessageKey) : ''}
         size="xl"
-        onClose={() => setModalText('')}
+        onClose={() => setModalMessageKey('')}
       />
     </div>
   )

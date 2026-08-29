@@ -1,4 +1,5 @@
 import SchemeDetailState from './SchemeDetailState'
+import { createErrorState } from '../../../../../shared/lib/errorState'
 
 export default class SchemeDetailManager {
   constructor(initialState = {}) {
@@ -79,16 +80,15 @@ export default class SchemeDetailManager {
     })
   }
 
-  setCommandError(error) {
+  setCommandError(error, fallbackCode = 'commandSend') {
     this.update({
-      commandError:
-        error instanceof Error ? error.message : String(error || ''),
+      commandError: createErrorState(error, fallbackCode),
     })
   }
 
   clearCommandError() {
     this.update({
-      commandError: '',
+      commandError: null,
     })
   }
 }

@@ -1,15 +1,33 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
+import { useTranslation } from '../../../../../shared/lib/localization'
 
-const items = [
-  { action: 'create', label: 'Новая схема' },
-  { action: 'edit', label: 'Редактировать' },
-  { action: 'rename', label: 'Переименовать' },
-  { separator: true },
-  { action: 'remove', label: 'Удалить' },
-]
+function createItems({ isWidgetAvailable, isInWidget }) {
+  return [
+    { action: 'create', labelKey: 'schemes.contextMenu.create' },
+    { action: 'edit', labelKey: 'schemes.contextMenu.edit' },
+    { action: 'rename', labelKey: 'schemes.contextMenu.rename' },
+    { separator: true },
+    {
+      action: 'toggle-widget',
+      labelKey: isInWidget
+        ? 'schemes.contextMenu.removeFromWidget'
+        : 'schemes.contextMenu.addToWidget',
+      disabled: !isWidgetAvailable,
+    },
+    { separator: true },
+    { action: 'remove', labelKey: 'schemes.contextMenu.remove' },
+  ]
+}
 
-export default function SchemeContextMenu({ menu, onAction, onClose }) {
+export default function SchemeContextMenu({
+  menu,
+  isWidgetAvailable,
+  isInWidget,
+  onAction,
+  onClose,
+}) {
+  const { t } = useTranslation()
   const menuRef = useRef(null)
 
   useLayoutEffect(() => {
@@ -52,6 +70,11 @@ export default function SchemeContextMenu({ menu, onAction, onClose }) {
     }
   }, [onClose])
 
+  const items = createItems({
+    isWidgetAvailable,
+    isInWidget,
+  })
+
   const visibleItems = menu.item
     ? items
     : items.filter((item) => item.action === 'create')
@@ -66,15 +89,17 @@ export default function SchemeContextMenu({ menu, onAction, onClose }) {
                 <div className="__list-item--hr" />
               </div>
             ) : (
-              <div
+              <button
+                type="button"
                 className="__list-item"
                 key={item.action}
+                disabled={item.disabled}
                 onClick={() => onAction(item.action, menu.item)}
               >
-                <div className="__list-item--feed">
-                  <div className="__list-item--cell">{item.label}</div>
-                </div>
-              </div>
+                <span className="__list-item--feed">
+                  <span className="__list-item--cell">{t(item.labelKey)}</span>
+                </span>
+              </button>
             ),
           )}
         </div>

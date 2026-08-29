@@ -1,11 +1,12 @@
 import SchemeViewer from '../../schemes/ui/SchemeViewer'
+import { useTranslation } from '../../../shared/lib/localization'
 
-function normalizeGroups(parameters) {
+function normalizeGroups(parameters, t) {
   if (Array.isArray(parameters)) {
     return [
       {
         id: 'parameters',
-        name: 'Параметры',
+        name: t('equipment.detail.overview.defaultGroupName'),
         items: parameters,
       },
     ]
@@ -29,7 +30,8 @@ function formatValue(value) {
 }
 
 export default function EquipmentOverview({ scheme, parameters }) {
-  const groups = normalizeGroups(parameters)
+  const { t } = useTranslation()
+  const groups = normalizeGroups(parameters, t)
 
   return (
     <div className="equipment-overview">
@@ -37,7 +39,9 @@ export default function EquipmentOverview({ scheme, parameters }) {
         {scheme ? (
           <SchemeViewer model={scheme.data} proxy={scheme.proxy} />
         ) : (
-          <p className="equipment-detail__placeholder">Схема не назначена</p>
+          <p className="equipment-detail__placeholder">
+            {t('equipment.detail.overview.schemeNotAssigned')}
+          </p>
         )}
       </section>
 
@@ -49,11 +53,13 @@ export default function EquipmentOverview({ scheme, parameters }) {
 
               <div className="equipment-overview__table">
                 <div className="equipment-overview__row equipment-overview__row--header">
-                  <span>ID</span>
-                  <span>Параметр</span>
-                  <span>Свойство</span>
-                  <span>Тип</span>
-                  <span>Ед.</span>
+                  <span>{t('equipment.detail.overview.columns.id')}</span>
+                  <span>
+                    {t('equipment.detail.overview.columns.parameter')}
+                  </span>
+                  <span>{t('equipment.detail.overview.columns.property')}</span>
+                  <span>{t('equipment.detail.overview.columns.type')}</span>
+                  <span>{t('equipment.detail.overview.columns.unit')}</span>
                 </div>
 
                 {group.items.map((item, index) => (
@@ -72,7 +78,9 @@ export default function EquipmentOverview({ scheme, parameters }) {
             </details>
           ))
         ) : (
-          <p className="equipment-detail__placeholder">Параметры отсутствуют</p>
+          <p className="equipment-detail__placeholder">
+            {t('equipment.detail.placeholders.parameters')}
+          </p>
         )}
       </section>
     </div>

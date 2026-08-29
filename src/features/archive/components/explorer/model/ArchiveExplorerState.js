@@ -7,10 +7,10 @@ export default class ArchiveExplorerState {
     this.selectedDataset = null
 
     this.isListLoading = true
-    this.listError = ''
+    this.listError = null
 
     this.isDetailLoading = false
-    this.detailError = ''
+    this.detailError = null
 
     this.isCreateOpen = false
     this.createParentDataset = null

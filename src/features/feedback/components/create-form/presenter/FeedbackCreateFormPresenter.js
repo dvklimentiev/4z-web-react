@@ -15,7 +15,7 @@ export default class FeedbackCreateFormPresenter {
       const equipments = await this.remoteAPI.fetchEquipments(this.unitId)
       this.manager.setEquipments(equipments)
     } catch (error) {
-      this.manager.setError(error.message)
+      this.manager.setError(error, 'equipmentLoad')
     } finally {
       this.manager.setLoading(false)
     }
@@ -31,12 +31,12 @@ export default class FeedbackCreateFormPresenter {
     this.manager.clearError()
 
     if (!form.subject.trim()) {
-      this.manager.setError('Введите тему обращения')
+      this.manager.setError(null, 'subjectRequired')
       return
     }
 
     if (!form.message.trim()) {
-      this.manager.setError('Введите текст обращения')
+      this.manager.setError(null, 'messageRequired')
       return
     }
 
@@ -71,7 +71,7 @@ export default class FeedbackCreateFormPresenter {
 
       this.onSuccess?.()
     } catch (error) {
-      this.manager.setError(error.message)
+      this.manager.setError(error, 'create')
     } finally {
       this.manager.setSending(false)
     }

@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useSyncExternalStore } from 'react'
 import DatasetReportSettingsFactory from '../model/DatasetReportSettingsFactory'
+import { useTranslation } from '../../../../../shared/lib/localization'
 
 function missingSaveHandler() {
-  throw new Error('Обработчик сохранения настроек отчёта не указан.')
+  throw new Error('Dataset report settings save handler is required.')
 }
 
 export default function useDatasetReportSettings({
@@ -11,6 +12,7 @@ export default function useDatasetReportSettings({
   settings = null,
   onSave,
 }) {
+  const { locale } = useTranslation()
   const datasetId = dataset?.id ?? null
   const datasetName = typeof dataset?.name === 'string' ? dataset.name : ''
 
@@ -31,6 +33,7 @@ export default function useDatasetReportSettings({
     const savedSettings = JSON.parse(settingsKey)
 
     return DatasetReportSettingsFactory.create({
+      locale,
       dataset: {
         id: datasetId,
         name: datasetName,
@@ -47,6 +50,7 @@ export default function useDatasetReportSettings({
       onSave: missingSaveHandler,
     })
   }, [
+    locale,
     datasetId,
     datasetName,
     dateStart,

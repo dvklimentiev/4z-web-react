@@ -13,6 +13,7 @@ export default function SchemesExplorer({
   unitId,
   userId,
   initialSchemeId = null,
+  schemeWidget = null,
 }) {
   const pageRef = useRef(null)
 
@@ -79,7 +80,11 @@ export default function SchemesExplorer({
         onProxyChange={(proxy) => presenter.updateEditorProxy(proxy)}
       />
 
-      <SchemesExplorerOverlays state={state} presenter={presenter} />
+      <SchemesExplorerOverlays
+        state={state}
+        presenter={presenter}
+        schemeWidget={schemeWidget}
+      />
     </section>
   )
 }

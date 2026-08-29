@@ -3,7 +3,7 @@ import DocumentationLink from './data/DocumentationLink'
 const DOCUMENTATION_LINKS = Object.freeze([
   new DocumentationLink({
     id: 'chelzeo-site',
-    title: 'Сайт ЧЗЭО',
+    titleKey: 'dashboard.documentation.presets.chelzeoSite',
     url: 'https://www.chelzeo.ru/',
   }),
 ])

@@ -54,7 +54,12 @@ export default class DatasetChartModel {
     this.names = Array.isArray(proxy?.names) ? [...proxy.names] : []
   }
 
-  createState() {
+  createState(getDefaultParameterName = String) {
+    const resolveDefaultParameterName =
+      typeof getDefaultParameterName === 'function'
+        ? getDefaultParameterName
+        : String
+
     let minimum = Infinity
     let maximum = -Infinity
 
@@ -75,7 +80,7 @@ export default class DatasetChartModel {
 
       return {
         id,
-        name: this.names[index] || `Параметр ${id}`,
+        name: this.names[index] || resolveDefaultParameterName(id),
         values,
         gapValues: createGapValues(values),
       }

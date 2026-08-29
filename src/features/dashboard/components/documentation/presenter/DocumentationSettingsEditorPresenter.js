@@ -64,8 +64,7 @@ export default class DocumentationSettingsEditorPresenter {
       this.manager.togglePreset(linkId)
       return this.emitSettings()
     } catch {
-      this.manager.setError('Не удалось изменить выбранный документ.')
-
+      this.manager.setError(null, 'togglePreset')
       return null
     }
   }
@@ -77,14 +76,12 @@ export default class DocumentationSettingsEditorPresenter {
     const url = customUrl.trim()
 
     if (!title) {
-      this.manager.setError('Введите название документа.')
-
+      this.manager.setError(null, 'titleRequired')
       return null
     }
 
     if (!url) {
-      this.manager.setError('Введите адрес документа.')
-
+      this.manager.setError(null, 'urlRequired')
       return null
     }
 
@@ -100,8 +97,7 @@ export default class DocumentationSettingsEditorPresenter {
 
       return link
     } catch {
-      this.manager.setError('Введите корректную ссылку HTTP или HTTPS.')
-
+      this.manager.setError(null, 'invalidUrl')
       return null
     }
   }

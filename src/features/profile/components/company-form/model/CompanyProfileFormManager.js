@@ -1,5 +1,6 @@
 import CompanyProfile from '../../../model/data/CompanyProfile'
 import CompanyProfileFormState from './CompanyProfileFormState'
+import { createErrorState } from '../../../../../shared/lib/errorState'
 
 const EDITABLE_FIELDS = new Set([
   'name',
@@ -31,12 +32,6 @@ function copyProfileValues(target, source) {
   target.contactName = source.contactName
   target.website = source.website
   target.comment = source.comment
-}
-
-function getErrorMessage(error) {
-  return error instanceof Error
-    ? error.message
-    : 'Не удалось загрузить организацию.'
 }
 
 export default class CompanyProfileFormManager {
@@ -103,13 +98,13 @@ export default class CompanyProfileFormManager {
 
     this.state.profile[field] = typeof value === 'string' ? value : ''
 
-    this.state.error = ''
+    this.state.error = null
     this.commit()
   }
 
   startLoading() {
     this.state.isLoading = true
-    this.state.error = ''
+    this.state.error = null
     this.commit()
   }
 
@@ -121,19 +116,19 @@ export default class CompanyProfileFormManager {
     copyProfileValues(this.state.profile, profile)
 
     this.state.isLoading = false
-    this.state.error = ''
+    this.state.error = null
     this.commit()
   }
 
-  failLoading(error) {
+  failLoading(error, fallbackCode = 'load') {
     this.state.isLoading = false
-    this.state.error = getErrorMessage(error)
+    this.state.error = createErrorState(error, fallbackCode)
     this.commit()
   }
 
   startSaving() {
     this.state.isSaving = true
-    this.state.error = ''
+    this.state.error = null
     this.commit()
   }
 
@@ -145,7 +140,7 @@ export default class CompanyProfileFormManager {
     copyProfileValues(this.state.profile, profile)
 
     this.state.isSaving = false
-    this.state.error = ''
+    this.state.error = null
     this.commit()
   }
 

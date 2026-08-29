@@ -1,16 +1,23 @@
 import EquipmentsFilter from '../../../model/filter/EquipmentsFilter'
 
-const OPEN_IDS_STORAGE_KEY = 'equipments.openIds'
 const MIN_SIDEBAR_WIDTH = 265
 const MAX_SIDEBAR_RATIO = 0.3
 
 export default class EquipmentsExplorerPresenter {
-  constructor({ manager, equipmentsManager, unitId, userId, storage = null }) {
+  constructor({
+    manager,
+    equipmentsManager,
+    unitId,
+    userId,
+    storage = null,
+    initialPartId = null,
+  }) {
     this.manager = manager
     this.equipmentsManager = equipmentsManager
     this.unitId = unitId
     this.userId = userId
     this.storage = storage
+    this.initialPartId = initialPartId
     this.detailRequestId = 0
     this.isInitialized = false
   }
@@ -22,24 +29,29 @@ export default class EquipmentsExplorerPresenter {
 
     this.isInitialized = true
     this.restoreOpenIds()
-    await this.loadTree()
+    this.restoreSidebarWidth()
+    const items = await this.loadTree()
+
+    await this.openInitialPart(items)
   }
 
   async loadTree() {
-    this.manager.setTreeError('')
+    this.manager.clearTreeError()
     this.manager.setTreeLoading(true)
 
     try {
       const unitId = Number(this.unitId)
 
       if (!Number.isFinite(unitId) || unitId <= 0) {
-        throw new Error('Не указан объект для загрузки оборудования')
+        this.manager.setTreeError(null, 'unitRequired')
+        return []
       }
 
       const userId = Number(this.userId)
 
       if (!Number.isFinite(userId) || userId <= 0) {
-        throw new Error('Не указан пользователь для проверки доступа')
+        this.manager.setTreeError(null, 'userRequired')
+        return []
       }
 
       const filter = new EquipmentsFilter({
@@ -51,16 +63,54 @@ export default class EquipmentsExplorerPresenter {
       const items = await this.equipmentsManager.accessibleTree(filter, userId)
 
       this.manager.setItems(items)
+      return items
     } catch (error) {
       this.manager.setItems([])
-      this.manager.setTreeError(
-        error instanceof Error
-          ? error.message
-          : 'Не удалось загрузить оборудование',
-      )
+      this.manager.setTreeError(error, 'treeLoad')
+      return []
     } finally {
       this.manager.setTreeLoading(false)
     }
+  }
+
+  async openInitialPart(items) {
+    const partId = Number(this.initialPartId)
+
+    if (!Number.isInteger(partId) || partId <= 0 || !Array.isArray(items)) {
+      return
+    }
+
+    const target = items.find((item) => {
+      if (item.type !== 'sensor') {
+        return false
+      }
+
+      const itemPartId = Number(String(item.id).split('.').at(-1))
+
+      return itemPartId === partId
+    })
+
+    if (!target) {
+      return
+    }
+
+    const itemById = new Map(items.map((item) => [String(item.id), item]))
+
+    const openIds = new Set(this.manager.getState().openIds.map(String))
+
+    let parentId = target.parent
+
+    while (parentId !== null && parentId !== undefined) {
+      const parentKey = String(parentId)
+
+      openIds.add(parentKey)
+      parentId = itemById.get(parentKey)?.parent
+    }
+
+    this.manager.setOpenIds([...openIds])
+    this.saveOpenIds()
+
+    await this.selectItem(target)
   }
 
   changeSearch(value) {
@@ -78,10 +128,7 @@ export default class EquipmentsExplorerPresenter {
     }
 
     try {
-      const value = this.storage.getItem(OPEN_IDS_STORAGE_KEY)
-      const openIds = JSON.parse(value || '[]')
-
-      this.manager.setOpenIds(Array.isArray(openIds) ? openIds : [])
+      this.manager.setOpenIds(this.storage.getOpenIds())
     } catch {
       this.manager.setOpenIds([])
     }
@@ -95,9 +142,21 @@ export default class EquipmentsExplorerPresenter {
     try {
       const { openIds } = this.manager.getState()
 
-      this.storage.setItem(OPEN_IDS_STORAGE_KEY, JSON.stringify(openIds))
+      this.storage.saveOpenIds(openIds)
     } catch {
-      // Ошибка localStorage не должна ломать страницу.
+      // Ошибка сохранения не должна ломать страницу.
+    }
+  }
+
+  restoreSidebarWidth() {
+    if (!this.storage) {
+      return
+    }
+
+    try {
+      this.manager.setSidebarWidth(this.storage.getSidebarWidth())
+    } catch {
+      this.manager.setSidebarWidth(MIN_SIDEBAR_WIDTH)
     }
   }
 
@@ -107,6 +166,18 @@ export default class EquipmentsExplorerPresenter {
 
   stopResizing() {
     this.manager.setResizing(false)
+
+    if (!this.storage) {
+      return
+    }
+
+    try {
+      const { sidebarWidth } = this.manager.getState()
+
+      this.storage.saveSidebarWidth(sidebarWidth)
+    } catch {
+      // Ошибка сохранения не должна ломать страницу.
+    }
   }
 
   resizeSidebar(pointerX, pageLeft, pageWidth) {
@@ -127,7 +198,7 @@ export default class EquipmentsExplorerPresenter {
 
   async selectItem(item) {
     if (item?.id == null || !['equipment', 'sensor'].includes(item.type)) {
-      this.manager.setDetailError('Неверный тип элемента оборудования')
+      this.manager.setDetailError(null, 'invalidItem')
       return
     }
 
@@ -138,7 +209,7 @@ export default class EquipmentsExplorerPresenter {
       type: item.type,
     })
     this.manager.setDetail(null)
-    this.manager.setDetailError('')
+    this.manager.clearDetailError()
     this.manager.setDetailLoading(true)
 
     try {
@@ -157,9 +228,7 @@ export default class EquipmentsExplorerPresenter {
         return
       }
 
-      this.manager.setDetailError(
-        error instanceof Error ? error.message : 'Не удалось загрузить данные',
-      )
+      this.manager.setDetailError(error, 'detailLoad')
     } finally {
       if (requestId === this.detailRequestId) {
         this.manager.setDetailLoading(false)

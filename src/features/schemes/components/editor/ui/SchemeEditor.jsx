@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import 'Legacy/prototypeExtensions.js'
 import UIChartWorkArea from 'Modules/scheme/view/UIChartWorkArea.js'
 import { GChartRes } from 'Modules/scheme/model/res/index.js'
-import Preferences from 'Lib/preferences/index.js'
+import { useTranslation } from '../../../../../shared/lib/localization'
 import 'UIKit/PopupWindow/main.scss'
 
 function parseModel(model) {
@@ -29,6 +29,7 @@ export default function SchemeEditor({
   onDataSource,
   onExport,
 }) {
+  const { locale, t } = useTranslation()
   const hostRef = useRef(null)
   const callbacksRef = useRef({
     onSave,
@@ -45,8 +46,6 @@ export default function SchemeEditor({
   }, [onSave, onDataSource, onExport])
 
   useEffect(() => {
-    Preferences.G_LOC = 'ru'
-
     const host = hostRef.current
     const workArea = new UIChartWorkArea(GChartRes)
 
@@ -69,7 +68,7 @@ export default function SchemeEditor({
     return () => {
       host.replaceChildren()
     }
-  }, [scheme.data, scheme.id])
+  }, [locale, scheme.data, scheme.id])
 
   return createPortal(
     <div className="grv-gwindow__main __visible scheme-editor-window">
@@ -78,13 +77,17 @@ export default function SchemeEditor({
           <div className="button-ctrl window-icon" onClick={onClose}>
             <a
               href="#"
-              aria-label="Назад"
+              aria-label={t('schemes.editor.back')}
               onClick={(event) => event.preventDefault()}
             />
           </div>
 
           <div className="grv-gwindow__head caption">
-            <span>Редактор схем: {scheme.name}</span>
+            <span>
+              {t('schemes.editor.title', {
+                name: scheme.name,
+              })}
+            </span>
           </div>
 
           <div className="grv-gwindow__head panel" />
