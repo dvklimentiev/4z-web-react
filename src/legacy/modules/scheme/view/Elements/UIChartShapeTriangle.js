@@ -7,7 +7,7 @@ export default class UIChartShapeTriangle extends UIChartNode {
         let bundle = this
         bundle._frame = new VFrame(null, null, 100, 100)
 
-		bundle.type = "ShapeTriangle"
+        bundle.type = "ShapeTriangle"
         bundle._parameters = Object.assign(bundle._parameters, {
             "caption":    {caption: {ru: "Заголовок", en: "Caption"},   type: "string",   value: "Triangle",    export: true},
             "textSize":   {caption: {ru: "Шрифт", en: "Font"},          type: "int",      value: 13,  min: 6, max: 32,  export: false},
@@ -27,7 +27,6 @@ export default class UIChartShapeTriangle extends UIChartNode {
             let bundle = this
             let str = bundle.getParameter("strWidth")
             bundle.frame = new VFrame(null, null, 100, 100)
-            console.log("===>", bundle.frame)
             const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
             svg.setAttribute('width', bundle.frame.width)
             svg.setAttribute('height', bundle.frame.height) 
@@ -35,27 +34,69 @@ export default class UIChartShapeTriangle extends UIChartNode {
             svg.setAttribute('preserveAspectRatio', 'none') 
             svg.setAttribute('version', '1.1')
 
-            const polygon = document.createElementNS('http://www.w3.org/2000/svg', 'polygon')//polygon points="100,10 150,190 50,190"
+            const polygon = document.createElementNS('http://www.w3.org/2000/svg', 'polygon')
             polygon.setAttribute('stroke', '#000000')
-			polygon.setAttribute('stroke-width', str)
+            polygon.setAttribute('stroke-width', str)
             polygon.setAttribute('fill', '#ffffff')
             polygon.setAttribute('points', `${str}, ${(bundle.frame.height-str)} ${bundle.frame.width/2}, ${str} ${(bundle.frame.width-str)}, ${bundle.frame.height-str}`)
       
-        
             const caption = document.createElementNS('http://www.w3.org/2000/svg', 'text')
             caption.setAttribute("dominant-baseline", "middle")
-			caption.setAttribute("text-anchor", "middle")
+            caption.setAttribute("text-anchor", "middle")
             caption.setAttribute('x', '50%')
             caption.setAttribute('y', '60%')
             caption.style.fontSize = "13px"
-            caption.textContent = ""
 
             svg.appendChild(polygon)
             svg.appendChild(caption)
-			
+            
             el.append(svg)
-			el.classList.add("element-holder")
-			  
+            el.classList.add("element-holder")
+
+            // --- Утилиты для текста ---
+            function wrapText(text, maxWidth, fontSize) {
+              if (!text) return []
+              const words = String(text).split(/\s+/)
+              const lines = []
+              let current = ""
+              const charWidth = fontSize * 0.55
+              const maxChars = Math.floor(maxWidth / charWidth)
+              for (let w of words) {
+                const candidate = current ? current + " " + w : w
+                if (candidate.length <= maxChars) {
+                  current = candidate
+                } else {
+                  if (current) lines.push(current)
+                  current = w
+                }
+              }
+              if (current) lines.push(current)
+              return lines
+            }
+
+            // anchorY — строка ('50%' / '60%' / '40%'), задаём как y-позицию для <text>
+            // и от неё строим весь блок через dy
+            function renderCaption(text, fontSize, color, maxWidth, anchorY) {
+              caption.innerHTML = ""
+              caption.style.fontSize = fontSize + "px"
+              caption.setAttribute('fill', color)
+              caption.setAttribute('y', anchorY)
+
+              const lines = wrapText(text, maxWidth, fontSize)
+              const lineHeight = fontSize * 1.2
+              const totalHeight = lines.length * lineHeight
+              const firstDy = -totalHeight / 2 + lineHeight * 0.75
+
+              lines.forEach((line, i) => {
+                const tspan = document.createElementNS('http://www.w3.org/2000/svg', 'tspan')
+                tspan.setAttribute('x', '50%')
+                tspan.setAttribute('dy', i === 0 ? firstDy + 'px' : lineHeight + 'px')
+                tspan.textContent = line
+                caption.appendChild(tspan)
+              })
+            }
+            // --- /Утилиты ---
+              
             function handleResizeElement(e){
                 let w=0, h=0
 
@@ -74,8 +115,15 @@ export default class UIChartShapeTriangle extends UIChartNode {
                 svg.setAttribute('width', w)
                 svg.setAttribute('height', h) 
                 svg.setAttribute('viewBox', `0 0 ${w} ${h}`) 
-                //polygon.setAttribute('points', `${str}, ${(h-str)} ${w/2}, ${str} ${(w-str)}, ${h-str}`)
                 _rebuild(w, h, str, m)
+
+                // Перерисовываем текст под новую ширину и под текущее отражение
+                const maxTextWidth = w * 0.5 // треугольник узкий, даём 50% ширины
+                const txtCaption = bundle.getParameter("caption")
+                const textSize = bundle.getParameter("textSize")
+                const textColor = bundle.getParameter("textColor")
+                const anchorY = m ? '40%' : '60%'
+                renderCaption(txtCaption, textSize, textColor, maxTextWidth, anchorY)
             }
 
             function _rebuild(w, h, str, m) {
@@ -97,12 +145,10 @@ export default class UIChartShapeTriangle extends UIChartNode {
                 polygon.setAttribute('fill', bgColor)
                 polygon.setAttribute('stroke', strColor)
                 polygon.setAttribute('stroke-width', strWidth)
-                
-                caption.style.fontSize = textSize + 'px'  
-                caption.setAttribute('fill', textColor)
-                caption.textContent = txtCaption
-                if (!m) caption.setAttribute('y', '60%')
-                else caption.setAttribute('y', '40%')
+
+                const maxTextWidth = bundle.frame.width * 0.5
+                const anchorY = m ? '40%' : '60%'
+                renderCaption(txtCaption, textSize, textColor, maxTextWidth, anchorY)
 
                 _rebuild(bundle.frame.width, bundle.frame.height, strWidth, m)
             }
@@ -111,7 +157,7 @@ export default class UIChartShapeTriangle extends UIChartNode {
     }
     configure(){
         super.configure()
-	    let bundle = this
-		if (bundle.element)  bundle.element.configure()
-	}
+        let bundle = this
+        if (bundle.element)  bundle.element.configure()
+    }
 }
