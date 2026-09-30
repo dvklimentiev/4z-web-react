@@ -63,6 +63,19 @@ import UIChartShapeTriangle from '../../view/Elements/UIChartShapeTriangle.js'
 import UIChartElementLineVert from '../../view/Elements/UIChartElementLineVert.js'
 import UIChartElementPolyLine from '../../view/Elements/UIChartElementPolyLine.js'
 import UIChartNodeRealtimeGraphView from '../../view/Elements/UIChartNodeRealtimeGraphView.js'
+import UIChartElementPump from '../../view/Elements/UIChartElementPump.js'
+import UIChartElementPressureRelay from '../../view/Elements/UIChartElementPressureRelay.js'
+import UIChartElementPressureSensor from '../../view/Elements/UIChartElementPressureSensor.js'
+import UIChartElementTemperatureSensor from '../../view/Elements/UIChartElementTemperatureSensor.js'
+import UIChartElementManometer from '../../view/Elements/UIChartElementManometer.js'
+import UIChartElementThermometer from '../../view/Elements/UIChartElementThermometer.js'
+import UIChartElementManometerRelay from '../../view/Elements/UIChartElementManometerRelay.js'
+import UIChartElementBurner from '../../view/Elements/UIChartElementBurner.js'
+import UIChartElementShutter from '../../view/Elements/UIChartElementShutter.js'
+import UIChartElementThreeWayValve from '../../view/Elements/UIChartElementThreeWayValve.js'
+import UIChartElementFlowMeter from '../../view/Elements/UIChartElementFlowMeter.js'
+import UIChartElementSolenoidValve from '../../view/Elements/UIChartElementSolenoidValve.js'
+import UIChartElementPDS from '../../view/Elements/UIChartElementPDS.js'
 
 export const DeviceParameters = {
   1: { type: 6, name: 't1' },
@@ -153,7 +166,7 @@ export const GChartRes = {
         icon: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAYElEQVR4nO3VMQ6AMAiF4f/+x5JwLlw7dNAWBeP7ki6E4YWSFkSkkXj59A3wtO8EcMAmfbv1ywEMOCZ9u/WlK/CkaSwHsKRp3Arg2oGBdmD0z3cgU/8AUf0dR1UAEaHCCS3V3kOlSpxtAAAAAElFTkSuQmCC',
       },
       {
-        name: "Image",
+        name: 'Image',
         caption: { ru: 'Изображение', en: 'Image' },
         class: UIChartImage,
         icon: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAxXpUWHRSYXcgcHJvZmlsZSB0eXBlIGV4aWYAAHjabVDbDcMgDPxnio6AH7zGIU0qdYOO3wM7URLlJA7bhw7bYft9P+E1wKRBU6m55RwBbdq4I6jR0CdT1MkT7BLySz0cAqMkuMXSmv39XqfDwK6OKJ2M6tuF5So0df96M/KPZHQ0uljdqLmRsAnkBt3GirnVch5h2eIV1U4YJMVG303uuRZsb00oCvMmJBEskq0BGScF6QgSmARNgQmxTEbdO8FCnva0I/wB3L5ZEP3WimAAAAGEaUNDUElDQyBwcm9maWxlAAB4nH2RPUjDQBzFX1trRVoU7CCikKE62UVFHGsVilAh1AqtOphc+iE0aUhSXBwF14KDH4tVBxdnXR1cBUHwA8RdcFJ0kRL/lxRaxHhw3I939x537wB/o8JUsysBqJplZFJJIZdfEUKvCCKCboygX2KmPiuKaXiOr3v4+HoX51ne5/4cEaVgMsAnECeYbljE68TTm5bOeZ84ysqSQnxOPG7QBYkfuS67/Ma55LCfZ0aNbGaOOEoslDpY7mBWNlTiKeKYomqU78+5rHDe4qxWaqx1T/7CcEFbXuI6zWGksIBFiBAgo4YNVGAhTqtGiokM7Sc9/EOOXySXTK4NMHLMowoVkuMH/4Pf3ZrFyQk3KZwEgi+2/TEKhHaBZt22v49tu3kCBJ6BK63trzaAmU/S620tdgT0bQMX121N3gMud4DBJ10yJEcK0PQXi8D7GX1THhi4BXpX3d5a+zh9ALLUVfoGODgExkqUvebx7p7O3v490+rvB0yrcpceik0gAAANemlUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSLvu78iIGlkPSJXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQiPz4KPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iWE1QIENvcmUgNC40LjAtRXhpdjIiPgogPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4KICA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIgogICAgeG1sbnM6eG1wTU09Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9tbS8iCiAgICB4bWxuczpzdEV2dD0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL3NUeXBlL1Jlc291cmNlRXZlbnQjIgogICAgeG1sbnM6R0lNUD0iaHR0cDovL3d3dy5naW1wLm9yZy94bXAvIgogICAgeG1sbnM6ZGM9Imh0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvIgogICAgeG1sbnM6dGlmZj0iaHR0cDovL25zLmFkb2JlLmNvbS90aWZmLzEuMC8iCiAgICB4bWxuczp4bXA9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC8iCiAgIHhtcE1NOkRvY3VtZW50SUQ9ImdpbXA6ZG9jaWQ6Z2ltcDphZmNlZDU4MC0zNjNmLTRlYzYtOTdkNi00ZGU5Y2E0ZDZiMDUiCiAgIHhtcE1NOkluc3RhbmNlSUQ9InhtcC5paWQ6ZDc0NzM0ZWEtODk4NS00ZDNjLTg4OGEtNTAxZjM5MWNjYzhlIgogICB4bXBNTTpPcmlnaW5hbERvY3VtZW50SUQ9InhtcC5kaWQ6MmM2MTViNTctMTk2MS00MmYyLTg1ODItNTQ1NWZkMWU2MGFhIgogICBHSU1QOkFQST0iMi4wIgogICBHSU1QOlBsYXRmb3JtPSJNYWMgT1MiCiAgIEdJTVA6VGltZVN0YW1wPSIxNzQ3MTE3ODY4MjUzMjc0IgogICBHSU1QOlZlcnNpb249IjIuMTAuMzYiCiAgIGRjOkZvcm1hdD0iaW1hZ2UvcG5nIgogICB0aWZmOk9yaWVudGF0aW9uPSIxIgogICB4bXA6Q3JlYXRvclRvb2w9IkdJTVAgMi4xMCIKICAgeG1wOk1ldGFkYXRhRGF0ZT0iMjAyNTowNToxM1QxMTozMTowNSswNTowMCIKICAgeG1wOk1vZGlmeURhdGU9IjIwMjU6MDU6MTNUMTE6MzE6MDUrMDU6MDAiPgogICA8eG1wTU06SGlzdG9yeT4KICAgIDxyZGY6U2VxPgogICAgIDxyZGY6bGkKICAgICAgc3RFdnQ6YWN0aW9uPSJzYXZlZCIKICAgICAgc3RFdnQ6Y2hhbmdlZD0iLyIKICAgICAgc3RFdnQ6aW5zdGFuY2VJRD0ieG1wLmlpZDozMTNiNzE2Mi0zZWQxLTQ1NzAtODBiYy1mNGNjMDI5ZWFkZGYiCiAgICAgIHN0RXZ0OnNvZnR3YXJlQWdlbnQ9IkdpbXAgMi4xMCAoTWFjIE9TKSIKICAgICAgc3RFdnQ6d2hlbj0iMjAyNS0wNS0xM1QxMTozMTowOCswNTowMCIvPgogICAgPC9yZGY6U2VxPgogICA8L3htcE1NOkhpc3Rvcnk+CiAgPC9yZGY6RGVzY3JpcHRpb24+CiA8L3JkZjpSREY+CjwveDp4bXBtZXRhPgogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgCjw/eHBhY2tldCBlbmQ9InciPz67satgAAAABmJLR0QAsgCyALJw8RjVAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAB3RJTUUH6QUNBh8IABlNWQAAAl5JREFUWMPl10tIVXEQBvDfuV41pQdRRGBJ0YsQklq0CIQoWoguitqU2CaIwlXQA1q0KQiiCHpA0SqIoAf02ARWGLmIaCE9JDCQoKJNGrnooaltRrjI9ebjXCEaOHDPn+HON/P/5ps5/O+W5PzOoGSa4g5iKBfASuzHigBSTBtCFy6hK4ngDzAXnRgoMoBS1KAX9Vm0RPB6dEzTFayNpFsSPApUW9A/TQDK8BD92SDeLwznIehsrI73t+jL4zcZG46YZWMRLou9eIXH8bzEvqhWapYdozX34GyU6Xqc78KZaKErKVUCtKE1J7M5eI97qMzxq8R9dGNWCp3Qiif5rmAV5uMavuecf4+zBeGTimXGIMhEFDR1AF34guY8V9CMnvApGgn7cAqncSPKnqAJm3EwfIoGYDhYXoIj2BTnX3G4QAdkUI7qmCnVobAVIe8/Q34/40OIkSS6YAANo+ZAEn9QE++dAWJ08ArUYVuArcoz+ZI8k7YcT7N/UatetBeQ00YcQm34tuEZ3uBjcOl3AKjEvAC4LDqpI58OjMcW42a05gvsjmpNZJ9IRrppogBq4zp6cAAz0yZhIVuDO1HWRjwf2WwmYSUTBbAQV4Mb2/F6ComX4Cgy4wVQihNYgq1TDD7SsnUoHe/+txE7Q5za01yKxwOgPMrVjYtTuPOCs6DQcNmA9TiPbyl/EgxnQt2qItN8ZGkKkbmV4hIyI2L2ZnEXl3EOt/FjlGNDkG5dSuWvxA4sxckkJPVYrOdlo7JMogMG40mr9P24gONJTqkXYfnIlCqi9eMdPqWY1D9sfwDWl4RT0guAtgAAAABJRU5ErkJggg==',
@@ -535,6 +548,92 @@ export const GChartRes = {
         icon: null,
       },
     ],
+    Boiler: [
+      {
+        name: 'Pump',
+        caption: { ru: 'Насос', en: 'Pump' },
+        class: UIChartElementPump,
+        icon: null,
+      },
+      {
+        name: 'PDS',
+        caption: { ru: 'Насос PDS', en: 'Pump PDS' },
+        class: UIChartElementPDS,
+        icon: null,
+      },
+      {
+        name: 'PressureRelay',
+        caption: { ru: 'Реле давления', en: 'Pressure relay' },
+        class: UIChartElementPressureRelay,
+        icon: null,
+      },
+      {
+        name: 'PressureSensor',
+        caption: { ru: 'Датчик давления', en: 'Pressure sensor' },
+        class: UIChartElementPressureSensor,
+        icon: null,
+      },
+      {
+        name: 'TemperatureSensor',
+        caption: { ru: 'Датчик температуры', en: 'Temperature sensor' },
+        class: UIChartElementTemperatureSensor,
+        icon: null,
+      },
+      {
+        name: 'Manometer',
+        caption: { ru: 'Манометр местный', en: 'Local manometer' },
+        class: UIChartElementManometer,
+        icon: null,
+      },
+      {
+        name: 'Thermometer',
+        caption: { ru: 'Термометр местный', en: 'Local thermometer' },
+        class: UIChartElementThermometer,
+        icon: null,
+      },
+      {
+        name: 'ManometerRelay',
+        caption: {
+          ru: 'Манометр с реле давления',
+          en: 'Manometer with pressure relay',
+        },
+        class: UIChartElementManometerRelay,
+        icon: null,
+      },
+      {
+        name: 'Burner',
+        caption: { ru: 'Горелка', en: 'Burner' },
+        class: UIChartElementBurner,
+        icon: null,
+      },
+      {
+        name: 'Shutter',
+        caption: {
+          ru: 'Затвор с эл. приводом',
+          en: 'Electric actuator shutter',
+        },
+        class: UIChartElementShutter,
+        icon: null,
+      },
+      {
+        name: 'ThreeWayValve',
+        caption: { ru: 'Трёхходовый клапан', en: 'Three-way valve' },
+        class: UIChartElementThreeWayValve,
+        icon: null,
+      },
+      {
+        name: 'FlowMeter',
+        caption: { ru: 'Расходомер', en: 'Flow meter' },
+        class: UIChartElementFlowMeter,
+        icon: null,
+      },
+      {
+        name: 'SolenoidValve',
+        caption: { ru: 'Соленоидный клапан', en: 'Solenoid valve' },
+        class: UIChartElementSolenoidValve,
+        icon: null,
+      },
+    ],
     Measuring: [
       {
         name: 'MeasuringTile',
@@ -579,7 +678,7 @@ export const GChartRes = {
         caption: { ru: 'Круговой индикатор', en: 'Circular Indicator' },
         class: UIChartNodeCircularProgressIndicatorView,
         icon: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAD80lEQVR4Ae3BYWhUBQAA4G93jzhi0AqDI6/Yj0VDNMwMVi0yNDIwXLBCceGgKA3/FP2RBK0MCgQLrVkZFSgWpM6kUBw0yx8aBg78sWzGjBVXhI0acdDLEp7wfL0373YbtGDfZ8aMGTP+Uw2mXgHNKEoqYxgVU6jB5JWwBA9gIVpc2RBO4jD6MGISGtQnQAeewiIE6hOiH2+hF6EJajBxXdiIFlNrCC9glwloULu56EG76n5CiNkiZfyF2ao7hrU4rQYNarMGW1GQbQC96MdJjKEb74l8gG4U0IZFWIbbZavgGexQReDKAvTgCWkhduM1nFKbCvrRj01YiHVYhUCsgB7cjrUIjSNvfAH2oEu2M3gQP8o2Hx0iA+iV9iN6sQe3oEXSAszBflyQIS9bgD3olDQqEmAWfsVx2eajQ2QAvcZ3HrtwDktwldgczMF+XPAvOdk2o1PSIO7Ay2IbUZStIjaqNu/jTpQldWKzDHlpHdgmaRD34Xt8hZW4DgVci0+kDeFGnMMG/CbtHbyNH3Ba5GfsxjLMEmvHAAZdJi+piCMoiI3gbpRFQpxBl8gCvIE/JIXoxYf4TVo3XkQjrsf7YmM4jEfRKLYUH2DMJTlJW9AkVsFDKEs6hL0iIxgzMSVsFftY2hAeRijWhC0ukxdrx1ZJ67FPtn04glcxamLexQKRE3gaF6SN4E8sEbsVB1B2UU7sOWnLMVe2EMdQNjGd6BQJ0Y1QtoVYLm2TS/Iic/G6tJvwJK7DCVRMThMO42qRl/CxtCK24U2UpLViL37OizyLdrFhFBAghzZ0YwDfqd8O3CUygC5ckNSNg2gTq+AXNIr9jr6cyCpJ6zEPB8SK2K5+S7FaJMQahNJ60CT2EW7Gy5JWuSiHVpTExtCLIXTgfnwjckh9GtEj9jqOy3ZUZAD3YAVGsAuhWAmtAZZIOoyKWB9aUcKI2gVoRgHr0CxyFhuMbxlaMChpFEexWGxRgPmSjsk2onZr8BJmSXsCFeMLMShbPxaLzQ/QKumUydmEjbJ9in71OyVpbg4lScPq14znje8BlNTvtKRSgGsktaBZ0iDKqluKwPgCdOI11RXRKqkg6ZoATZKOSKvgPhx3ZUXVNaquDZ+j4MqacmpTQLvqTqrulOraUVCDQNpRaWXsVF0fhtEs21n0qW4nFqIo7V6XCaQtUr8KHsFBFCWVsQIV1Y1ihWx/u0xg6p3EbViHdpFj2I6yKRZIK6BicsrYYOoV/EsO5yStMH11STrXgJ14XNJxVEwvBbRJeivAK1iNQKzN9BdiSx7n8S06kPP/EOIxfJEXOY0vMQ83mN6+xkp85qIGac1oNj0NY9iMGTNmTBv/AOf98wf18MvnAAAAAElFTkSuQmCC',
-      }
+      },
     ],
     Control: [
       {
@@ -734,53 +833,68 @@ export const GChartRes = {
     tools: {
       attr: { caption: { ru: 'Инструменты', en: 'Tools' } },
       items: [
-        { 
-          type: 'button', 
-          attr: { name: 'align-left', caption: { ru: 'Лево', en: 'Left' }  } 
+        {
+          type: 'button',
+          attr: { name: 'align-left', caption: { ru: 'Лево', en: 'Left' } },
         },
         {
           type: 'button',
           attr: { name: 'align-top', caption: { ru: 'Верх', en: 'Top' } },
         },
-        { 
-          type: 'button', 
-          attr: { name: 'align-right', caption: { ru: 'Право', en: 'Right' }  } 
-        },
-        { 
-          type: 'button', 
-          attr: { name: 'align-bottom', caption: { ru: 'Низ', en: 'Bottom' }  } 
-        },
-        { 
-          type: 'button', 
-          attr: { name: 'align-vertical', caption: { ru: 'Вертикаль', en: 'Vertical' }  } 
-        },
-        { 
-          type: 'button', 
-          attr: { name: 'align-horizontal', caption: { ru: 'Горизонталь', en: 'Horizontal' }  } 
-        },
-        { 
-          type: 'button', 
-          attr: { name: 'distribute-horizontal', caption: { ru: 'Распределить', en: 'Distribute' }  } 
-        },
-        { 
-          type: 'button', 
-          attr: { name: 'distribute-vertical', caption: { ru: 'Распределить', en: 'Distribute' }  } 
-        },
-      ],
-    },
-    group: { 
-      attr: { caption: { ru: 'Группа', en: 'Group' } },
-      items: [
-        { 
-          type: 'button', 
-          attr: { name: 'group', caption: { ru: 'Группировать', en: 'Group' }  } 
+        {
+          type: 'button',
+          attr: { name: 'align-right', caption: { ru: 'Право', en: 'Right' } },
         },
         {
           type: 'button',
-          attr: { name: 'ungroup', caption: { ru: 'Разгруппировать', en: 'Ungroup' } },
+          attr: { name: 'align-bottom', caption: { ru: 'Низ', en: 'Bottom' } },
         },
-      ]
-    }
+        {
+          type: 'button',
+          attr: {
+            name: 'align-vertical',
+            caption: { ru: 'Вертикаль', en: 'Vertical' },
+          },
+        },
+        {
+          type: 'button',
+          attr: {
+            name: 'align-horizontal',
+            caption: { ru: 'Горизонталь', en: 'Horizontal' },
+          },
+        },
+        {
+          type: 'button',
+          attr: {
+            name: 'distribute-horizontal',
+            caption: { ru: 'Распределить', en: 'Distribute' },
+          },
+        },
+        {
+          type: 'button',
+          attr: {
+            name: 'distribute-vertical',
+            caption: { ru: 'Распределить', en: 'Distribute' },
+          },
+        },
+      ],
+    },
+    group: {
+      attr: { caption: { ru: 'Группа', en: 'Group' } },
+      items: [
+        {
+          type: 'button',
+          attr: { name: 'group', caption: { ru: 'Группировать', en: 'Group' } },
+        },
+        {
+          type: 'button',
+          attr: {
+            name: 'ungroup',
+            caption: { ru: 'Разгруппировать', en: 'Ungroup' },
+          },
+        },
+      ],
+    },
   },
   settingsForm: {
     caption: { ru: 'Настройки узла', en: 'Node Settings' },
