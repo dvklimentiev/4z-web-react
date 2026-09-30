@@ -12,3 +12,7 @@ export { default as DocumentationWidgetSettings } from './components/documentati
 
 export { default as MalfunctionListWidgetFactory } from './components/malfunction-list/model/MalfunctionListWidgetFactory'
 export { default as MalfunctionListWidget } from './components/malfunction-list/ui/MalfunctionListWidget'
+
+export { default as CalendarWidget } from './components/calendar/ui/CalendarWidget'
+
+export { default as MaintenanceCalendarWidget } from './components/maintenance-calendar/ui/MaintenanceCalendarWidget'

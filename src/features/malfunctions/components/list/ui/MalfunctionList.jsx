@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from '../../../../../shared/lib/localization'
 import useMalfunctionList from './useMalfunctionList'
 import MalfunctionDetailModal from '../../detail-modal/ui/MalfunctionDetailModal'
 import MalfunctionListFilters from './MalfunctionListFilters'
 import MalfunctionStateActions from '../../state-actions/ui/MalfunctionStateActions'
+import MalfunctionBoard from './MalfunctionBoard'
 import './malfunctionList.css'
 
 const STATE_KEYS = {
@@ -29,6 +30,9 @@ export default function MalfunctionList({
   refreshKey = 0,
 }) {
   const { intlLocale, t } = useTranslation()
+
+  const [view, setView] = useState('list')
+  const stateChangePending = useRef(false)
 
   const [selectedMalfunctionId, setSelectedMalfunctionId] = useState(() =>
     normalizeMalfunctionId(initialMalfunctionId),
@@ -78,6 +82,8 @@ export default function MalfunctionList({
   }
 
   function formatLevel(value) {
+    if (value === null || value === undefined || value === '') return '—'
+
     const level = Number(value)
 
     return Number.isInteger(level) && level >= 0 && level <= 9 ? level + 1 : '—'
@@ -90,14 +96,27 @@ export default function MalfunctionList({
   }
 
   async function handleListStateChange(id, nextState) {
-    const isUpdated = await updateState(id, nextState)
+    if (stateChangePending.current || isLoading || updatingId !== null) {
+      return false
+    }
 
-    if (isUpdated && filters.state && filters.state !== nextState) {
-      setStateRefreshKey((current) => current + 1)
+    stateChangePending.current = true
+
+    try {
+      const isUpdated = await updateState(id, nextState)
+
+      if (isUpdated && filters.state && filters.state !== nextState) {
+        setStateRefreshKey((current) => current + 1)
+      }
+
+      return isUpdated
+    } finally {
+      stateChangePending.current = false
     }
   }
 
   function openDetail(id) {
+    if (stateChangePending.current || updatingId !== null) return
     const malfunctionId = normalizeMalfunctionId(id)
 
     if (malfunctionId !== null) {
@@ -120,6 +139,23 @@ export default function MalfunctionList({
 
   return (
     <>
+      <div
+        className="malfunction-view-switch"
+        role="group"
+        aria-label={t('malfunctions.views.label')}
+      >
+        {['list', 'board'].map((value) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={view === value}
+            disabled={updatingId !== null}
+            onClick={() => setView(value)}
+          >
+            {t(`malfunctions.views.${value}`)}
+          </button>
+        ))}
+      </div>
       <MalfunctionListFilters onApply={setFilters} />
 
       {updateError && (
@@ -151,13 +187,13 @@ export default function MalfunctionList({
         </p>
       )}
 
-      {!isLoading && !error && items.length === 0 && (
+      {!isLoading && !error && items.length === 0 && view === 'list' && (
         <p className="malfunction-list__message">
           {t('malfunctions.list.empty')}
         </p>
       )}
 
-      {!isLoading && !error && items.length > 0 && (
+      {!isLoading && !error && items.length > 0 && view === 'list' && (
         <div className="malfunction-list__table-wrap">
           <table className="malfunction-list__table">
             <thead>
@@ -220,6 +256,19 @@ export default function MalfunctionList({
             </tbody>
           </table>
         </div>
+      )}
+
+      {!isLoading && !error && view === 'board' && (
+        <MalfunctionBoard
+          key={`${unitId}:${equipmentId}`}
+          items={items}
+          updatingId={updatingId}
+          formatDate={formatDate}
+          formatLevel={formatLevel}
+          getStateLabel={getStateLabel}
+          onOpen={openDetail}
+          onStateChange={handleListStateChange}
+        />
       )}
 
       <MalfunctionDetailModal

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useOutletContext } from 'react-router-dom'
+import { useNavigate, useOutletContext, useParams } from 'react-router-dom'
 import { useTranslation } from '../shared/lib/localization'
 import {
   blockAdminEquipment,
@@ -346,6 +346,8 @@ function isActivated(item) {
 export default function AdminEquipmentPage() {
   const { t, intlLocale } = useTranslation()
   const { authData } = useOutletContext()
+  const navigate = useNavigate()
+  const { equipmentId } = useParams()
   const unitId = getUnitId(authData)
 
   const isCurrentSuperAdmin = isSuperAdmin(authData?.user)
@@ -574,9 +576,74 @@ export default function AdminEquipmentPage() {
   )
 
   useEffect(() => {
+    if (equipmentId) {
+      return
+    }
     // eslint-disable-next-line react-hooks/set-state-in-effect
     loadEquipment()
-  }, [loadEquipment])
+  }, [equipmentId, loadEquipment])
+
+  useEffect(() => {
+    if (!equipmentId) {
+      return
+    }
+
+    const id = Number(equipmentId)
+    let isActive = true
+
+    async function loadEquipmentDetail() {
+      setSelectedEquipment(null)
+      setActiveTab('overview')
+      setDetailError('')
+      setEvents([])
+      setEventFilters(createEventFilters())
+      setEventsError('')
+      setCertificates([])
+      setCertificatesError('')
+      setPermissions([])
+      setUsers([])
+      setPermissionsError('')
+      setPairedSensors([])
+      setSensors([])
+      setPairedError('')
+      setIsDetailLoading(true)
+
+      if (!Number.isInteger(id) || id <= 0) {
+        setDetailError(
+          createAdminEquipmentErrorResult('adminEquipmentDetailLoad'),
+        )
+        setIsDetailLoading(false)
+        return
+      }
+
+      try {
+        const data = await getAdminEquipment(id)
+
+        if (!isActive) {
+          return
+        }
+
+        const equipment = mergeEquipmentDetail({ id }, { id, ...data })
+
+        setSelectedEquipment(equipment)
+        setOptionsForm(createOptionsForm(equipment))
+      } catch (error) {
+        if (isActive) {
+          setDetailError(error)
+        }
+      } finally {
+        if (isActive) {
+          setIsDetailLoading(false)
+        }
+      }
+    }
+
+    loadEquipmentDetail()
+
+    return () => {
+      isActive = false
+    }
+  }, [equipmentId])
 
   function patchEquipmentPermissionCount(equipmentId, count) {
     setSelectedEquipment((current) =>
@@ -1106,46 +1173,18 @@ export default function AdminEquipmentPage() {
     }
   }
 
-  async function openEquipmentDetail(item) {
+  function openEquipmentDetail(item) {
     const id = getEquipmentId(item)
 
-    setSelectedEquipment(null)
-    setActiveTab('overview')
-    setDetailError('')
-    setEvents([])
-    setEventFilters(createEventFilters())
-    setEventsError('')
-    setCertificates([])
-    setCertificatesError('')
-    setPermissions([])
-    setUsers([])
-    setIsUserPickerOpen(false)
-    setSelectedPermissionUserIds([])
-    setUserPickerSearch('')
-    setPermissionsError('')
-    setIsDetailLoading(true)
-    setPairedSensors([])
-    setSensors([])
-    setIsSensorPickerOpen(false)
-    setSelectedSensorIds([])
-    setSensorPickerSearch('')
-    setPairedError('')
-
-    try {
-      const data = await getAdminEquipment(id)
-
-      const equipment = mergeEquipmentDetail(item, data)
-
-      setSelectedEquipment(equipment)
-      setOptionsForm(createOptionsForm(equipment))
-    } catch (error) {
-      setDetailError(error)
-    } finally {
-      setIsDetailLoading(false)
+    if (!id) {
+      return
     }
+
+    navigate(`/admin/equipment/${id}`)
   }
 
   function closeEquipmentDetail() {
+    navigate('/admin/equipment')
     setSelectedEquipment(null)
     setDetailError('')
     setIsDetailLoading(false)
@@ -1221,941 +1260,945 @@ export default function AdminEquipmentPage() {
 
   return (
     <section className="admin-equipment-page">
-      <header className="admin-equipment-page__header">
-        <div>
-          <h1>{t('adminEquipment.title')}</h1>
-          <p>
-            {t('adminEquipment.total', {
-              count: filteredItems.length,
-            })}
-          </p>
-        </div>
-
-        <button
-          type="button"
-          className="admin-equipment-page__create"
-          disabled={!unitId}
-          onClick={openCreateModal}
-        >
-          {t('adminEquipment.actions.add')}
-        </button>
-      </header>
-
-      <div className="admin-equipment-filters">
-        <input
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder={t('adminEquipment.searchPlaceholder')}
-        />
-
-        <select
-          value={owned}
-          onChange={(event) => setOwned(event.target.value)}
-        >
-          {ownedOptions.map((option) => (
-            <option key={option.value} value={option.value}>
-              {t(option.labelKey)}
-            </option>
-          ))}
-        </select>
-
-        <select
-          value={model}
-          onChange={(event) => setModel(event.target.value)}
-        >
-          <option value="all">{t('adminEquipment.filters.allModels')}</option>
-          {modelOptions.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.name}
-            </option>
-          ))}
-        </select>
-
-        <button type="button" onClick={() => loadEquipment(filters)}>
-          {t('adminEquipment.actions.refresh')}
-        </button>
-      </div>
-
-      {loadErrorText && (
-        <div className="admin-equipment-page__error">{loadErrorText}</div>
-      )}
-      {actionErrorText && (
-        <div className="admin-equipment-page__error">{actionErrorText}</div>
-      )}
-
-      <div className="admin-equipment-table">
-        <div className="admin-equipment-table__head">
-          <span>{t('adminEquipment.columns.status')}</span>
-          <span>ID</span>
-          <span>{t('adminEquipment.columns.serialNumber')}</span>
-          <span>{t('adminEquipment.columns.date')}</span>
-          <span>{t('adminEquipment.columns.model')}</span>
-          <span>{t('adminEquipment.columns.type')}</span>
-          <span>{t('adminEquipment.columns.name')}</span>
-          <span>{t('adminEquipment.columns.errors')}</span>
-          <span>{t('adminEquipment.columns.actions')}</span>
-        </div>
-
-        {filteredItems.map((item) => {
-          const id = getEquipmentId(item)
-          const blocked = isBlocked(item)
-
-          return (
-            <div className="admin-equipment-table__row" key={id}>
-              <span>
-                {blocked ? (
-                  <span className="admin-equipment-status admin-equipment-status--blocked">
-                    {t('adminEquipment.status.blocked')}
-                  </span>
-                ) : isActivated(item) ? (
-                  <span className="admin-equipment-status admin-equipment-status--active">
-                    {t('adminEquipment.status.activated')}
-                  </span>
-                ) : (
-                  <span className="admin-equipment-status">
-                    {t('adminEquipment.status.notActivated')}
-                  </span>
-                )}
-              </span>
-
-              <span>{id}</span>
-              <span>{item.uid || '-'}</span>
-              <span>{formatDate(item.date_made, intlLocale)}</span>
-              <span>{item.model_name || '-'}</span>
-              <span>{item.kind || '-'}</span>
-              <span>{item.name || '-'}</span>
-              <span>{item.errors ?? 0}</span>
-
-              <span className="admin-equipment-table__actions">
-                <button
-                  type="button"
-                  disabled={busyId === id}
-                  onClick={() => openEquipmentDetail(item)}
-                >
-                  {t('adminEquipment.actions.view')}
-                </button>
-
-                {blocked ? (
-                  <button
-                    type="button"
-                    disabled={busyId === id}
-                    onClick={() => handleUnblock(item)}
-                  >
-                    {t('adminEquipment.actions.unblock')}
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    disabled={busyId === id}
-                    onClick={() => handleBlock(item)}
-                  >
-                    {t('adminEquipment.actions.block')}
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  disabled={busyId === id || Number(item.permission) > 0}
-                  onClick={() => handleRemove(item)}
-                >
-                  {t('adminEquipment.actions.remove')}
-                </button>
-              </span>
+      {!equipmentId && (
+        <>
+          <header className="admin-equipment-page__header">
+            <div>
+              <h1>{t('adminEquipment.title')}</h1>
+              <p>
+                {t('adminEquipment.total', {
+                  count: filteredItems.length,
+                })}
+              </p>
             </div>
-          )
-        })}
 
-        {isLoading && (
-          <div className="admin-equipment-table__empty">
-            {t('adminEquipment.states.listLoading')}
-          </div>
-        )}
-
-        {!isLoading && !filteredItems.length && (
-          <div className="admin-equipment-table__empty">
-            {t('adminEquipment.states.listEmpty')}
-          </div>
-        )}
-      </div>
-
-      {isCreateOpen && (
-        <div className="admin-equipment-modal">
-          <div className="admin-equipment-modal__dialog">
-            <h2>{t('adminEquipment.modals.add')}</h2>
-
-            <form
-              className="admin-equipment-form"
-              onSubmit={handleCreateSubmit}
+            <button
+              type="button"
+              className="admin-equipment-page__create"
+              disabled={!unitId}
+              onClick={openCreateModal}
             >
-              <label>
-                {t('adminEquipment.fields.serialNumber')}
-                <input
-                  name="uid"
-                  value={createForm.uid}
-                  onChange={handleCreateChange}
-                  placeholder="UIN"
-                />
-              </label>
+              {t('adminEquipment.actions.add')}
+            </button>
+          </header>
 
-              <label>
-                {t('adminEquipment.fields.model')}
-                <select
-                  name="model"
-                  value={createForm.model}
-                  onChange={handleCreateChange}
-                >
-                  <option value="all">
-                    {t('adminEquipment.options.selectModel')}
-                  </option>
-                  {modelOptions.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
+          <div className="admin-equipment-filters">
+            <input
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder={t('adminEquipment.searchPlaceholder')}
+            />
 
-              <label>
-                {t('adminEquipment.fields.manufactureDate')}
-                <input
-                  type="date"
-                  name="date_made"
-                  value={createForm.date_made}
-                  onChange={handleCreateChange}
-                />
-              </label>
+            <select
+              value={owned}
+              onChange={(event) => setOwned(event.target.value)}
+            >
+              {ownedOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {t(option.labelKey)}
+                </option>
+              ))}
+            </select>
 
-              <label>
-                {t('adminEquipment.fields.saleDate')}
-                <input
-                  type="date"
-                  name="date_distrib"
-                  value={createForm.date_distrib}
-                  onChange={handleCreateChange}
-                />
-              </label>
+            <select
+              value={model}
+              onChange={(event) => setModel(event.target.value)}
+            >
+              <option value="all">
+                {t('adminEquipment.filters.allModels')}
+              </option>
+              {modelOptions.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
 
-              <div className="admin-equipment-form__actions">
-                <button type="submit" disabled={isCreating}>
-                  {isCreating
-                    ? t('adminEquipment.actions.creating')
-                    : t('adminEquipment.actions.create')}
-                </button>
-
-                <button type="button" onClick={closeCreateModal}>
-                  {t('common.actions.close')}
-                </button>
-              </div>
-            </form>
+            <button type="button" onClick={() => loadEquipment(filters)}>
+              {t('adminEquipment.actions.refresh')}
+            </button>
           </div>
-        </div>
-      )}
 
-      {(selectedEquipment || isDetailLoading || detailError) && (
-        <div className="admin-equipment-modal">
-          <div className="admin-equipment-modal__dialog admin-equipment-modal__dialog--wide">
-            <div className="admin-equipment-detail__header">
-              <div>
-                <h2>
-                  {selectedEquipment?.name ||
-                    t('adminEquipment.modals.equipment')}
-                </h2>
-                <p>{selectedEquipment?.uid || selectedEquipment?.id || ''}</p>
-              </div>
+          {loadErrorText && (
+            <div className="admin-equipment-page__error">{loadErrorText}</div>
+          )}
+          {actionErrorText && (
+            <div className="admin-equipment-page__error">{actionErrorText}</div>
+          )}
 
-              <button type="button" onClick={closeEquipmentDetail}>
-                {t('common.actions.close')}
-              </button>
+          <div className="admin-equipment-table">
+            <div className="admin-equipment-table__head">
+              <span>{t('adminEquipment.columns.status')}</span>
+              <span>ID</span>
+              <span>{t('adminEquipment.columns.serialNumber')}</span>
+              <span>{t('adminEquipment.columns.date')}</span>
+              <span>{t('adminEquipment.columns.model')}</span>
+              <span>{t('adminEquipment.columns.type')}</span>
+              <span>{t('adminEquipment.columns.name')}</span>
+              <span>{t('adminEquipment.columns.errors')}</span>
+              <span>{t('adminEquipment.columns.actions')}</span>
             </div>
 
-            {isDetailLoading && (
-              <div className="admin-equipment-table__empty">
-                {t('adminEquipment.states.detailLoading')}
-              </div>
-            )}
+            {filteredItems.map((item) => {
+              const id = getEquipmentId(item)
+              const blocked = isBlocked(item)
 
-            {detailErrorText && (
-              <div className="admin-equipment-page__error">
-                {detailErrorText}
-              </div>
-            )}
+              return (
+                <div
+                  className="admin-equipment-table__row"
+                  key={id}
+                  role="link"
+                  tabIndex={0}
+                  onClick={(event) => {
+                    if (event.target.closest('button')) {
+                      return
+                    }
 
-            {selectedEquipment && (
-              <>
-                <nav className="admin-equipment-detail__tabs">
-                  <button
-                    type="button"
-                    className={activeTab === 'overview' ? 'is-active' : ''}
-                    onClick={() => handleDetailTabChange('overview')}
-                  >
-                    {t('adminEquipment.tabs.overview')}
-                  </button>
-
-                  <button
-                    type="button"
-                    className={activeTab === 'options' ? 'is-active' : ''}
-                    onClick={() => handleDetailTabChange('options')}
-                  >
-                    {t('adminEquipment.tabs.options')}
-                  </button>
-
-                  <button
-                    type="button"
-                    className={activeTab === 'certificates' ? 'is-active' : ''}
-                    onClick={() => handleDetailTabChange('certificates')}
-                  >
-                    {t('adminEquipment.tabs.certificates')}
-                  </button>
-
-                  <button
-                    type="button"
-                    className={activeTab === 'events' ? 'is-active' : ''}
-                    onClick={() => handleDetailTabChange('events')}
-                  >
-                    {t('adminEquipment.tabs.events')}
-                  </button>
-
-                  <button
-                    type="button"
-                    className={activeTab === 'permissions' ? 'is-active' : ''}
-                    onClick={() => handleDetailTabChange('permissions')}
-                  >
-                    {t('adminEquipment.tabs.permissions')}
-                  </button>
-
-                  <button
-                    type="button"
-                    className={activeTab === 'paired' ? 'is-active' : ''}
-                    onClick={() => handleDetailTabChange('paired')}
-                  >
-                    {t('adminEquipment.tabs.pairing')}
-                  </button>
-                </nav>
-
-                {activeTab === 'overview' && (
-                  <div className="admin-equipment-detail__grid">
-                    <div>
-                      <span>ID</span>
-                      <strong>{formatValue(selectedEquipment.id)}</strong>
-                    </div>
-
-                    <div>
-                      <span>{t('adminEquipment.fields.serialNumber')}</span>
-                      <strong>{formatValue(selectedEquipment.uid)}</strong>
-                    </div>
-
-                    <div>
-                      <span>{t('adminEquipment.fields.model')}</span>
-                      <strong>
-                        {formatValue(selectedEquipment.model_name)}
-                      </strong>
-                    </div>
-
-                    <div>
-                      <span>{t('adminEquipment.fields.modelType')}</span>
-                      <strong>{formatValue(selectedEquipment.kind)}</strong>
-                    </div>
-
-                    <div>
-                      <span>{t('adminEquipment.fields.manufactureDate')}</span>
-                      <strong>
-                        {formatDate(selectedEquipment.date_made, intlLocale)}
-                      </strong>
-                    </div>
-
-                    <div>
-                      <span>{t('adminEquipment.fields.saleDate')}</span>
-                      <strong>
-                        {formatDate(selectedEquipment.date_distrib, intlLocale)}
-                      </strong>
-                    </div>
-
-                    <div>
-                      <span>{t('adminEquipment.fields.portable')}</span>
-                      <strong>
-                        {Number(selectedEquipment.is_portable)
-                          ? t('common.boolean.yes')
-                          : t('common.boolean.no')}
-                      </strong>
-                    </div>
-
-                    <div>
-                      <span>{t('adminEquipment.fields.organization')}</span>
-                      <strong>
-                        {formatValue(selectedEquipment.units_name)}
-                      </strong>
-                    </div>
-
-                    <div>
-                      <span>{t('adminEquipment.fields.name')}</span>
-                      <strong>{formatValue(selectedEquipment.name)}</strong>
-                    </div>
-
-                    <div>
-                      <span>{t('adminEquipment.fields.location')}</span>
-                      <strong>{formatValue(selectedEquipment.location)}</strong>
-                    </div>
-
-                    <div className="admin-equipment-detail__grid-wide">
-                      <span>{t('adminEquipment.fields.description')}</span>
-                      <strong>
-                        {formatValue(selectedEquipment.description)}
-                      </strong>
-                    </div>
-
-                    <div className="admin-equipment-detail__grid-wide">
-                      <span>{t('adminEquipment.fields.documentation')}</span>
-                      <strong>{formatValue(selectedEquipment.docs)}</strong>
-                    </div>
-                  </div>
-                )}
-
-                {activeTab === 'options' && (
-                  <form
-                    className="admin-equipment-form"
-                    onSubmit={handleOptionsSubmit}
-                  >
-                    <label>
-                      {t('adminEquipment.fields.name')}
-                      <input
-                        name="name"
-                        value={optionsForm.name}
-                        onChange={handleOptionsChange}
-                      />
-                    </label>
-
-                    <label>
-                      {t('adminEquipment.fields.description')}
-                      <input
-                        name="description"
-                        value={optionsForm.description}
-                        onChange={handleOptionsChange}
-                      />
-                    </label>
-
-                    <label>
-                      {t('adminEquipment.fields.location')}
-                      <input
-                        name="location"
-                        value={optionsForm.location}
-                        onChange={handleOptionsChange}
-                      />
-                    </label>
-
-                    <div className="admin-equipment-form__actions">
-                      <button type="submit" disabled={isOptionsSaving}>
-                        {isOptionsSaving
-                          ? t('common.status.saving')
-                          : t('common.actions.save')}
-                      </button>
-                    </div>
-                  </form>
-                )}
-
-                {activeTab === 'certificates' && (
-                  <div className="admin-equipment-certificates">
-                    {certificatesErrorText && (
-                      <div className="admin-equipment-page__error">
-                        {certificatesErrorText}
-                      </div>
-                    )}
-
-                    {isCertificatesLoading ? (
-                      <div className="admin-equipment-table__empty">
-                        {t('adminEquipment.certificates.states.loading')}
-                      </div>
-                    ) : certificates.length ? (
-                      <div className="admin-equipment-certificates__table">
-                        <div className="admin-equipment-certificates__head">
-                          <span>ID</span>
-                          <span>
-                            {t('adminEquipment.certificates.columns.date')}
-                          </span>
-                          <span>CA</span>
-                          <span>
-                            {t('adminEquipment.certificates.columns.validity')}
-                          </span>
-                          <span>
-                            {t('adminEquipment.certificates.columns.type')}
-                          </span>
-                          <span>
-                            {t('adminEquipment.certificates.columns.state')}
-                          </span>
-                        </div>
-
-                        {certificates.map((certificate, index) => (
-                          <div
-                            className="admin-equipment-certificates__row"
-                            key={certificate.id ?? index}
-                          >
-                            <span>{formatValue(certificate.id)}</span>
-                            <span>
-                              {formatDateTime(certificate.time, intlLocale)}
-                            </span>
-                            <span>{formatValue(certificate.ca)}</span>
-                            <span>{formatValue(certificate.expiry)}</span>
-                            <span>{formatValue(certificate.type)}</span>
-                            <span>{formatValue(certificate.state)}</span>
-                          </div>
-                        ))}
-                      </div>
+                    openEquipmentDetail(item)
+                  }}
+                  onKeyDown={(event) => {
+                    if (
+                      event.target === event.currentTarget &&
+                      event.key === 'Enter'
+                    ) {
+                      openEquipmentDetail(item)
+                    }
+                  }}
+                >
+                  <span>
+                    {blocked ? (
+                      <span className="admin-equipment-status admin-equipment-status--blocked">
+                        {t('adminEquipment.status.blocked')}
+                      </span>
+                    ) : isActivated(item) ? (
+                      <span className="admin-equipment-status admin-equipment-status--active">
+                        {t('adminEquipment.status.activated')}
+                      </span>
                     ) : (
-                      <div className="admin-equipment-table__empty">
-                        {t('adminEquipment.certificates.states.empty')}
-                      </div>
+                      <span className="admin-equipment-status">
+                        {t('adminEquipment.status.notActivated')}
+                      </span>
                     )}
-                  </div>
-                )}
+                  </span>
 
-                {activeTab === 'events' && (
-                  <div className="admin-equipment-events">
-                    <form
-                      className="admin-equipment-events__filters"
-                      onSubmit={handleEventFilterSubmit}
+                  <span>{id}</span>
+                  <span>{item.uid || '-'}</span>
+                  <span>{formatDate(item.date_made, intlLocale)}</span>
+                  <span>{item.model_name || '-'}</span>
+                  <span>{item.kind || '-'}</span>
+                  <span>{item.name || '-'}</span>
+                  <span>{item.errors ?? 0}</span>
+
+                  <span className="admin-equipment-table__actions">
+                    {blocked ? (
+                      <button
+                        type="button"
+                        disabled={busyId === id}
+                        onClick={() => handleUnblock(item)}
+                      >
+                        {t('adminEquipment.actions.unblock')}
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={busyId === id}
+                        onClick={() => handleBlock(item)}
+                      >
+                        {t('adminEquipment.actions.block')}
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      disabled={busyId === id || Number(item.permission) > 0}
+                      onClick={() => handleRemove(item)}
                     >
-                      <select
-                        name="level"
-                        value={eventFilters.level}
-                        onChange={handleEventFilterChange}
-                      >
-                        {eventLevelOptions.map((option) => (
-                          <option key={option.value} value={option.value}>
-                            {t(option.labelKey)}
-                          </option>
-                        ))}
-                      </select>
+                      {t('adminEquipment.actions.remove')}
+                    </button>
+                  </span>
+                </div>
+              )
+            })}
 
-                      <select
-                        name="type"
-                        value={eventFilters.type}
-                        onChange={handleEventFilterChange}
-                      >
-                        {eventTypeOptions.map((option) => (
-                          <option key={option.value} value={option.value}>
-                            {t(option.labelKey)}
-                          </option>
-                        ))}
-                      </select>
+            {isLoading && (
+              <div className="admin-equipment-table__empty">
+                {t('adminEquipment.states.listLoading')}
+              </div>
+            )}
 
-                      <input
-                        type="date"
-                        name="dateStart"
-                        value={eventFilters.dateStart}
-                        onChange={handleEventFilterChange}
-                      />
-
-                      <input
-                        type="date"
-                        name="dateFinish"
-                        value={eventFilters.dateFinish}
-                        onChange={handleEventFilterChange}
-                      />
-
-                      <button type="submit" disabled={isEventsLoading}>
-                        {t('adminEquipment.events.actions.apply')}
-                      </button>
-
-                      <button
-                        type="button"
-                        disabled={isEventsLoading}
-                        onClick={handleEventFilterReset}
-                      >
-                        {t('adminEquipment.events.actions.reset')}
-                      </button>
-                    </form>
-
-                    {eventsErrorText && (
-                      <div className="admin-equipment-page__error">
-                        {eventsErrorText}
-                      </div>
-                    )}
-
-                    {isEventsLoading ? (
-                      <div className="admin-equipment-table__empty">
-                        {t('adminEquipment.events.states.loading')}
-                      </div>
-                    ) : events.length ? (
-                      <div className="admin-equipment-events__table">
-                        <div className="admin-equipment-events__head">
-                          <span>{t('adminEquipment.events.columns.time')}</span>
-                          <span>
-                            {t('adminEquipment.events.columns.level')}
-                          </span>
-                          <span>{t('adminEquipment.events.columns.type')}</span>
-                          <span>
-                            {t('adminEquipment.events.columns.message')}
-                          </span>
-                        </div>
-
-                        {events.map((event, index) => (
-                          <div
-                            className="admin-equipment-events__row"
-                            key={event.id ?? index}
-                          >
-                            <span>
-                              {formatDateTime(event.date, intlLocale)}
-                            </span>
-                            <span>{getEventLevelLabel(event.level, t)}</span>
-                            <span>{getEventTypeLabel(event.type, t)}</span>
-                            <span>{formatValue(event.message)}</span>
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <div className="admin-equipment-table__empty">
-                        {t('adminEquipment.events.states.empty')}
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {activeTab === 'permissions' && (
-                  <div className="admin-equipment-permissions">
-                    <div className="admin-equipment-permissions__toolbar">
-                      <label className="admin-equipment-permissions__all">
-                        <input
-                          type="checkbox"
-                          checked={isAllAllowed}
-                          disabled={isPermissionsSaving || isUsersLoading}
-                          onChange={handleToggleAllPermissions}
-                        />
-                        <span>{t('adminEquipment.permissions.allUsers')}</span>
-                      </label>
-
-                      <button
-                        type="button"
-                        className="admin-equipment-permissions__add"
-                        disabled={isPermissionsSaving || isUsersLoading}
-                        onClick={openUserPicker}
-                      >
-                        {isUsersLoading
-                          ? t('adminEquipment.permissions.states.usersLoading')
-                          : t('adminEquipment.permissions.addUsers')}
-                      </button>
-                    </div>
-
-                    {permissionsErrorText && (
-                      <div className="admin-equipment-page__error">
-                        {permissionsErrorText}
-                      </div>
-                    )}
-
-                    {isPermissionsLoading ? (
-                      <div className="admin-equipment-table__empty">
-                        {t('adminEquipment.permissions.states.loading')}
-                      </div>
-                    ) : permissions.length ? (
-                      <div className="admin-equipment-permissions__table">
-                        {permissions.map((permission) => {
-                          const userId = getPermissionUserId(permission)
-                          const user =
-                            users.find(
-                              (item) =>
-                                String(getUserId(item)) === String(userId),
-                            ) || permission
-
-                          return (
-                            <div
-                              className="admin-equipment-permissions__row"
-                              key={userId}
-                            >
-                              <strong>{formatUserName(user, t)}</strong>
-                              <span>{formatValue(user.email)}</span>
-                              <span>{formatValue(user.phone)}</span>
-
-                              <button
-                                type="button"
-                                disabled={isPermissionsSaving || !userId}
-                                onClick={() => handleRemovePermission(userId)}
-                              >
-                                {t('adminEquipment.permissions.actions.remove')}
-                              </button>
-                            </div>
-                          )
-                        })}
-                      </div>
-                    ) : (
-                      <div className="admin-equipment-table__empty">
-                        {t('adminEquipment.permissions.states.empty')}
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {activeTab === 'paired' && (
-                  <div className="admin-equipment-paired">
-                    <div className="admin-equipment-paired__toolbar">
-                      <button
-                        type="button"
-                        className="admin-equipment-permissions__add"
-                        disabled={isPairedSaving || isSensorsLoading}
-                        onClick={openSensorPicker}
-                      >
-                        {isSensorsLoading
-                          ? t('adminEquipment.pairing.states.sensorsLoading')
-                          : t('adminEquipment.pairing.addSensors')}
-                      </button>
-                    </div>
-
-                    {pairedErrorText && (
-                      <div className="admin-equipment-page__error">
-                        {pairedErrorText}
-                      </div>
-                    )}
-
-                    {isPairedLoading ? (
-                      <div className="admin-equipment-table__empty">
-                        {t('adminEquipment.pairing.states.loading')}
-                      </div>
-                    ) : pairedSensors.length ? (
-                      <div className="admin-equipment-paired__table">
-                        <div className="admin-equipment-paired__head">
-                          <span>{t('adminEquipment.pairing.columns.id')}</span>
-                          <span>
-                            {t('adminEquipment.pairing.columns.macAddress')}
-                          </span>
-                          <span>
-                            {t('adminEquipment.pairing.columns.name')}
-                          </span>
-                          <span>
-                            {t('adminEquipment.pairing.columns.manufacturer')}
-                          </span>
-                          <span>
-                            {t('adminEquipment.pairing.columns.firmware')}
-                          </span>
-                          <span></span>
-                        </div>
-
-                        {pairedSensors.map((sensor) => {
-                          const sensorId = getSensorId(sensor)
-
-                          return (
-                            <div
-                              className="admin-equipment-paired__row"
-                              key={sensorId}
-                            >
-                              <span>{formatValue(sensorId)}</span>
-                              <span>{formatValue(sensor.address)}</span>
-                              <span>{formatSensorName(sensor, t)}</span>
-                              <span>{formatValue(sensor.manufacturer)}</span>
-                              <span>{formatValue(sensor.firmware)}</span>
-
-                              <button
-                                type="button"
-                                disabled={isPairedSaving || !sensorId}
-                                onClick={() =>
-                                  handleRemovePairedSensor(sensorId)
-                                }
-                              >
-                                {t('adminEquipment.pairing.actions.remove')}
-                              </button>
-                            </div>
-                          )
-                        })}
-                      </div>
-                    ) : (
-                      <div className="admin-equipment-table__empty">
-                        {t('adminEquipment.pairing.states.empty')}
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {isSensorPickerOpen && (
-                  <div className="admin-equipment-picker-modal">
-                    <div className="admin-equipment-picker-modal__dialog">
-                      <div className="admin-equipment-picker-modal__header">
-                        <div>
-                          <h3>{t('adminEquipment.pairing.picker.title')}</h3>
-                          <p>
-                            {t('adminEquipment.picker.selected', {
-                              count: selectedSensorIds.length,
-                            })}
-                          </p>
-                        </div>
-
-                        <button type="button" onClick={closeSensorPicker}>
-                          {t('common.actions.close')}
-                        </button>
-                      </div>
-
-                      <input
-                        className="admin-equipment-picker-modal__search"
-                        value={sensorPickerSearch}
-                        onChange={(event) =>
-                          setSensorPickerSearch(event.target.value)
-                        }
-                        placeholder={t(
-                          'adminEquipment.pairing.picker.searchPlaceholder',
-                        )}
-                      />
-
-                      <div className="admin-equipment-picker-modal__list">
-                        {isSensorsLoading && (
-                          <div className="admin-equipment-table__empty">
-                            {t('adminEquipment.pairing.picker.loading')}
-                          </div>
-                        )}
-
-                        {filteredAvailableSensors.map((sensor) => {
-                          const sensorId = getSensorId(sensor)
-                          const isSelected = selectedSensorIds.includes(
-                            String(sensorId),
-                          )
-
-                          return (
-                            <label
-                              className="admin-equipment-picker-modal__item"
-                              key={sensorId}
-                            >
-                              <input
-                                type="checkbox"
-                                checked={isSelected}
-                                onChange={() =>
-                                  handleTogglePickerSensor(sensorId)
-                                }
-                              />
-
-                              <span>
-                                <strong>{formatSensorName(sensor, t)}</strong>
-                                <small>
-                                  {[
-                                    sensor.address,
-                                    sensor.manufacturer,
-                                    sensor.firmware,
-                                  ]
-                                    .filter(Boolean)
-                                    .join(' / ') || '-'}
-                                </small>
-                              </span>
-                            </label>
-                          )
-                        })}
-
-                        {!isSensorsLoading &&
-                          !filteredAvailableSensors.length && (
-                            <div className="admin-equipment-table__empty">
-                              {t('adminEquipment.pairing.picker.empty')}
-                            </div>
-                          )}
-                      </div>
-
-                      <div className="admin-equipment-picker-modal__actions">
-                        <button type="button" onClick={closeSensorPicker}>
-                          {t('common.actions.cancel')}
-                        </button>
-
-                        <button
-                          type="button"
-                          disabled={!selectedSensorIds.length || isPairedSaving}
-                          onClick={handleAddSelectedSensors}
-                        >
-                          {isPairedSaving
-                            ? t('adminEquipment.picker.adding')
-                            : t('common.actions.add')}
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {isUserPickerOpen && (
-                  <div className="admin-equipment-picker-modal">
-                    <div className="admin-equipment-picker-modal__dialog">
-                      <div className="admin-equipment-picker-modal__header">
-                        <div>
-                          <h3>
-                            {t('adminEquipment.permissions.picker.title')}
-                          </h3>
-                          <p>
-                            {t('adminEquipment.picker.selected', {
-                              count: selectedPermissionUserIds.length,
-                            })}
-                          </p>
-                        </div>
-
-                        <button type="button" onClick={closeUserPicker}>
-                          {t('common.actions.close')}
-                        </button>
-                      </div>
-
-                      <input
-                        className="admin-equipment-picker-modal__search"
-                        value={userPickerSearch}
-                        onChange={(event) =>
-                          setUserPickerSearch(event.target.value)
-                        }
-                        placeholder={t(
-                          'adminEquipment.permissions.picker.searchPlaceholder',
-                        )}
-                      />
-
-                      <div className="admin-equipment-picker-modal__list">
-                        {isUsersLoading && (
-                          <div className="admin-equipment-table__empty">
-                            {t('adminEquipment.permissions.picker.loading')}
-                          </div>
-                        )}
-                        {filteredAvailableUsers.map((user) => {
-                          const userId = getUserId(user)
-                          const isSelected = selectedPermissionUserIds.includes(
-                            String(userId),
-                          )
-
-                          return (
-                            <label
-                              className="admin-equipment-picker-modal__item"
-                              key={userId}
-                            >
-                              <input
-                                type="checkbox"
-                                checked={isSelected}
-                                onChange={() => handleTogglePickerUser(userId)}
-                              />
-
-                              <span>
-                                <strong>{formatUserName(user, t)}</strong>
-                                <small>
-                                  {[user.email, user.phone]
-                                    .filter(Boolean)
-                                    .join(' · ') || '-'}
-                                </small>
-                              </span>
-                            </label>
-                          )
-                        })}
-
-                        {!isUsersLoading && !filteredAvailableUsers.length && (
-                          <div className="admin-equipment-table__empty">
-                            {t('adminEquipment.permissions.picker.empty')}
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="admin-equipment-picker-modal__actions">
-                        <button type="button" onClick={closeUserPicker}>
-                          {t('common.actions.cancel')}
-                        </button>
-
-                        <button
-                          type="button"
-                          disabled={
-                            !selectedPermissionUserIds.length ||
-                            isPermissionsSaving
-                          }
-                          onClick={handleAddSelectedPermissions}
-                        >
-                          {isPermissionsSaving
-                            ? t('adminEquipment.picker.adding')
-                            : t('common.actions.add')}
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </>
+            {!isLoading && !filteredItems.length && (
+              <div className="admin-equipment-table__empty">
+                {t('adminEquipment.states.listEmpty')}
+              </div>
             )}
           </div>
+
+          {isCreateOpen && (
+            <div className="admin-equipment-modal">
+              <div className="admin-equipment-modal__dialog">
+                <h2>{t('adminEquipment.modals.add')}</h2>
+
+                <form
+                  className="admin-equipment-form"
+                  onSubmit={handleCreateSubmit}
+                >
+                  <label>
+                    {t('adminEquipment.fields.serialNumber')}
+                    <input
+                      name="uid"
+                      value={createForm.uid}
+                      onChange={handleCreateChange}
+                      placeholder="UIN"
+                    />
+                  </label>
+
+                  <label>
+                    {t('adminEquipment.fields.model')}
+                    <select
+                      name="model"
+                      value={createForm.model}
+                      onChange={handleCreateChange}
+                    >
+                      <option value="all">
+                        {t('adminEquipment.options.selectModel')}
+                      </option>
+                      {modelOptions.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {item.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label>
+                    {t('adminEquipment.fields.manufactureDate')}
+                    <input
+                      type="date"
+                      name="date_made"
+                      value={createForm.date_made}
+                      onChange={handleCreateChange}
+                    />
+                  </label>
+
+                  <label>
+                    {t('adminEquipment.fields.saleDate')}
+                    <input
+                      type="date"
+                      name="date_distrib"
+                      value={createForm.date_distrib}
+                      onChange={handleCreateChange}
+                    />
+                  </label>
+
+                  <div className="admin-equipment-form__actions">
+                    <button type="submit" disabled={isCreating}>
+                      {isCreating
+                        ? t('adminEquipment.actions.creating')
+                        : t('adminEquipment.actions.create')}
+                    </button>
+
+                    <button type="button" onClick={closeCreateModal}>
+                      {t('common.actions.close')}
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
+        </>
+      )}
+
+      {equipmentId && (selectedEquipment || isDetailLoading || detailError) && (
+        <div className="admin-equipment-detail-page">
+          <div className="admin-equipment-detail__header">
+            <div>
+              <h2>
+                {selectedEquipment?.name ||
+                  t('adminEquipment.modals.equipment')}
+              </h2>
+              <p>{selectedEquipment?.uid || selectedEquipment?.id || ''}</p>
+            </div>
+
+            <button type="button" onClick={closeEquipmentDetail}>
+              {t('adminEquipment.actions.back')}
+            </button>
+          </div>
+
+          {actionErrorText && (
+            <div className="admin-equipment-page__error">{actionErrorText}</div>
+          )}
+
+          {isDetailLoading && (
+            <div className="admin-equipment-table__empty">
+              {t('adminEquipment.states.detailLoading')}
+            </div>
+          )}
+
+          {detailErrorText && (
+            <div className="admin-equipment-page__error">{detailErrorText}</div>
+          )}
+
+          {selectedEquipment && (
+            <>
+              <nav className="admin-equipment-detail__tabs">
+                <button
+                  type="button"
+                  className={activeTab === 'overview' ? 'is-active' : ''}
+                  onClick={() => handleDetailTabChange('overview')}
+                >
+                  {t('adminEquipment.tabs.overview')}
+                </button>
+
+                <button
+                  type="button"
+                  className={activeTab === 'options' ? 'is-active' : ''}
+                  onClick={() => handleDetailTabChange('options')}
+                >
+                  {t('adminEquipment.tabs.options')}
+                </button>
+
+                <button
+                  type="button"
+                  className={activeTab === 'certificates' ? 'is-active' : ''}
+                  onClick={() => handleDetailTabChange('certificates')}
+                >
+                  {t('adminEquipment.tabs.certificates')}
+                </button>
+
+                <button
+                  type="button"
+                  className={activeTab === 'events' ? 'is-active' : ''}
+                  onClick={() => handleDetailTabChange('events')}
+                >
+                  {t('adminEquipment.tabs.events')}
+                </button>
+
+                <button
+                  type="button"
+                  className={activeTab === 'permissions' ? 'is-active' : ''}
+                  onClick={() => handleDetailTabChange('permissions')}
+                >
+                  {t('adminEquipment.tabs.permissions')}
+                </button>
+
+                <button
+                  type="button"
+                  className={activeTab === 'paired' ? 'is-active' : ''}
+                  onClick={() => handleDetailTabChange('paired')}
+                >
+                  {t('adminEquipment.tabs.pairing')}
+                </button>
+              </nav>
+
+              {activeTab === 'overview' && (
+                <div className="admin-equipment-detail__grid">
+                  <div>
+                    <span>ID</span>
+                    <strong>{formatValue(selectedEquipment.id)}</strong>
+                  </div>
+
+                  <div>
+                    <span>{t('adminEquipment.fields.serialNumber')}</span>
+                    <strong>{formatValue(selectedEquipment.uid)}</strong>
+                  </div>
+
+                  <div>
+                    <span>{t('adminEquipment.fields.model')}</span>
+                    <strong>{formatValue(selectedEquipment.model_name)}</strong>
+                  </div>
+
+                  <div>
+                    <span>{t('adminEquipment.fields.modelType')}</span>
+                    <strong>{formatValue(selectedEquipment.kind)}</strong>
+                  </div>
+
+                  <div>
+                    <span>{t('adminEquipment.fields.manufactureDate')}</span>
+                    <strong>
+                      {formatDate(selectedEquipment.date_made, intlLocale)}
+                    </strong>
+                  </div>
+
+                  <div>
+                    <span>{t('adminEquipment.fields.saleDate')}</span>
+                    <strong>
+                      {formatDate(selectedEquipment.date_distrib, intlLocale)}
+                    </strong>
+                  </div>
+
+                  <div>
+                    <span>{t('adminEquipment.fields.portable')}</span>
+                    <strong>
+                      {Number(selectedEquipment.is_portable)
+                        ? t('common.boolean.yes')
+                        : t('common.boolean.no')}
+                    </strong>
+                  </div>
+
+                  <div>
+                    <span>{t('adminEquipment.fields.organization')}</span>
+                    <strong>{formatValue(selectedEquipment.units_name)}</strong>
+                  </div>
+
+                  <div>
+                    <span>{t('adminEquipment.fields.name')}</span>
+                    <strong>{formatValue(selectedEquipment.name)}</strong>
+                  </div>
+
+                  <div>
+                    <span>{t('adminEquipment.fields.location')}</span>
+                    <strong>{formatValue(selectedEquipment.location)}</strong>
+                  </div>
+
+                  <div className="admin-equipment-detail__grid-wide">
+                    <span>{t('adminEquipment.fields.description')}</span>
+                    <strong>
+                      {formatValue(selectedEquipment.description)}
+                    </strong>
+                  </div>
+
+                  <div className="admin-equipment-detail__grid-wide">
+                    <span>{t('adminEquipment.fields.documentation')}</span>
+                    <strong>{formatValue(selectedEquipment.docs)}</strong>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'options' && (
+                <form
+                  className="admin-equipment-form"
+                  onSubmit={handleOptionsSubmit}
+                >
+                  <label>
+                    {t('adminEquipment.fields.name')}
+                    <input
+                      name="name"
+                      value={optionsForm.name}
+                      onChange={handleOptionsChange}
+                    />
+                  </label>
+
+                  <label>
+                    {t('adminEquipment.fields.description')}
+                    <input
+                      name="description"
+                      value={optionsForm.description}
+                      onChange={handleOptionsChange}
+                    />
+                  </label>
+
+                  <label>
+                    {t('adminEquipment.fields.location')}
+                    <input
+                      name="location"
+                      value={optionsForm.location}
+                      onChange={handleOptionsChange}
+                    />
+                  </label>
+
+                  <div className="admin-equipment-form__actions">
+                    <button type="submit" disabled={isOptionsSaving}>
+                      {isOptionsSaving
+                        ? t('common.status.saving')
+                        : t('common.actions.save')}
+                    </button>
+                  </div>
+                </form>
+              )}
+
+              {activeTab === 'certificates' && (
+                <div className="admin-equipment-certificates">
+                  {certificatesErrorText && (
+                    <div className="admin-equipment-page__error">
+                      {certificatesErrorText}
+                    </div>
+                  )}
+
+                  {isCertificatesLoading ? (
+                    <div className="admin-equipment-table__empty">
+                      {t('adminEquipment.certificates.states.loading')}
+                    </div>
+                  ) : certificates.length ? (
+                    <div className="admin-equipment-certificates__table">
+                      <div className="admin-equipment-certificates__head">
+                        <span>ID</span>
+                        <span>
+                          {t('adminEquipment.certificates.columns.date')}
+                        </span>
+                        <span>CA</span>
+                        <span>
+                          {t('adminEquipment.certificates.columns.validity')}
+                        </span>
+                        <span>
+                          {t('adminEquipment.certificates.columns.type')}
+                        </span>
+                        <span>
+                          {t('adminEquipment.certificates.columns.state')}
+                        </span>
+                      </div>
+
+                      {certificates.map((certificate, index) => (
+                        <div
+                          className="admin-equipment-certificates__row"
+                          key={certificate.id ?? index}
+                        >
+                          <span>{formatValue(certificate.id)}</span>
+                          <span>
+                            {formatDateTime(certificate.time, intlLocale)}
+                          </span>
+                          <span>{formatValue(certificate.ca)}</span>
+                          <span>{formatValue(certificate.expiry)}</span>
+                          <span>{formatValue(certificate.type)}</span>
+                          <span>{formatValue(certificate.state)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="admin-equipment-table__empty">
+                      {t('adminEquipment.certificates.states.empty')}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {activeTab === 'events' && (
+                <div className="admin-equipment-events">
+                  <form
+                    className="admin-equipment-events__filters"
+                    onSubmit={handleEventFilterSubmit}
+                  >
+                    <select
+                      name="level"
+                      value={eventFilters.level}
+                      onChange={handleEventFilterChange}
+                    >
+                      {eventLevelOptions.map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {t(option.labelKey)}
+                        </option>
+                      ))}
+                    </select>
+
+                    <select
+                      name="type"
+                      value={eventFilters.type}
+                      onChange={handleEventFilterChange}
+                    >
+                      {eventTypeOptions.map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {t(option.labelKey)}
+                        </option>
+                      ))}
+                    </select>
+
+                    <input
+                      type="date"
+                      name="dateStart"
+                      value={eventFilters.dateStart}
+                      onChange={handleEventFilterChange}
+                    />
+
+                    <input
+                      type="date"
+                      name="dateFinish"
+                      value={eventFilters.dateFinish}
+                      onChange={handleEventFilterChange}
+                    />
+
+                    <button type="submit" disabled={isEventsLoading}>
+                      {t('adminEquipment.events.actions.apply')}
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={isEventsLoading}
+                      onClick={handleEventFilterReset}
+                    >
+                      {t('adminEquipment.events.actions.reset')}
+                    </button>
+                  </form>
+
+                  {eventsErrorText && (
+                    <div className="admin-equipment-page__error">
+                      {eventsErrorText}
+                    </div>
+                  )}
+
+                  {isEventsLoading ? (
+                    <div className="admin-equipment-table__empty">
+                      {t('adminEquipment.events.states.loading')}
+                    </div>
+                  ) : events.length ? (
+                    <div className="admin-equipment-events__table">
+                      <div className="admin-equipment-events__head">
+                        <span>{t('adminEquipment.events.columns.time')}</span>
+                        <span>{t('adminEquipment.events.columns.level')}</span>
+                        <span>{t('adminEquipment.events.columns.type')}</span>
+                        <span>
+                          {t('adminEquipment.events.columns.message')}
+                        </span>
+                      </div>
+
+                      {events.map((event, index) => (
+                        <div
+                          className="admin-equipment-events__row"
+                          key={event.id ?? index}
+                        >
+                          <span>{formatDateTime(event.date, intlLocale)}</span>
+                          <span>{getEventLevelLabel(event.level, t)}</span>
+                          <span>{getEventTypeLabel(event.type, t)}</span>
+                          <span>{formatValue(event.message)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="admin-equipment-table__empty">
+                      {t('adminEquipment.events.states.empty')}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {activeTab === 'permissions' && (
+                <div className="admin-equipment-permissions">
+                  <div className="admin-equipment-permissions__toolbar">
+                    <label className="admin-equipment-permissions__all">
+                      <input
+                        type="checkbox"
+                        checked={isAllAllowed}
+                        disabled={isPermissionsSaving || isUsersLoading}
+                        onChange={handleToggleAllPermissions}
+                      />
+                      <span>{t('adminEquipment.permissions.allUsers')}</span>
+                    </label>
+
+                    <button
+                      type="button"
+                      className="admin-equipment-permissions__add"
+                      disabled={isPermissionsSaving || isUsersLoading}
+                      onClick={openUserPicker}
+                    >
+                      {isUsersLoading
+                        ? t('adminEquipment.permissions.states.usersLoading')
+                        : t('adminEquipment.permissions.addUsers')}
+                    </button>
+                  </div>
+
+                  {permissionsErrorText && (
+                    <div className="admin-equipment-page__error">
+                      {permissionsErrorText}
+                    </div>
+                  )}
+
+                  {isPermissionsLoading ? (
+                    <div className="admin-equipment-table__empty">
+                      {t('adminEquipment.permissions.states.loading')}
+                    </div>
+                  ) : permissions.length ? (
+                    <div className="admin-equipment-permissions__table">
+                      {permissions.map((permission) => {
+                        const userId = getPermissionUserId(permission)
+                        const user =
+                          users.find(
+                            (item) =>
+                              String(getUserId(item)) === String(userId),
+                          ) || permission
+
+                        return (
+                          <div
+                            className="admin-equipment-permissions__row"
+                            key={userId}
+                          >
+                            <strong>{formatUserName(user, t)}</strong>
+                            <span>{formatValue(user.email)}</span>
+                            <span>{formatValue(user.phone)}</span>
+
+                            <button
+                              type="button"
+                              disabled={isPermissionsSaving || !userId}
+                              onClick={() => handleRemovePermission(userId)}
+                            >
+                              {t('adminEquipment.permissions.actions.remove')}
+                            </button>
+                          </div>
+                        )
+                      })}
+                    </div>
+                  ) : (
+                    <div className="admin-equipment-table__empty">
+                      {t('adminEquipment.permissions.states.empty')}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {activeTab === 'paired' && (
+                <div className="admin-equipment-paired">
+                  <div className="admin-equipment-paired__toolbar">
+                    <button
+                      type="button"
+                      className="admin-equipment-permissions__add"
+                      disabled={isPairedSaving || isSensorsLoading}
+                      onClick={openSensorPicker}
+                    >
+                      {isSensorsLoading
+                        ? t('adminEquipment.pairing.states.sensorsLoading')
+                        : t('adminEquipment.pairing.addSensors')}
+                    </button>
+                  </div>
+
+                  {pairedErrorText && (
+                    <div className="admin-equipment-page__error">
+                      {pairedErrorText}
+                    </div>
+                  )}
+
+                  {isPairedLoading ? (
+                    <div className="admin-equipment-table__empty">
+                      {t('adminEquipment.pairing.states.loading')}
+                    </div>
+                  ) : pairedSensors.length ? (
+                    <div className="admin-equipment-paired__table">
+                      <div className="admin-equipment-paired__head">
+                        <span>{t('adminEquipment.pairing.columns.id')}</span>
+                        <span>
+                          {t('adminEquipment.pairing.columns.macAddress')}
+                        </span>
+                        <span>{t('adminEquipment.pairing.columns.name')}</span>
+                        <span>
+                          {t('adminEquipment.pairing.columns.manufacturer')}
+                        </span>
+                        <span>
+                          {t('adminEquipment.pairing.columns.firmware')}
+                        </span>
+                        <span></span>
+                      </div>
+
+                      {pairedSensors.map((sensor) => {
+                        const sensorId = getSensorId(sensor)
+
+                        return (
+                          <div
+                            className="admin-equipment-paired__row"
+                            key={sensorId}
+                          >
+                            <span>{formatValue(sensorId)}</span>
+                            <span>{formatValue(sensor.address)}</span>
+                            <span>{formatSensorName(sensor, t)}</span>
+                            <span>{formatValue(sensor.manufacturer)}</span>
+                            <span>{formatValue(sensor.firmware)}</span>
+
+                            <button
+                              type="button"
+                              disabled={isPairedSaving || !sensorId}
+                              onClick={() => handleRemovePairedSensor(sensorId)}
+                            >
+                              {t('adminEquipment.pairing.actions.remove')}
+                            </button>
+                          </div>
+                        )
+                      })}
+                    </div>
+                  ) : (
+                    <div className="admin-equipment-table__empty">
+                      {t('adminEquipment.pairing.states.empty')}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {isSensorPickerOpen && (
+                <div className="admin-equipment-picker-modal">
+                  <div className="admin-equipment-picker-modal__dialog">
+                    <div className="admin-equipment-picker-modal__header">
+                      <div>
+                        <h3>{t('adminEquipment.pairing.picker.title')}</h3>
+                        <p>
+                          {t('adminEquipment.picker.selected', {
+                            count: selectedSensorIds.length,
+                          })}
+                        </p>
+                      </div>
+
+                      <button type="button" onClick={closeSensorPicker}>
+                        {t('common.actions.close')}
+                      </button>
+                    </div>
+
+                    <input
+                      className="admin-equipment-picker-modal__search"
+                      value={sensorPickerSearch}
+                      onChange={(event) =>
+                        setSensorPickerSearch(event.target.value)
+                      }
+                      placeholder={t(
+                        'adminEquipment.pairing.picker.searchPlaceholder',
+                      )}
+                    />
+
+                    <div className="admin-equipment-picker-modal__list">
+                      {isSensorsLoading && (
+                        <div className="admin-equipment-table__empty">
+                          {t('adminEquipment.pairing.picker.loading')}
+                        </div>
+                      )}
+
+                      {filteredAvailableSensors.map((sensor) => {
+                        const sensorId = getSensorId(sensor)
+                        const isSelected = selectedSensorIds.includes(
+                          String(sensorId),
+                        )
+
+                        return (
+                          <label
+                            className="admin-equipment-picker-modal__item"
+                            key={sensorId}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={isSelected}
+                              onChange={() =>
+                                handleTogglePickerSensor(sensorId)
+                              }
+                            />
+
+                            <span>
+                              <strong>{formatSensorName(sensor, t)}</strong>
+                              <small>
+                                {[
+                                  sensor.address,
+                                  sensor.manufacturer,
+                                  sensor.firmware,
+                                ]
+                                  .filter(Boolean)
+                                  .join(' / ') || '-'}
+                              </small>
+                            </span>
+                          </label>
+                        )
+                      })}
+
+                      {!isSensorsLoading &&
+                        !filteredAvailableSensors.length && (
+                          <div className="admin-equipment-table__empty">
+                            {t('adminEquipment.pairing.picker.empty')}
+                          </div>
+                        )}
+                    </div>
+
+                    <div className="admin-equipment-picker-modal__actions">
+                      <button type="button" onClick={closeSensorPicker}>
+                        {t('common.actions.cancel')}
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={!selectedSensorIds.length || isPairedSaving}
+                        onClick={handleAddSelectedSensors}
+                      >
+                        {isPairedSaving
+                          ? t('adminEquipment.picker.adding')
+                          : t('common.actions.add')}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {isUserPickerOpen && (
+                <div className="admin-equipment-picker-modal">
+                  <div className="admin-equipment-picker-modal__dialog">
+                    <div className="admin-equipment-picker-modal__header">
+                      <div>
+                        <h3>{t('adminEquipment.permissions.picker.title')}</h3>
+                        <p>
+                          {t('adminEquipment.picker.selected', {
+                            count: selectedPermissionUserIds.length,
+                          })}
+                        </p>
+                      </div>
+
+                      <button type="button" onClick={closeUserPicker}>
+                        {t('common.actions.close')}
+                      </button>
+                    </div>
+
+                    <input
+                      className="admin-equipment-picker-modal__search"
+                      value={userPickerSearch}
+                      onChange={(event) =>
+                        setUserPickerSearch(event.target.value)
+                      }
+                      placeholder={t(
+                        'adminEquipment.permissions.picker.searchPlaceholder',
+                      )}
+                    />
+
+                    <div className="admin-equipment-picker-modal__list">
+                      {isUsersLoading && (
+                        <div className="admin-equipment-table__empty">
+                          {t('adminEquipment.permissions.picker.loading')}
+                        </div>
+                      )}
+                      {filteredAvailableUsers.map((user) => {
+                        const userId = getUserId(user)
+                        const isSelected = selectedPermissionUserIds.includes(
+                          String(userId),
+                        )
+
+                        return (
+                          <label
+                            className="admin-equipment-picker-modal__item"
+                            key={userId}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={isSelected}
+                              onChange={() => handleTogglePickerUser(userId)}
+                            />
+
+                            <span>
+                              <strong>{formatUserName(user, t)}</strong>
+                              <small>
+                                {[user.email, user.phone]
+                                  .filter(Boolean)
+                                  .join(' · ') || '-'}
+                              </small>
+                            </span>
+                          </label>
+                        )
+                      })}
+
+                      {!isUsersLoading && !filteredAvailableUsers.length && (
+                        <div className="admin-equipment-table__empty">
+                          {t('adminEquipment.permissions.picker.empty')}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="admin-equipment-picker-modal__actions">
+                      <button type="button" onClick={closeUserPicker}>
+                        {t('common.actions.cancel')}
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={
+                          !selectedPermissionUserIds.length ||
+                          isPermissionsSaving
+                        }
+                        onClick={handleAddSelectedPermissions}
+                      >
+                        {isPermissionsSaving
+                          ? t('adminEquipment.picker.adding')
+                          : t('common.actions.add')}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </>
+          )}
         </div>
       )}
     </section>

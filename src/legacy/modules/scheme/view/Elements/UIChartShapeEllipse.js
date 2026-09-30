@@ -7,7 +7,7 @@ export default class UIChartShapeEllipse extends UIChartNode {
       let bundle = this
       bundle._frame = new VFrame(null, null, 100, 100)
 
-		  bundle.type = "ShapeEllipse"
+      bundle.type = "ShapeEllipse"
       bundle._parameters = Object.assign(bundle._parameters, {
         "caption":    {caption: {ru: "Заголовок", en: "Caption"},   type: "string",   value: "Ellipse",   export: true},
         "textSize":   {caption: {ru: "Шрифт", en: "Font"},          type: "int",      value: 13,  min: 6, max: 32,  export: false},
@@ -34,8 +34,7 @@ export default class UIChartShapeEllipse extends UIChartNode {
         svg.setAttribute('preserveAspectRatio', 'none') 
         svg.setAttribute('version', '1.1')
       
-      
-        const ellipse = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse') //<ellipse cx="100" cy="50" rx="100" ry="50" />
+        const ellipse = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse')
         ellipse.setAttribute('stroke', '#000000')
         ellipse.setAttribute('stroke-width', str)
         ellipse.setAttribute('fill', '#ffffff')
@@ -44,19 +43,60 @@ export default class UIChartShapeEllipse extends UIChartNode {
         ellipse.setAttribute('rx', (bundle.frame.width/2-str))
         ellipse.setAttribute('ry', (bundle.frame.height/2-str))
 
-        const caption = document.createElementNS('http://www.w3.org/2000/svg', 'text') //<text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle">TEXT</text>
+        const caption = document.createElementNS('http://www.w3.org/2000/svg', 'text')
         caption.setAttribute("dominant-baseline", "middle")
         caption.setAttribute("text-anchor", "middle")
         caption.setAttribute('x', '50%')
         caption.setAttribute('y', '50%')
         caption.style.fontSize = "13px"
-        caption.textContent = ""
 
         svg.appendChild(ellipse)
         svg.appendChild(caption)
         
         el.append(svg)
         el.classList.add("element-holder")
+
+        // Разбиение текста по словам с учётом примерной ширины
+        function wrapText(text, maxWidth, fontSize) {
+          if (!text) return []
+          const words = String(text).split(/\s+/)
+          const lines = []
+          let current = ""
+          const charWidth = fontSize * 0.55 // грубая оценка ширины символа
+          const maxChars = Math.floor(maxWidth / charWidth)
+          for (let w of words) {
+            const candidate = current ? current + " " + w : w
+            if (candidate.length <= maxChars) {
+              current = candidate
+            } else {
+              if (current) lines.push(current)
+              current = w
+            }
+          }
+          if (current) lines.push(current)
+          return lines
+        }
+
+        // Перерисовка текста внутри <text> через <tspan>
+        function renderCaption(text, fontSize, color, maxWidth) {
+          caption.innerHTML = ""
+          caption.style.fontSize = fontSize + "px"
+          caption.setAttribute('fill', color)
+
+          const lines = wrapText(text, maxWidth, fontSize)
+          const lineHeight = fontSize * 1.2
+          const totalHeight = lines.length * lineHeight
+          // Смещение первой строки вверх, чтобы весь блок был отцентрован по y=50%
+          const firstDy = -totalHeight / 2 + lineHeight * 0.75
+
+          lines.forEach((line, i) => {
+            const tspan = document.createElementNS('http://www.w3.org/2000/svg', 'tspan')
+            tspan.setAttribute('x', '50%')
+            tspan.setAttribute('dy', i === 0 ? firstDy + 'px' : lineHeight + 'px')
+            tspan.textContent = line
+            caption.appendChild(tspan)
+          })
+        }
       
         function handleResizeElement(e){
           let w=0, h=0
@@ -93,9 +133,9 @@ export default class UIChartShapeEllipse extends UIChartNode {
           ellipse.setAttribute('stroke', strColor)
           ellipse.setAttribute('stroke-width', strWidth)
 
-          caption.style.fontSize = textSize + 'px'  
-          caption.setAttribute('fill', textColor)
-          caption.textContent = txtCaption
+          // Ограничиваем ширину текста на ~70% ширины эллипса (вписываем в круг)
+          const maxTextWidth = bundle.frame.width * 0.7
+          renderCaption(txtCaption, textSize, textColor, maxTextWidth)
         }
 
         return el
@@ -103,7 +143,7 @@ export default class UIChartShapeEllipse extends UIChartNode {
     }
     configure(){
       super.configure()
-		  let bundle = this
-		  if (bundle.element) bundle.element.configure()
-		}
+      let bundle = this
+      if (bundle.element) bundle.element.configure()
+    }
   }

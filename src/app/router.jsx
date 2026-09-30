@@ -26,6 +26,8 @@ import AdminSecurityLogPage from '../pages/AdminSecurityLogPage'
 import AdminOrganizationsPage from '../pages/AdminOrganizationsPage'
 import AdminSensorsPage from '../pages/AdminSensorsPage'
 
+import NotFoundPage from '../pages/NotFoundPage'
+
 export const router = createBrowserRouter([
   // {
   //   path: '/webrtc-demo',
@@ -71,6 +73,10 @@ export const router = createBrowserRouter([
           },
           {
             path: 'equipment',
+            element: <AdminEquipmentPage />,
+          },
+          {
+            path: 'equipment/:equipmentId',
             element: <AdminEquipmentPage />,
           },
           {
@@ -140,5 +146,10 @@ export const router = createBrowserRouter([
         ],
       },
     ],
+  },
+
+  {
+    path: '*',
+    element: <NotFoundPage />,
   },
 ])

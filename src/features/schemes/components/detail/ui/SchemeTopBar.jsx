@@ -24,8 +24,10 @@ export default function SchemeTopBar({
   onEdit,
   onZoomIn,
   onZoomOut,
+  zoom,
+  onZoomChange,
 }) {
-  const { locale } = useTranslation()
+  const { locale, t } = useTranslation()
   const hostRef = useRef(null)
   const menuRef = useRef(null)
   const callbacksRef = useRef({
@@ -78,5 +80,27 @@ export default function SchemeTopBar({
     menu?.setCurrentPage(page.url, page.title)
   }, [scheme])
 
-  return <div ref={hostRef} className="scheme-top-bar" />
+  return (
+    <div className="scheme-top-bar">
+      <div ref={hostRef} className="scheme-top-bar__menu" />
+
+      <label className="scheme-top-bar__zoom">
+        <span>{t('schemes.zoomLabel')}</span>
+
+        <input
+          type="range"
+          min={20}
+          max={220}
+          step={1}
+          value={Math.round(zoom * 100)}
+          onChange={(event) => onZoomChange(Number(event.target.value) / 100)}
+          aria-valuetext={`${Math.round(zoom * 100)}%`}
+        />
+
+        <span className="scheme-top-bar__zoom-value">
+          {Math.round(zoom * 100)}%
+        </span>
+      </label>
+    </div>
+  )
 }

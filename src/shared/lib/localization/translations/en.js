@@ -16,6 +16,7 @@ export default {
       cancel: 'Cancel',
       configure: 'Configure',
       retry: 'Retry',
+      delete: 'Delete',
     },
 
     status: {
@@ -38,6 +39,7 @@ export default {
   },
 
   schemes: {
+    zoomLabel: 'Zoom',
     sidebar: {
       searchPlaceholder: 'Search',
       empty: 'Nothing found',
@@ -102,7 +104,138 @@ export default {
     },
   },
 
+  maintenance: {
+    demoNotice: 'Demo tasks. Changes last until this tab is closed.',
+    empty: 'No scheduled maintenance',
+    unknownName: 'Unnamed task',
+    viewLabel: 'Display mode',
+    previousMonth: 'Previous month',
+    nextMonth: 'Next month',
+    dragHint: 'Drag a task to another column or select its status on the card.',
+    emptyColumn: 'Drop a task here',
+    timelineEmpty: 'No tasks match the filters for the selected month',
+    views: {
+      cards: 'Cards',
+      timeline: 'Timeline',
+      board: 'Board',
+    },
+    statuses: {
+      upcoming: 'Upcoming',
+      progress: 'In progress',
+      done: 'Completed',
+    },
+    fields: {
+      name: 'Task',
+      date: 'Date',
+      level: 'Importance',
+      status: 'Status',
+    },
+    loading: 'Loading maintenance tasks...',
+    refresh: 'Refresh',
+    boardUnavailable: 'Board is not available yet',
+    emptyPage: 'No maintenance tasks yet',
+    previousPage: 'Previous',
+    nextPage: 'Next',
+    page: 'Page {{number}}',
+    timelinePageNotice: 'Showing task dates from the current list page.',
+    withoutDate:
+      'Without a date: {{count}}. These tasks are available as cards.',
+    errors: {
+      load: 'Unable to load maintenance tasks',
+      scopeRequired: 'Organization or linked equipment is not specified',
+      invalidResponse: 'The server returned an invalid task list',
+    },
+    add: 'Add task',
+    create: {
+      title: 'Add maintenance task',
+      typeTitle: 'New task type for the organization',
+      type: 'Task type',
+      chooseType: 'Select a task type',
+      typesLoading: 'Updating task types...',
+      typesFailed: 'Unable to load task types',
+      typesEmpty: 'No task types available yet. Create a new type.',
+      moreTypes: 'Update types',
+      newType: 'New type',
+      name: 'Name',
+      description: 'Description',
+      date: 'Date and time',
+      save: 'Create task',
+      saveType: 'Create type',
+      sending: 'Saving...',
+      nameRequired: 'Enter a name',
+      typeRequired: 'Select a task type',
+      invalidDate: 'Invalid date',
+      failed: 'Unable to save data',
+      typeForbidden: 'Only administrators can add maintenance types.',
+      typesEmptyForUser:
+        'No maintenance types are available. Contact an administrator.',
+    },
+    manage: {
+      types: 'Maintenance types',
+      typeDetails: 'Maintenance type',
+      backTypes: 'Back to types',
+      edit: 'Edit',
+      editWork: 'Edit maintenance task',
+      editType: 'Edit maintenance type',
+      save: 'Save',
+      remove: 'Delete',
+      removing: 'Deleting...',
+      denied: 'Only administrators can manage maintenance types.',
+      emptyTypes: 'No maintenance types yet.',
+      emptyForAdmin:
+        'No types are available. Return to the task list and open Maintenance types.',
+      scope: 'Catalog',
+      shared: 'Shared across organizations',
+      organization: 'Organization type',
+      loadFailed: 'Unable to load the data.',
+      notFound: 'The record has been deleted or is no longer available.',
+      removeFailed: 'Unable to delete the record.',
+      deleteNotConfirmed:
+        'The server did not confirm soft deletion. Refresh the list and check the record.',
+      confirmWork: 'Delete task “{{name}}”?',
+      confirmType: 'Delete type “{{name}}”?',
+      confirmSharedType:
+        'Delete shared type “{{name}}”? This type is available to all organizations.',
+    },
+    filters: {
+      search: 'Task name',
+      searchPlaceholder: 'Search by name',
+      allTypes: 'All types',
+      from: 'Date from',
+      to: 'Date to',
+      reset: 'Reset filters',
+      invalidRange: 'The start date cannot be later than the end date.',
+      noResults: 'No tasks match the selected filters.',
+      found: 'Found: {{count}}',
+      typeFallback: 'Type #{{id}}',
+      period: 'Period',
+      periodPlaceholder: 'Select a date range',
+      clearPeriod: 'Clear date range',
+    },
+    details: {
+      title: 'Maintenance task',
+      back: 'Back to tasks',
+      open: 'Open task: {{name}}',
+      noDescription: 'No description provided.',
+      loadFailed: 'Unable to load the task. Please try again.',
+      notFound: 'The task has been deleted or is no longer available.',
+    },
+  },
+
   malfunctions: {
+    views: {
+      label: 'Malfunction display mode',
+      list: 'List',
+      board: 'Board',
+    },
+    board: {
+      hint: 'Drag a card using the ⠿ handle or select its status.',
+      saving: 'Saving status...',
+      emptyColumn: 'Drop a malfunction here',
+      unknownState: 'Unknown status',
+      open: 'Open malfunction: {{name}}',
+    },
+
     actions: {
       add: 'Add malfunction',
     },
@@ -263,6 +396,100 @@ export default {
     },
   },
 
+  cameras: {
+    refresh: 'Refresh',
+    loading: 'Loading video cameras…',
+    empty: 'No video cameras on this page.',
+    previous: 'Previous',
+    next: 'Next',
+    page: 'Page {{page}}',
+    enabled: 'Enabled',
+    disabled: 'Disabled',
+    unknown: 'Unknown',
+    columns: {
+      name: 'Name',
+      ip: 'IP address',
+      port: 'RTSP port',
+      description: 'Description',
+      status: 'Configuration status',
+    },
+    errors: {
+      context: 'Unable to determine equipment or organization.',
+      connection: 'No server connection. Try again later.',
+      timeout: 'The server did not respond in time.',
+      unauthorized: 'Authentication required. Please sign in again.',
+      load: 'Unable to load video cameras.',
+      format: 'The server returned an unexpected camera list format.',
+    },
+    filters: {
+      search: 'Camera name',
+      searchPlaceholder: 'Enter a name',
+      status: 'Configuration status',
+      all: 'All',
+      enabled: 'Enabled',
+      disabled: 'Disabled',
+      apply: 'Search',
+      reset: 'Reset',
+      empty: 'No cameras match the selected filters on this page.',
+    },
+    preview: {
+      stop: 'Stop preview',
+      play: 'Play',
+      error: 'Unable to open video. Code: {{code}}',
+      status: {
+        idle: 'Click the camera call button to open the test video.',
+        inviting: 'Requesting video from the emulator…',
+        negotiating: 'Setting up the video connection…',
+        connecting: 'Waiting for video…',
+        playing: 'Video is playing',
+        playbackBlocked: 'Autoplay was blocked. Click Play to start playback.',
+      },
+    },
+    form: {
+      emulatorTitle: 'Test mode: emulator',
+      emulatorHint:
+        'All cards use the same test source. Camera settings from this form are not sent to the emulator.',
+      emulatorTarget: 'Node: {{uid}}. Source: {{camera}}.',
+      emulatorPending:
+        'The test source is configured. WebRTC connection is not implemented yet.',
+      emulatorInvalidConfig:
+        'Specify the test node UID and source name in the emulator configuration.',
+      previewMissingEquipmentUid:
+        'The station UID required to connect to the edge PC is missing.',
+      add: 'Add video camera',
+      createTitle: 'Create video camera',
+      editTitle: 'Edit video camera',
+      editCamera: 'Edit camera “{{name}}”',
+      loading: 'Loading camera settings…',
+      newPassword: 'New password',
+      passwordHint: 'Leave empty to keep the current password.',
+      preview: 'Preview',
+      previewCreate: 'Save the camera first.',
+      previewUnavailable: 'Preview connection is not configured yet.',
+      call: 'Call camera',
+      fields: {
+        name: 'Name',
+        ip: 'IP address',
+        port: 'RTSP port',
+        path: 'RTSP path',
+        login: 'Login',
+        password: 'Password',
+        description: 'Description',
+        enabled: 'Configuration status',
+      },
+      errors: {
+        load: 'Unable to load camera settings.',
+        save: 'Unable to save the camera.',
+        nameRequired: 'Enter a camera name.',
+        ipInvalid: 'Enter a valid IPv4 address.',
+        portInvalid: 'Port must be an integer between 1 and 65535.',
+        enabledRequired: 'Select the camera status.',
+        notFound: 'Camera not found.',
+        invalidData: 'The server rejected the data. Check the form fields.',
+      },
+    },
+  },
+
   equipment: {
     sidebar: {
       searchPlaceholder: 'Search',
@@ -284,6 +511,7 @@ export default {
           options: 'Properties',
           certificates: 'Certificates',
           events: 'Events',
+          cameras: 'Video cameras',
         },
 
         sensor: {
@@ -292,6 +520,7 @@ export default {
           parameters: 'Parameters',
           events: 'Events',
           malfunctions: 'Malfunctions',
+          maintenance: 'Scheduled maintenance',
         },
       },
 
@@ -645,6 +874,28 @@ export default {
         title: 'Malfunctions',
         description: 'Existing equipment malfunctions',
       },
+
+      calendar: {
+        title: 'Calendar',
+        description: 'Notes associated with specific dates',
+      },
+
+      maintenanceCalendar: {
+        title: 'Maintenance schedule',
+        description: 'Calendar and upcoming maintenance tasks',
+      },
+    },
+
+    maintenanceCalendar: {
+      demo: 'Demo data',
+      upcoming: 'Maintenance for the next 7 days',
+      emptyUpcoming: 'No maintenance scheduled for the next 7 days',
+      emptyDay: 'No maintenance scheduled for this day',
+    },
+
+    calendar: {
+      notePlaceholder: 'Enter a note for the selected date',
+      selectDate: 'Select a date',
     },
 
     schemeList: {
@@ -1409,7 +1660,7 @@ export default {
     actions: {
       add: 'Add',
       refresh: 'Refresh',
-      view: 'View',
+      back: 'Back to equipment',
       block: 'Block',
       unblock: 'Unblock',
       remove: 'Delete',

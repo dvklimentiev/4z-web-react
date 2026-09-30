@@ -196,6 +196,35 @@ export default class EquipmentsExplorerPresenter {
     this.manager.setSidebarWidth(width)
   }
 
+  getParentEquipmentId(item) {
+    const items = this.manager.getState().items
+    const byId = new Map(items.map((node) => [String(node.id), node]))
+    const visited = new Set([String(item.id)])
+
+    let parentId = item.parent
+
+    while (parentId !== null && parentId !== undefined) {
+      const key = String(parentId)
+
+      if (visited.has(key)) return null
+      visited.add(key)
+
+      const parent = byId.get(key)
+
+      if (!parent) return null
+
+      if (parent.type === 'equipment') {
+        const id = Number(String(parent.id).split('.')[0])
+
+        return Number.isInteger(id) && id > 0 ? id : null
+      }
+
+      parentId = parent.parent
+    }
+
+    return null
+  }
+
   async selectItem(item) {
     if (item?.id == null || !['equipment', 'sensor'].includes(item.type)) {
       this.manager.setDetailError(null, 'invalidItem')
@@ -220,6 +249,14 @@ export default class EquipmentsExplorerPresenter {
 
       if (requestId !== this.detailRequestId) {
         return
+      }
+
+      if (item.type === 'sensor') {
+        const equipmentId = Number(detail.equipmentId)
+
+        if (!Number.isInteger(equipmentId) || equipmentId <= 0) {
+          detail.equipmentId = this.getParentEquipmentId(item)
+        }
       }
 
       this.manager.setDetail(detail)

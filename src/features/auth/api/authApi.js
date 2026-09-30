@@ -1,4 +1,9 @@
 import { wsQuery } from '../../../shared/api/wsClient'
+import { wssConnection } from '../../../legacy/core/networkLayer/wss/index.js'
+import {
+  clearConnectionAuthentication,
+  markConnectionAuthenticated,
+} from '../model/authConnection'
 
 function createAuthError(code) {
   const error = new Error()
@@ -18,6 +23,7 @@ function createPlatformEndpoint() {
 
 export async function loginUser({ login, password }) {
   const authLogin = login.trim()
+  clearConnectionAuthentication()
 
   const response = await wsQuery('user.signIn', {
     login: authLogin,
@@ -35,6 +41,7 @@ export async function loginUser({ login, password }) {
     throw createAuthError('userDataMissing')
   }
 
+  markConnectionAuthenticated(wssConnection.socket, 'user', authLogin)
   return response.responseData
 }
 

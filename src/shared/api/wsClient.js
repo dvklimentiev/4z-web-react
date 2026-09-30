@@ -8,6 +8,12 @@ const DEFAULT_TIMEOUT = 15000
 
 const eventListeners = new Map()
 let delegateInitialized = false
+let requestPreparation = null
+const connectionListeners = new Set()
+
+function notifyConnectionState(state) {
+  connectionListeners.forEach((callback) => callback(state))
+}
 
 const WS_OPEN_TIMEOUT = 15000
 
@@ -27,7 +33,7 @@ function waitForWsOpen(timeout = WS_OPEN_TIMEOUT) {
 
   return new Promise((resolve, reject) => {
     const timeoutId = window.setTimeout(() => {
-      openWaiters.delete(resolve)
+      openWaiters.delete(waiter)
       reject(new Error('WebSocket connection timeout'))
     }, timeout)
 
@@ -44,6 +50,11 @@ function waitForWsOpen(timeout = WS_OPEN_TIMEOUT) {
 class WsClientDelegate extends PersistentWebSocketDelegate {
   onOpen() {
     resolveOpenWaiters()
+    notifyConnectionState('open')
+  }
+
+  onClose() {
+    notifyConnectionState('closed')
   }
 
   onMessage(event) {
@@ -61,20 +72,39 @@ function ensureDelegate() {
     return
   }
 
+  delegateInitialized = true
+
+  ajwsx.setBeforeRequest(async (request) => {
+    const prepare = requestPreparation
+    await waitForWsOpen()
+
+    // Сам вход не должен ждать восстановления авторизации.
+    if (request.type === 'user.signIn') {
+      return
+    }
+
+    if (prepare !== requestPreparation) {
+      const error = new Error('Раздел приложения изменился')
+      error.code = 'REQUEST_CANCELLED'
+      throw error
+    }
+
+    if (prepare) {
+      await prepare(request)
+    }
+  })
+
   wssConnection.setDelegate(new WsClientDelegate())
 
-  if (wssConnection.delegate && wssConnection.isAvailable) {
+  if (wssConnection.isAvailable) {
     wssConnection.delegate.onOpen()
-  } else if (wssConnection.delegate && wssConnection.isClosed) {
+  } else if (wssConnection.isClosed) {
     wssConnection.delegate.onClose()
   }
-
-  delegateInitialized = true
 }
 
 export async function wsQuery(type, data, timeout = DEFAULT_TIMEOUT) {
   ensureDelegate()
-  await waitForWsOpen()
 
   return new Promise((resolve, reject) => {
     ajwsx.queryWithTimeOut(type, data, timeout, (response) => {
@@ -105,5 +135,21 @@ export function subscribeWsEvent(type, callback) {
     if (!callbacks?.size) {
       eventListeners.delete(type)
     }
+  }
+}
+
+export function setWsRequestPreparation(handler) {
+  requestPreparation = handler
+  ensureDelegate()
+}
+
+export function subscribeWsConnection(callback) {
+  ensureDelegate()
+  connectionListeners.add(callback)
+
+  callback(wssConnection.isAvailable ? 'open' : 'closed')
+
+  return () => {
+    connectionListeners.delete(callback)
   }
 }

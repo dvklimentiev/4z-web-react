@@ -30,6 +30,25 @@ const WIDGET_DEFINITIONS = [
 
     defaultSettings: {},
   },
+
+  {
+    type: 'calendar',
+    titleKey: 'dashboard.widgets.calendar.title',
+    descriptionKey: 'dashboard.widgets.calendar.description',
+    defaultSize: '2x2',
+
+    defaultSettings: {
+      notesByDate: {},
+    },
+  },
+
+  {
+    type: 'maintenance-calendar',
+    titleKey: 'dashboard.widgets.maintenanceCalendar.title',
+    descriptionKey: 'dashboard.widgets.maintenanceCalendar.description',
+    defaultSize: '2x2',
+    defaultSettings: {},
+  },
 ]
 
 function copyDefinition(definition) {
