@@ -41,14 +41,22 @@ export default function DashboardPage() {
     [unitId, schemeNavigator, malfunctionNavigator],
   )
 
+  const { layout, replaceLayout, updateWidgetSettings } = useDashboardLayout(
+    userId,
+    unitId,
+  )
+
   const renderWidget = useCallback(
     (widget) => (
       <DashboardWidgetComposition
         widget={widget}
         presenterFactory={presenterFactory}
+        onSettingsChange={(settings) =>
+          updateWidgetSettings(widget.id, settings)
+        }
       />
     ),
-    [presenterFactory],
+    [presenterFactory, updateWidgetSettings],
   )
 
   const renderWidgetSettings = useCallback(
@@ -61,8 +69,6 @@ export default function DashboardPage() {
     ),
     [presenterFactory],
   )
-
-  const { layout, replaceLayout } = useDashboardLayout(userId, unitId)
 
   return (
     <section className="dashboard-page">

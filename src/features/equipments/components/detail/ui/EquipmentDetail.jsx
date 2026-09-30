@@ -3,7 +3,27 @@ import strokeBackIcon from '../../../../../assets/global/back.svg'
 import EquipmentDetailManager from '../model/EquipmentDetailManager'
 import EquipmentDetailPresenter from '../presenter/EquipmentDetailPresenter'
 import MalfunctionPanel from '../../../../malfunctions/components/panel/ui/MalfunctionPanel'
+import MaintenanceList from '../../../../maintenance/components/list/ui/MaintenanceList'
+import { CamerasPanel } from '../../../../cameras'
 import { useTranslation } from '../../../../../shared/lib/localization'
+import parametersWarningIcon from '../../../../../assets/equipments/pareametrsWarning.svg'
+import parametersNormalIcon from '../../../../../assets/equipments/parametrsNormal.svg'
+import parametersAlarmIcon from '../../../../../assets/equipments/ParametrsAlarm.svg'
+
+const PARAMETER_STATUSES = {
+  normal: {
+    icon: parametersNormalIcon,
+    label: 'Норма',
+  },
+  warning: {
+    icon: parametersWarningIcon,
+    label: 'Нет показания',
+  },
+  alarm: {
+    icon: parametersAlarmIcon,
+    label: 'Авария',
+  },
+}
 
 export default function EquipmentDetail({
   data,
@@ -50,9 +70,22 @@ export default function EquipmentDetail({
   const tabs = presenter.getTabs()
   const rows = presenter.getRows(state.activeTab)
 
+  const isCamerasTab = type === 'equipment' && state.activeTab === 'cameras'
+
   const isParametersTab = type === 'sensor' && state.activeTab === 'parameters'
   const isMalfunctionsTab =
     type === 'sensor' && state.activeTab === 'malfunctions'
+
+  const isMaintenanceTab =
+    type === 'sensor' && state.activeTab === 'maintenance'
+
+  if (isMaintenanceTab) {
+    console.log('[maintenance scope]', {
+      unitId,
+      sensorId: data.id,
+      equipmentId: data.equipmentId,
+    })
+  }
 
   return (
     <article className="equipment-detail">
@@ -87,13 +120,27 @@ export default function EquipmentDetail({
       </nav>
 
       <div key={state.activeTab} className="equipment-detail__content">
-        {isMalfunctionsTab ? (
+        {isCamerasTab ? (
+          <CamerasPanel
+            key={`${unitId}:${data.id}`}
+            equipmentId={data.id}
+            equipmentUid={data.uid}
+            unitId={unitId}
+          />
+        ) : isMalfunctionsTab ? (
           <MalfunctionPanel
             unitId={unitId}
             unitName={unitName}
             equipmentId={data.id}
             equipmentName={data.name}
             initialMalfunctionId={initialMalfunctionId}
+            isAdmin={isAdmin}
+          />
+        ) : isMaintenanceTab ? (
+          <MaintenanceList
+            key={`${unitId}:${data.id}:${data.equipmentId}`}
+            unitId={unitId}
+            parentId={data.equipmentId}
             isAdmin={isAdmin}
           />
         ) : isParametersTab ? (
@@ -117,12 +164,37 @@ export default function EquipmentDetail({
 function ParametersTab({ parameters, isLoading, error }) {
   const { t } = useTranslation()
 
+  const validParameters = Array.isArray(parameters)
+    ? parameters.filter((item) => item && typeof item === 'object')
+    : []
+
   function formatParameterValue(value) {
     if (value === null || value === undefined || value === '') {
       return '—'
     }
 
     return String(value)
+  }
+
+  function getParameterStatus(item) {
+    const value = item?.value ?? item?.currentValue
+    const rawStatus = String(item?.status ?? item?.state ?? '').toLowerCase()
+
+    if (['alarm', 'error', 'critical'].includes(rawStatus)) {
+      return PARAMETER_STATUSES.alarm
+    }
+
+    if (['warning', 'warn'].includes(rawStatus)) {
+      return PARAMETER_STATUSES.warning
+    }
+
+    if (rawStatus === 'normal') {
+      return PARAMETER_STATUSES.normal
+    }
+
+    return value === null || value === undefined || value === ''
+      ? PARAMETER_STATUSES.warning
+      : PARAMETER_STATUSES.normal
   }
 
   if (isLoading) {
@@ -141,7 +213,7 @@ function ParametersTab({ parameters, isLoading, error }) {
     )
   }
 
-  if (!parameters.length) {
+  if (!validParameters.length) {
     return (
       <p className="equipment-detail__placeholder">
         {t('equipment.detail.placeholders.parameters')}
@@ -150,27 +222,40 @@ function ParametersTab({ parameters, isLoading, error }) {
   }
 
   return (
-    <div className="equipment-parameters">
-      <div className="equipment-parameters__row equipment-parameters__header">
-        <span>{t('equipment.detail.overview.columns.id')}</span>
-        <span>{t('equipment.detail.overview.columns.parameter')}</span>
-        <span>{t('equipment.detail.overview.columns.property')}</span>
-        <span>{t('equipment.detail.overview.columns.type')}</span>
-        <span>{t('equipment.detail.overview.columns.unit')}</span>
-      </div>
+    <div className="equipment-parameters" role="list">
+      {validParameters.map((item, index) => {
+        const status = getParameterStatus(item)
+        const value = item.value ?? item.currentValue
 
-      {parameters.map((item, index) => (
-        <div
-          className="equipment-parameters__row"
-          key={item.parameterId ?? item.id ?? index}
-        >
-          <span>{formatParameterValue(item.parameterId ?? item.id)}</span>
-          <span>{formatParameterValue(item.parameter ?? item.name)}</span>
-          <span>{formatParameterValue(item.property)}</span>
-          <span>{formatParameterValue(item.type)}</span>
-          <span>{formatParameterValue(item.unit)}</span>
-        </div>
-      ))}
+        return (
+          <article
+            className="equipment-parameters__card"
+            key={item.parameterId ?? item.id ?? index}
+            role="listitem"
+          >
+            <div className="equipment-parameters__card-top">
+              <h3>
+                {formatParameterValue(
+                  item.parameter ?? item.name ?? item.property,
+                )}
+              </h3>
+
+              <img
+                className="equipment-parameters__status"
+                src={status.icon}
+                alt={status.label}
+                title={status.label}
+              />
+            </div>
+
+            <div className="equipment-parameters__card-bottom">
+              <strong className="equipment-parameters__value">
+                {formatParameterValue(value)}
+              </strong>
+            </div>
+          </article>
+        )
+      })}
     </div>
   )
 }

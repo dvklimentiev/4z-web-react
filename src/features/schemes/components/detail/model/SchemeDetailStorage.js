@@ -25,9 +25,12 @@ export default class SchemeDetailStorage {
       this.getState()?.schemes?.viewerBySchemeId?.[this.schemeKey] ?? {}
 
     const infoWidth = Number(settings.infoWidth)
+    const zoom = Number(settings.zoom)
 
     return {
       isInfoOpen: settings.isInfoOpen !== false,
+
+      zoom: Number.isFinite(zoom) && zoom >= 0.2 && zoom <= 2.2 ? zoom : 1,
 
       infoWidth:
         Number.isFinite(infoWidth) && infoWidth >= 260 ? infoWidth : 350,

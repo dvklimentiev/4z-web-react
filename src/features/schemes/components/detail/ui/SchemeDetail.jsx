@@ -22,6 +22,16 @@ export default function SchemeDetail({
     schemesManager,
   })
 
+  const zoom = state.zoom
+
+  function handleZoomChange(value) {
+    presenter.setZoom(value)
+  }
+
+  useEffect(() => {
+    viewerRef.current?.zoom(zoom)
+  }, [zoom, scheme.id, scheme.data, scheme.proxy])
+
   const commandErrorKeys = {
     commandNotAssigned: 'schemes.errors.commandNotAssigned',
     commandSend: 'schemes.errors.commandSend',
@@ -66,8 +76,10 @@ export default function SchemeDetail({
           onBack={onBack}
           onToggleInfo={() => presenter.toggleInfo()}
           onEdit={onEdit}
-          onZoomIn={() => viewerRef.current?.zoomIn()}
-          onZoomOut={() => viewerRef.current?.zoomOut()}
+          onZoomIn={() => handleZoomChange(zoom + 0.1)}
+          onZoomOut={() => handleZoomChange(zoom - 0.1)}
+          zoom={zoom}
+          onZoomChange={handleZoomChange}
         />
 
         <SchemeViewer

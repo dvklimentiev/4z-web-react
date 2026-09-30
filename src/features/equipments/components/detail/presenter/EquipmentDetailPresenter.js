@@ -15,6 +15,10 @@ const EQUIPMENT_TABS = [
     id: 'events',
     labelKey: 'equipment.detail.tabs.equipment.events',
   },
+  {
+    id: 'cameras',
+    labelKey: 'equipment.detail.tabs.equipment.cameras',
+  },
 ]
 
 const SENSOR_TABS = [
@@ -33,6 +37,10 @@ const SENSOR_TABS = [
   {
     id: 'events',
     labelKey: 'equipment.detail.tabs.sensor.events',
+  },
+  {
+    id: 'maintenance',
+    labelKey: 'equipment.detail.tabs.sensor.maintenance',
   },
   {
     id: 'malfunctions',

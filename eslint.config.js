@@ -8,7 +8,7 @@ export default defineConfig([
   {
     ignores: ['dist/**', 'src/legacy/**'],
   },
-  globalIgnores(['dist']),
+  globalIgnores(['dist', 'webrtc 3/**']),
   {
     files: ['**/*.{js,jsx}'],
     extends: [

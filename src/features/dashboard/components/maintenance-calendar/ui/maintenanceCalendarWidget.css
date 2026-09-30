@@ -1,0 +1,206 @@
+.maintenance-calendar-widget {
+  container-type: size;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.maintenance-calendar-widget__header {
+  flex: 0 0 auto;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--color-border-soft);
+}
+
+.maintenance-calendar-widget__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.maintenance-calendar-widget__content {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 12px;
+  overflow: auto;
+}
+
+.maintenance-calendar-widget__empty {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.maintenance-calendar-widget {
+  container-name: maintenance-calendar;
+}
+
+.maintenance-calendar-widget__full {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.maintenance-calendar-widget__full > section {
+  min-width: 0;
+}
+
+.maintenance-calendar-widget__picker {
+  display: flex;
+  justify-content: center;
+}
+
+.maintenance-calendar-widget__compact {
+  display: none;
+}
+
+.maintenance-calendar-widget__subtitle {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.maintenance-calendar-widget__notice {
+  margin: 0 0 10px;
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.maintenance-calendar-widget__list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.maintenance-calendar-widget__task {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 6px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.maintenance-calendar-widget__meta {
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.maintenance-calendar-widget__calendar.react-datepicker {
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-family: inherit;
+}
+
+.maintenance-calendar-widget__calendar .react-datepicker__header {
+  border-color: var(--color-border-soft);
+  background: var(--color-surface-hover);
+}
+
+.maintenance-calendar-widget__calendar .react-datepicker__current-month,
+.maintenance-calendar-widget__calendar .react-datepicker__day-name,
+.maintenance-calendar-widget__calendar .react-datepicker__day {
+  color: var(--color-text);
+}
+
+.maintenance-calendar-widget__calendar .react-datepicker__day:hover,
+.maintenance-calendar-widget__calendar
+  .react-datepicker__day--keyboard-selected {
+  background: var(--color-surface-hover);
+}
+
+.maintenance-calendar-widget__calendar .react-datepicker__day--outside-month {
+  color: var(--color-placeholder);
+}
+
+.maintenance-calendar-widget__calendar .react-datepicker__day--selected {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.maintenance-calendar-widget__marked-day {
+  position: relative;
+  font-weight: 700;
+}
+
+.maintenance-calendar-widget__marked-day::after {
+  position: absolute;
+  bottom: 2px;
+  left: calc(50% - 2px);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  content: '';
+}
+
+@container maintenance-calendar (width > 460px) and (height > 300px) {
+  .maintenance-calendar-widget__content {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .maintenance-calendar-widget__notice,
+  .maintenance-calendar-widget__subtitle {
+    flex-shrink: 0;
+  }
+
+  .maintenance-calendar-widget__full {
+    flex: 1 1 auto;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .maintenance-calendar-widget__full > section {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .maintenance-calendar-widget__list {
+    flex: 1 1 auto;
+    min-height: 0;
+    grid-auto-rows: max-content;
+    align-content: start;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior-y: contain;
+  }
+}
+
+@container maintenance-calendar (max-width: 460px) or (max-height: 300px) {
+  .maintenance-calendar-widget__full {
+    display: none;
+  }
+
+  .maintenance-calendar-widget__compact {
+    display: block;
+  }
+
+  .maintenance-calendar-widget__header {
+    padding: 10px 12px;
+  }
+
+  .maintenance-calendar-widget__title {
+    font-size: 14px;
+  }
+}

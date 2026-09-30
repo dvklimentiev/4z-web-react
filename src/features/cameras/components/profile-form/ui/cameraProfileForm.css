@@ -1,0 +1,105 @@
+.camera-profile-modal .ui-modal__dialog {
+  box-sizing: border-box;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+}
+
+.camera-profile-form {
+  display: grid;
+  gap: 20px;
+  text-align: left;
+  color: var(--color-text);
+}
+
+.camera-profile-form__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.camera-profile-form__fields {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.camera-profile-form__field {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.camera-profile-form input,
+.camera-profile-form textarea,
+.camera-profile-form select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.camera-profile-form textarea {
+  resize: vertical;
+}
+
+.camera-profile-form button {
+  padding: 10px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.camera-profile-form button[type='submit'] {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #fff;
+}
+
+.camera-profile-form button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.camera-profile-form input:focus-visible,
+.camera-profile-form textarea:focus-visible,
+.camera-profile-form select:focus-visible,
+.camera-profile-form button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.camera-profile-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.camera-profile-form__hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.camera-profile-form__error {
+  margin: 0;
+  color: var(--color-danger, #dc2626);
+}
+
+@media (max-width: 760px) {
+  .camera-profile-form__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

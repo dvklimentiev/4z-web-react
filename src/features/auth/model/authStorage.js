@@ -1,3 +1,5 @@
+import { clearConnectionAuthentication } from './authConnection'
+
 const AUTH_STORAGE_KEY = '4z-auth'
 const ACCOUNTS_STORAGE_KEY = '4z-accounts'
 const ADMIN_AUTH_STORAGE_KEY = '4z-admin-auth'
@@ -22,6 +24,7 @@ export function getAdminAuthData() {
 }
 
 export function clearAdminAuthData() {
+  clearConnectionAuthentication()
   localStorage.removeItem(ADMIN_AUTH_STORAGE_KEY)
 }
 
@@ -74,6 +77,7 @@ export function getAuthData() {
 }
 
 export function clearAuthData() {
+  clearConnectionAuthentication()
   localStorage.removeItem(AUTH_STORAGE_KEY)
 }
 

@@ -8,6 +8,8 @@ import {
   restoreDashboardLayout,
   saveDashboardLayout,
 } from '../storage/dashboardLayoutStorage'
+import DashboardLayout from '../data/DashboardLayout'
+import DashboardWidgetConfig from '../data/DashboardWidgetConfig'
 
 export default function useDashboardLayout(userId, unitId) {
   const systemState = useSyncExternalStore(
@@ -29,6 +31,36 @@ export default function useDashboardLayout(userId, unitId) {
     [userId],
   )
 
+  const updateWidgetSettings = useCallback(
+    (widgetId, settings) => {
+      const nextWidgets = layout.widgets.map((widget) => {
+        if (String(widget.id) !== String(widgetId)) {
+          return widget
+        }
+
+        return new DashboardWidgetConfig({
+          id: widget.id,
+          type: widget.type,
+          position: widget.position,
+          size: widget.size,
+          settings: {
+            ...widget.settings,
+            ...settings,
+          },
+        })
+      })
+
+      const nextLayout = new DashboardLayout({
+        id: layout.id,
+        unitId: layout.unitId,
+        widgets: nextWidgets,
+      })
+
+      return saveDashboardLayout(nextLayout, userId)
+    },
+    [layout, userId],
+  )
+
   const resetLayout = useCallback(() => {
     return resetDashboardLayout(userId, unitId)
   }, [userId, unitId])
@@ -36,6 +68,7 @@ export default function useDashboardLayout(userId, unitId) {
   return {
     layout,
     replaceLayout,
+    updateWidgetSettings,
     resetLayout,
   }
 }

@@ -1,8 +1,10 @@
 import { useMemo } from 'react'
 import {
+  CalendarWidget,
   DocumentationWidget,
   MalfunctionListWidget,
   SchemeListWidget,
+  MaintenanceCalendarWidget,
 } from '../../features/dashboard'
 
 function SchemeListWidgetComposition({ presenterFactory, settings }) {
@@ -26,6 +28,7 @@ function MalfunctionListWidgetComposition({ presenterFactory }) {
 export default function DashboardWidgetComposition({
   widget,
   presenterFactory,
+  onSettingsChange,
 }) {
   if (!widget) {
     return null
@@ -47,6 +50,17 @@ export default function DashboardWidgetComposition({
       return (
         <MalfunctionListWidgetComposition presenterFactory={presenterFactory} />
       )
+
+    case 'calendar':
+      return (
+        <CalendarWidget
+          settings={widget.settings}
+          onSettingsChange={onSettingsChange}
+        />
+      )
+
+    case 'maintenance-calendar':
+      return <MaintenanceCalendarWidget />
 
     default:
       return null

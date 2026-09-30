@@ -1,0 +1,131 @@
+.connection-notice {
+  --notice-accent: var(--color-primary);
+
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 1000;
+
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+
+  box-sizing: border-box;
+  width: 370px;
+  max-width: calc(100vw - 40px);
+  padding: 18px;
+
+  border: 1px solid var(--color-border-soft);
+  border-left: 3px solid var(--notice-accent);
+  border-radius: 16px;
+
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 12px 36px var(--color-shadow);
+
+  animation: connection-notice-enter 180ms ease-out;
+}
+
+.connection-notice[data-state='failed'] {
+  --notice-accent: var(--color-danger);
+}
+
+.connection-notice__icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--color-bg);
+  color: var(--notice-accent);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.connection-notice__spinner {
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--color-border);
+  border-top-color: var(--notice-accent);
+  border-radius: 50%;
+  animation: connection-notice-spin 800ms linear infinite;
+}
+
+.connection-notice__content {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.connection-notice__title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.connection-notice__description {
+  margin: 5px 0 0;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.connection-notice__retry {
+  margin-top: 12px;
+  padding: 8px 12px;
+  max-width: 100%;
+  border: 1px solid var(--color-primary);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.connection-notice__retry:hover {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.connection-notice__retry:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+@keyframes connection-notice-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes connection-notice-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 480px) {
+  .connection-notice {
+    right: 12px;
+    bottom: 12px;
+    max-width: calc(100vw - 24px);
+    padding: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .connection-notice,
+  .connection-notice__spinner {
+    animation: none;
+  }
+}
