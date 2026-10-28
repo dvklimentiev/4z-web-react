@@ -1,4 +1,13 @@
 import DatasetProxy from '../../../model/data/DatasetProxy'
+import { translate } from '../../../../../shared/lib/localization'
+
+function createParameterError(code) {
+  const error = new Error()
+
+  error.code = code
+
+  return error
+}
 
 function validateProxy(proxy) {
   if (!(proxy instanceof DatasetProxy)) {
@@ -10,16 +19,16 @@ function getParameterId(parameter) {
   const id = Number(parameter?.id)
 
   if (!Number.isFinite(id) || id <= 0) {
-    throw new Error('Выбран некорректный параметр.')
+    throw createParameterError('invalidParameter')
   }
 
   return id
 }
 
-function getParameterName(parameter, id) {
+function getParameterName(parameter, id, locale) {
   const name = typeof parameter?.name === 'string' ? parameter.name.trim() : ''
 
-  return name || `Параметр ${id}`
+  return name || translate(locale, 'archive.parameters.defaultName', { id })
 }
 
 function hasParameter(ids, parameterId, ignoredIndex = -1) {
@@ -57,13 +66,13 @@ export default class DatasetParametersModel {
     return [...excludedIds]
   }
 
-  insert(proxy, index, parameter) {
+  insert(proxy, index, parameter, locale) {
     validateProxy(proxy)
 
     const id = getParameterId(parameter)
 
     if (hasParameter(proxy.ids, id)) {
-      throw new Error('Этот параметр уже добавлен.')
+      throw createParameterError('parameterAlreadyAdded')
     }
 
     const { ids, names } = copyParameters(proxy)
@@ -75,7 +84,7 @@ export default class DatasetParametersModel {
 
     ids.splice(position, 0, id)
 
-    names.splice(position, 0, getParameterName(parameter, id))
+    names.splice(position, 0, getParameterName(parameter, id, locale))
 
     return {
       ids,
@@ -83,7 +92,7 @@ export default class DatasetParametersModel {
     }
   }
 
-  replace(proxy, index, parameter) {
+  replace(proxy, index, parameter, locale) {
     validateProxy(proxy)
 
     const position = Math.trunc(Number(index))
@@ -93,20 +102,20 @@ export default class DatasetParametersModel {
       position < 0 ||
       position >= proxy.ids.length
     ) {
-      throw new Error('Не удалось заменить параметр.')
+      throw createParameterError('parameterReplace')
     }
 
     const id = getParameterId(parameter)
 
     if (hasParameter(proxy.ids, id, position)) {
-      throw new Error('Этот параметр уже добавлен.')
+      throw createParameterError('parameterAlreadyAdded')
     }
 
     const { ids, names } = copyParameters(proxy)
 
     ids[position] = id
 
-    names[position] = getParameterName(parameter, id)
+    names[position] = getParameterName(parameter, id, locale)
 
     return {
       ids,
@@ -124,7 +133,7 @@ export default class DatasetParametersModel {
       position < 0 ||
       position >= proxy.ids.length
     ) {
-      throw new Error('Не удалось удалить параметр.')
+      throw createParameterError('parameterRemove')
     }
 
     const { ids, names } = copyParameters(proxy)

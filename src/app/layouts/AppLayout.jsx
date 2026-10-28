@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Outlet } from 'react-router-dom'
+import { Outlet, useNavigate } from 'react-router-dom'
 import ActivityBar from '../../widgets/activity-bar/ActivityBar'
 import NavigationDrawer from '../../widgets/navigation-drawer'
 import { navigationDrawerManager } from '../../widgets/navigation-drawer/model'
@@ -7,7 +7,8 @@ import MobileNotice from '../../shared/ui/mobile-notice/MobileNotice'
 import { ProfileModal } from '../../features/profile'
 import ApplicationSettingsModal from '../../features/settings/ui/ApplicationSettingsModal'
 import FeedbackCreateModal from '../../features/feedback/components/create-modal/ui/FeedbackCreateModal'
-import AboutModal from '../../features/about/ui/AboutModal'
+import { UpdateNoticeModal } from '../../features/update-notice'
+import { APP_RELEASE } from '../../shared/config/appRelease'
 import {
   getAuthData,
   getLocalAccounts,
@@ -19,14 +20,25 @@ import {
   getApplicationSettings,
   saveApplicationSettings,
 } from '../../features/settings/model/settingsStorage'
+import useAccessDirectories from '../../features/access/viewmodel/useAccessDirectories'
 
 export default function AppLayout() {
+  const navigate = useNavigate()
+  const directories = useAccessDirectories()
   const [activeModal, setActiveModal] = useState(null)
   const [authData, setAuthData] = useState(() => getAuthData())
-  const [isGreetingOpen, setIsGreetingOpen] = useState(() => {
+  const [startupModal, setStartupModal] = useState(() => {
     const settings = getApplicationSettings()
 
-    return !settings.togreet
+    if (!settings.togreet) {
+      return 'greeting'
+    }
+
+    if (settings.dismissedUpdateVersion !== APP_RELEASE.id) {
+      return 'updateNotice'
+    }
+
+    return null
   })
 
   function handleDrawerAction(action) {
@@ -52,6 +64,7 @@ export default function AppLayout() {
 
     saveAuthData(nextAuthData)
     setAuthData(nextAuthData)
+    Promise.allSettled([directories.reload('users')])
 
     const localAccount = getLocalAccounts().find(
       (account) => account.login === authData?.login,
@@ -88,14 +101,35 @@ export default function AppLayout() {
   }
 
   function handleGreetingClose(doNotShowAgain) {
+    const settings = getApplicationSettings()
+
+    const nextSettings = doNotShowAgain
+      ? saveApplicationSettings({
+          ...settings,
+          togreet: true,
+        })
+      : settings
+
+    const shouldShowUpdate =
+      nextSettings.dismissedUpdateVersion !== APP_RELEASE.id
+
+    setStartupModal(shouldShowUpdate ? 'updateNotice' : null)
+  }
+
+  function handleUpdateNoticeClose(doNotShowAgain) {
     if (doNotShowAgain) {
       saveApplicationSettings({
         ...getApplicationSettings(),
-        togreet: true,
+        dismissedUpdateVersion: APP_RELEASE.id,
       })
     }
 
-    setIsGreetingOpen(false)
+    setStartupModal(null)
+  }
+
+  function handleUpdateNoticeDetails(doNotShowAgain) {
+    handleUpdateNoticeClose(doNotShowAgain)
+    navigate('/about')
   }
 
   return (
@@ -133,14 +167,18 @@ export default function AppLayout() {
           onClose={() => setActiveModal(null)}
         />
       )}
+      {startupModal === 'greeting' && (
+        <GreetingModal onClose={handleGreetingClose} />
+      )}
 
-      {activeModal === 'about' && (
-        <AboutModal
-          unitId={authData?.unit?.id ?? authData?.unit ?? authData?.user?.unit}
-          onClose={() => setActiveModal(null)}
+      {startupModal === 'updateNotice' && (
+        <UpdateNoticeModal
+          version={APP_RELEASE.version}
+          changes={APP_RELEASE.changes}
+          onClose={handleUpdateNoticeClose}
+          onDetails={handleUpdateNoticeDetails}
         />
       )}
-      {isGreetingOpen && <GreetingModal onClose={handleGreetingClose} />}
     </div>
   )
 }

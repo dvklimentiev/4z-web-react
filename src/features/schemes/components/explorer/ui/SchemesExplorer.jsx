@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { ajwsx } from '../../../../../legacy/core/networkLayer/wss'
 import SchemesExplorerOverlays from './SchemesExplorerOverlays'
 import SchemesSidebar from '../../list/ui/SchemesSidebar'
@@ -7,14 +7,22 @@ import useSchemesExplorer from './useSchemesExplorer'
 import useSchemesSidebarResize from './useSchemesSidebarResize'
 import SchemeDetailContent from '../../detail/ui/SchemeDetailContent'
 import useSchemesHotkeys from './useSchemesHotkeys'
+import useSchemesPermissionsViewModel from '../../../viewmodel/useSchemesPermissionsViewModel'
 import './schemes.css'
 
 export default function SchemesExplorer({
   unitId,
   userId,
   initialSchemeId = null,
+  schemeWidget = null,
 }) {
   const pageRef = useRef(null)
+
+  const permissions = useSchemesPermissionsViewModel({
+    connector: ajwsx,
+    userId,
+    unitId,
+  })
 
   const { presenter, schemesManager, state } = useSchemesExplorer({
     connector: ajwsx,
@@ -22,6 +30,23 @@ export default function SchemesExplorer({
     userId,
     initialSchemeId,
   })
+
+  useLayoutEffect(() => {
+    return () => presenter.setPermissions()
+  }, [presenter])
+
+  useLayoutEffect(() => {
+    presenter.setPermissions({
+      canCreate: permissions.canCreate,
+      canUpdate: permissions.canUpdate,
+      canRemove: permissions.canRemove,
+    })
+  }, [
+    presenter,
+    permissions.canCreate,
+    permissions.canUpdate,
+    permissions.canRemove,
+  ])
 
   useSchemesSidebarResize({
     pageRef,
@@ -35,6 +60,7 @@ export default function SchemesExplorer({
     selectedId: state.selectedId,
     selectedScheme: state.selectedScheme,
     presenter,
+    permissions,
   })
 
   return (
@@ -62,6 +88,7 @@ export default function SchemesExplorer({
       />
 
       <SchemeDetailContent
+        canUpdate={permissions.canUpdate}
         scheme={state.selectedScheme}
         schemesManager={schemesManager}
         isLoading={state.isDetailLoading}
@@ -72,14 +99,19 @@ export default function SchemesExplorer({
       />
 
       <SchemeEditorContainer
-        scheme={state.editorScheme}
+        scheme={permissions.canUpdate ? state.editorScheme : null}
         unitId={unitId}
         onClose={() => presenter.closeEditor()}
         onSave={(model) => presenter.saveModel(model)}
         onProxyChange={(proxy) => presenter.updateEditorProxy(proxy)}
       />
 
-      <SchemesExplorerOverlays state={state} presenter={presenter} />
+      <SchemesExplorerOverlays
+        state={state}
+        presenter={presenter}
+        schemeWidget={schemeWidget}
+        permissions={permissions}
+      />
     </section>
   )
 }

@@ -1,29 +1,53 @@
 import { NavLink } from 'react-router-dom'
 import './activityBar.css'
+import { useTranslation } from '../../shared/lib/localization'
+import { toggleTheme } from '../../shared/lib/theme'
 
 const menuItems = [
-  { name: 'dashboard', title: 'Главная', to: '/' },
-  { name: 'schemes', title: 'Схемы', to: '/schemes' },
-  { name: 'equipments', title: 'Оборудование', to: '/equipments' },
-  { name: 'analytics', title: 'Аналитика', to: '/archive' },
-  // { name: 'settings', title: 'Настройки', to: '/settings' },
-  // { name: 'tariff', title: 'Тариф', to: '/tariff' },
-  // { name: 'favourites', title: 'Избранное', to: '/favourites' },
+  {
+    name: 'dashboard',
+    titleKey: 'navigation.main.dashboard',
+    to: '/',
+  },
+  {
+    name: 'schemes',
+    titleKey: 'navigation.main.schemes',
+    to: '/schemes',
+  },
+  {
+    name: 'equipments',
+    titleKey: 'navigation.main.equipment',
+    to: '/equipments',
+  },
+  {
+    name: 'analytics',
+    titleKey: 'navigation.main.analytics',
+    to: '/archive',
+  },
 ]
 
 export default function ActivityBar({ onToggleDrawer }) {
+  const { t } = useTranslation()
+
   return (
     <header className="main-header">
-      <button type="button" className="left-logo" onClick={onToggleDrawer}>
+      <button
+        type="button"
+        className="left-logo"
+        onClick={onToggleDrawer}
+        title={t('navigation.actions.openMenu')}
+        aria-label={t('navigation.actions.openMenu')}
+      >
         <span />
       </button>
 
       <nav>
         <ul className="menu">
           {menuItems.map((item) => (
-            <li key={item.name} className="menu__item" title={item.title}>
+            <li key={item.name} className="menu__item" title={t(item.titleKey)}>
               <NavLink
                 to={item.to}
+                aria-label={t(item.titleKey)}
                 className={({ isActive }) =>
                   isActive ? 'menu__link menu__link--active' : 'menu__link'
                 }
@@ -41,21 +65,12 @@ export default function ActivityBar({ onToggleDrawer }) {
           type="button"
           className="theme-toggle"
           onClick={toggleTheme}
-          title="Theme"
+          title={t('navigation.actions.toggleTheme')}
+          aria-label={t('navigation.actions.toggleTheme')}
         >
           ◐
         </button>
       </div>
     </header>
   )
-}
-
-function toggleTheme() {
-  const root = document.documentElement
-  const currentTheme =
-    root.dataset.theme || localStorage.getItem('theme') || 'light'
-  const nextTheme = currentTheme === 'light' ? 'dark' : 'light'
-
-  root.dataset.theme = nextTheme
-  localStorage.setItem('theme', nextTheme)
 }

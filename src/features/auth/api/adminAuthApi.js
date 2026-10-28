@@ -1,7 +1,19 @@
 import { wsQuery } from '../../../shared/api/wsClient'
+import { wssConnection } from '../../../legacy/core/networkLayer/wss/index.js'
+import {
+  clearConnectionAuthentication,
+  markConnectionAuthenticated,
+} from '../model/authConnection'
+
+function createAuthError(code) {
+  const error = new Error()
+  error.code = code
+  return error
+}
 
 export async function loginAdmin({ login, password }) {
   const authLogin = login.trim()
+  clearConnectionAuthentication()
 
   const response = await wsQuery('user.signIn', {
     login: authLogin,
@@ -9,13 +21,13 @@ export async function loginAdmin({ login, password }) {
   })
 
   if (!response || response.error) {
-    throw new Error(getAuthErrorMessage(response?.error?.code))
+    throw createAuthError(getAuthErrorCode(response?.error?.code))
   }
 
   const authData = response.responseData
 
   if (!authData || authData.code !== 200 || !authData.user) {
-    throw new Error('Неверный логин или пароль')
+    throw createAuthError('invalidCredentials')
   }
 
   const roles = Array.isArray(authData.user.roles)
@@ -28,23 +40,24 @@ export async function loginAdmin({ login, password }) {
   const canEnterAdmin = roles.includes('admin') || roles.includes('super')
 
   if (!canEnterAdmin) {
-    throw new Error('У пользователя нет прав администратора')
+    throw createAuthError('adminAccessDenied')
   }
 
+  markConnectionAuthenticated(wssConnection.socket, 'admin', authLogin)
   return authData
 }
 
-function getAuthErrorMessage(code) {
+function getAuthErrorCode(code) {
   switch (code) {
     case 203:
-      return 'Пользователь уже авторизован'
+      return 'alreadyAuthorized'
     case 404:
-      return 'Неверный логин или пароль'
+      return 'invalidCredentials'
     case 413:
-      return 'Превышено число попыток'
+      return 'tooManyAttempts'
     case 501:
-      return 'Достигнуто максимальное число операторов'
+      return 'operatorLimitReached'
     default:
-      return 'Ошибка авторизации'
+      return 'authorization'
   }
 }

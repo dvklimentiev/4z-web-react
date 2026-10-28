@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import DashboardPresenterFactory from '../app/composition/DashboardPresenterFactory'
 import DashboardWidgetComposition from '../app/composition/DashboardWidgetComposition'
 import ReactRouterSchemeNavigator from '../app/navigation/ReactRouterSchemeNavigator'
+import ReactRouterMalfunctionNavigator from '../app/navigation/ReactRouterMalfunctionNavigator'
 import DashboardWidgetSettingsComposition from '../app/composition/DashboardWidgetSettingsComposition'
 import { ajwsx } from '../legacy/core/networkLayer/wss'
 import {
@@ -24,14 +25,25 @@ export default function DashboardPage() {
     [navigate],
   )
 
+  const malfunctionNavigator = useMemo(
+    () => new ReactRouterMalfunctionNavigator(navigate),
+    [navigate],
+  )
+
   const presenterFactory = useMemo(
     () =>
       new DashboardPresenterFactory({
         connector: ajwsx,
         unitId,
         schemeNavigator,
+        malfunctionNavigator,
       }),
-    [unitId, schemeNavigator],
+    [unitId, schemeNavigator, malfunctionNavigator],
+  )
+
+  const { layout, replaceLayout, updateWidgetSettings } = useDashboardLayout(
+    userId,
+    unitId,
   )
 
   const renderWidget = useCallback(
@@ -39,9 +51,12 @@ export default function DashboardPage() {
       <DashboardWidgetComposition
         widget={widget}
         presenterFactory={presenterFactory}
+        onSettingsChange={(settings) =>
+          updateWidgetSettings(widget.id, settings)
+        }
       />
     ),
-    [presenterFactory],
+    [presenterFactory, updateWidgetSettings],
   )
 
   const renderWidgetSettings = useCallback(
@@ -54,8 +69,6 @@ export default function DashboardPage() {
     ),
     [presenterFactory],
   )
-
-  const { layout, replaceLayout } = useDashboardLayout(userId, unitId)
 
   return (
     <section className="dashboard-page">

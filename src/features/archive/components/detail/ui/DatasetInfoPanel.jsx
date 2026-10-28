@@ -1,11 +1,12 @@
 import { useEffect, useRef } from 'react'
 import 'Legacy/prototypeExtensions.js'
 import UIArchiveSettings from 'UI/archive/ArchiveSettings/index.js'
-import Preferences from 'Lib/preferences/index.js'
-import archiveParentIcon from '../../../../../assets/img/svg/arhive-parent.png'
-import archiveChildIcon from '../../../../../assets/img/svg/archive-child.png'
+import { useTranslation } from '../../../../../shared/lib/localization'
+import archiveParentIcon from '../../../../../assets/archive/tree-root.png'
+import archiveChildIcon from '../../../../../assets/archive/tree-item.png'
 
 export default function DatasetInfoPanel({ dataset, onUpdate, onResizeStart }) {
+  const { locale } = useTranslation()
   const hostRef = useRef(null)
   const panelRef = useRef(null)
   const onUpdateRef = useRef(onUpdate)
@@ -16,8 +17,6 @@ export default function DatasetInfoPanel({ dataset, onUpdate, onResizeStart }) {
 
   useEffect(() => {
     const host = hostRef.current
-
-    Preferences.G_LOC = 'ru'
 
     const panel = new UIArchiveSettings()
 
@@ -34,7 +33,7 @@ export default function DatasetInfoPanel({ dataset, onUpdate, onResizeStart }) {
       host.replaceChildren()
       panelRef.current = null
     }
-  }, [])
+  }, [locale])
 
   useEffect(() => {
     panelRef.current?.setData(dataset)

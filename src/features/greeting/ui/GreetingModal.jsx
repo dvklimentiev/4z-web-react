@@ -1,9 +1,12 @@
 import { useState } from 'react'
-import backIcon from '../../../assets/img/svg/stroke-back.svg'
+import backIcon from '../../../assets/global/back.svg'
 import './greeting.css'
-import helloListIcon from '../../../assets/img/svg/hello-ul.svg'
+import helloListIcon from '../../../assets/greeting/list-marker.svg'
+import welcomeImage from '../../../assets/greeting/welcome.svg'
+import { useTranslation } from '../../../shared/lib/localization'
 
 export default function GreetingModal({ onClose }) {
+  const { t } = useTranslation()
   const [doNotShowAgain, setDoNotShowAgain] = useState(false)
 
   function handleClose() {
@@ -18,49 +21,43 @@ export default function GreetingModal({ onClose }) {
             type="button"
             className="greeting-modal__back"
             onClick={handleClose}
-            aria-label="Закрыть приветствие"
+            aria-label={t('greeting.close')}
+            title={t('greeting.close')}
           >
             <img src={backIcon} alt="" />
           </button>
 
-          <span>Приветствуем Вас!</span>
+          <span>{t('greeting.welcome')}</span>
         </header>
 
         <div className="greeting-modal__body">
           <div className="greeting-modal__image-wrap">
-            <img
-              src="/img/general/welcome.svg"
-              alt=""
-              className="greeting-modal__image"
-            />
+            <img src={welcomeImage} alt="" className="greeting-modal__image" />
           </div>
 
           <div className="greeting-modal__content">
-            <h1>4Z Диспетчер</h1>
+            <h1>{t('product.name')}</h1>
 
-            <h2>Умное управление энергетическими объектами</h2>
+            <h2>{t('greeting.tagline')}</h2>
 
-            <p>
-              Программно-аппаратный комплекс с SCADA-системой для мониторинга,
-              автоматизации и диспетчеризации — в едином пространстве.
-            </p>
+            <p>{t('greeting.description')}</p>
 
             <ul>
               <li>
                 <img src={helloListIcon} alt="" />
-                <span>Дистанционное управление и мониторинг</span>
+                <span>{t('greeting.features.remoteControl')}</span>
               </li>
               <li>
                 <img src={helloListIcon} alt="" />
-                <span>Автоматическое переключение и защита</span>
+                <span>{t('greeting.features.automaticProtection')}</span>
               </li>
               <li>
                 <img src={helloListIcon} alt="" />
-                <span>Предиктивная аналитика и диагностика</span>
+                <span>{t('greeting.features.predictiveAnalytics')}</span>
               </li>
               <li>
                 <img src={helloListIcon} alt="" />
-                <span>Автоматизация трудоемких процессов</span>
+                <span>{t('greeting.features.processAutomation')}</span>
               </li>
             </ul>
           </div>
@@ -73,7 +70,7 @@ export default function GreetingModal({ onClose }) {
               checked={doNotShowAgain}
               onChange={(event) => setDoNotShowAgain(event.target.checked)}
             />
-            <span>Больше не показывать</span>
+            <span>{t('greeting.doNotShowAgain')}</span>
           </label>
 
           <button
@@ -81,7 +78,7 @@ export default function GreetingModal({ onClose }) {
             className="greeting-modal__start"
             onClick={handleClose}
           >
-            Начать
+            {t('greeting.start')}
           </button>
         </footer>
       </section>

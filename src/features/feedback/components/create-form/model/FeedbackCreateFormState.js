@@ -9,7 +9,7 @@ export default class FeedbackCreateFormState {
     }
     this.isLoading = true
     this.isSending = false
-    this.error = ''
+    this.error = null
 
     Object.seal(this)
   }

@@ -12,11 +12,7 @@ function query(connector, type, data, options = {}) {
       }
 
       if (!response || response.error) {
-        reject(
-          new Error(
-            response?.error?.message || 'Не удалось выполнить запрос схем',
-          ),
-        )
+        reject(new Error(response?.error?.message || ''))
         return
       }
 

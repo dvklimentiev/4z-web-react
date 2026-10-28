@@ -7,6 +7,8 @@ import {
   View,
 } from '@react-pdf/renderer'
 
+import { translate } from '../../../../../shared/lib/localization'
+
 import robotoRegular from '../../../../../assets/fonts/roboto/Roboto-Regular.ttf'
 import robotoBold from '../../../../../assets/fonts/roboto/Roboto-Bold.ttf'
 
@@ -38,6 +40,10 @@ const REPORT_COLORS = {
   surface: '#ffffff',
   mutedSurface: '#fafafa',
   tableHeader: '#eeeeee',
+
+  warningText: '#7a5200',
+  warningBorder: '#e1b84b',
+  warningSurface: '#fff8dc',
 }
 
 const styles = StyleSheet.create({
@@ -162,6 +168,18 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
 
+  warning: {
+    marginTop: 8,
+    padding: 8,
+
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: REPORT_COLORS.warningBorder,
+
+    color: REPORT_COLORS.warningText,
+    backgroundColor: REPORT_COLORS.warningSurface,
+  },
+
   footer: {
     position: 'absolute',
     right: 28,
@@ -184,11 +202,11 @@ function MetadataRow({ label, value, isLast = false }) {
   )
 }
 
-function ReportTableHeader({ parameters }) {
+function ReportTableHeader({ parameters, t }) {
   return (
     <View style={[styles.tableRow, styles.tableHeader]} wrap={false}>
       <Text style={[styles.tableCell, styles.tableHeaderCell, styles.timeCell]}>
-        Время
+        {t('archive.report.labels.time')}
       </Text>
 
       {parameters.map((parameter) => (
@@ -203,10 +221,10 @@ function ReportTableHeader({ parameters }) {
   )
 }
 
-function ReportTable({ parameters, rows }) {
+function ReportTable({ parameters, rows, t }) {
   return (
     <View style={styles.table}>
-      <ReportTableHeader parameters={parameters} />
+      <ReportTableHeader parameters={parameters} t={t} />
 
       {rows.map((row, rowIndex) => (
         <View
@@ -230,7 +248,8 @@ function ReportTable({ parameters, rows }) {
   )
 }
 
-export default function DatasetPDFDocument({ report }) {
+export default function DatasetPDFDocument({ report, locale }) {
+  const t = (key, parameters) => translate(locale, key, parameters)
   const parameterNames = report.parameters
     .map((parameter) => parameter.name)
     .join(', ')
@@ -241,33 +260,64 @@ export default function DatasetPDFDocument({ report }) {
         <Text style={styles.title}>{report.title}</Text>
 
         <View style={styles.metadata}>
-          <MetadataRow label="Набор данных" value={report.dataset.name} />
-
-          <MetadataRow label="Описание" value={report.dataset.description} />
-
-          <MetadataRow label="Начало периода" value={report.period.start} />
-
-          <MetadataRow label="Конец периода" value={report.period.finish} />
-
-          <MetadataRow label="Уровень" value={report.settings.level} />
-
-          <MetadataRow label="Агрегация" value={report.settings.aggregate} />
-
-          <MetadataRow label="Частота" value={report.settings.frequency} />
-
           <MetadataRow
-            label="Страница данных"
-            value={String(report.settings.page)}
+            label={t('archive.report.labels.dataset')}
+            value={report.dataset.name}
           />
 
           <MetadataRow
-            label="Дата формирования"
+            label={t('archive.report.labels.description')}
+            value={report.dataset.description}
+          />
+
+          <MetadataRow
+            label={t('archive.report.labels.periodStart')}
+            value={report.period.start}
+          />
+
+          <MetadataRow
+            label={t('archive.report.labels.periodEnd')}
+            value={report.period.finish}
+          />
+
+          <MetadataRow
+            label={t('archive.report.labels.level')}
+            value={report.settings.level}
+          />
+
+          <MetadataRow
+            label={t('archive.report.labels.aggregation')}
+            value={report.settings.aggregate}
+          />
+
+          <MetadataRow
+            label={t('archive.report.labels.frequency')}
+            value={report.settings.frequency}
+          />
+
+          <MetadataRow
+            label={t('archive.report.labels.rowCount')}
+            value={String(report.summary?.rowCount ?? report.rows.length)}
+          />
+
+          <MetadataRow
+            label={t('archive.report.labels.generatedAt')}
             value={report.generatedAt}
             isLast
           />
         </View>
 
-        <Text style={styles.sectionTitle}>Выбранные параметры</Text>
+        {report.summary?.wasTruncated && (
+          <Text style={styles.warning}>
+            {t('archive.report.warnings.truncated', {
+              count: report.summary.rowCount,
+            })}
+          </Text>
+        )}
+
+        <Text style={styles.sectionTitle}>
+          {t('archive.report.sections.parameters')}
+        </Text>
 
         {report.parameters.length ? (
           <View style={styles.parameters}>
@@ -275,24 +325,30 @@ export default function DatasetPDFDocument({ report }) {
           </View>
         ) : (
           <Text style={styles.empty}>
-            Параметры для формирования отчёта не выбраны.
+            {t('archive.report.empty.noParameters')}
           </Text>
         )}
 
         {!!report.parameters.length && (
           <>
-            <Text style={styles.sectionTitle}>Значения</Text>
+            <Text style={styles.sectionTitle}>
+              {t('archive.report.sections.values')}
+            </Text>
 
             {report.hasData ? (
-              <ReportTable parameters={report.parameters} rows={report.rows} />
+              <ReportTable
+                parameters={report.parameters}
+                rows={report.rows}
+                t={t}
+              />
             ) : (
               <>
                 <View style={styles.table}>
-                  <ReportTableHeader parameters={report.parameters} />
+                  <ReportTableHeader parameters={report.parameters} t={t} />
                 </View>
 
                 <Text style={styles.empty}>
-                  За выбранный период данные отсутствуют.
+                  {t('archive.report.empty.noData')}
                 </Text>
               </>
             )}
@@ -303,7 +359,10 @@ export default function DatasetPDFDocument({ report }) {
           style={styles.footer}
           fixed
           render={({ pageNumber, totalPages }) =>
-            `Страница ${pageNumber} из ${totalPages}`
+            t('archive.report.footer.page', {
+              pageNumber,
+              totalPages,
+            })
           }
         />
       </Page>

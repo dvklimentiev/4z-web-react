@@ -22,7 +22,12 @@ export default class CompanyProfileJSONDecoder {
   static parse(data) {
     const profile = new CompanyProfile()
 
-    profile.id = numberOrNull(data?.id ?? data?.wuid)
+    const id =
+      typeof data === 'number' || typeof data === 'string'
+        ? data
+        : data?.id ?? data?.wuid
+
+    profile.id = numberOrNull(id)
 
     profile.name = textOrEmpty(data?.name)
 

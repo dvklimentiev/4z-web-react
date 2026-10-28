@@ -4,8 +4,10 @@ import FeedbacksManager from '../../../model/manager'
 import FeedbackRemoteAPI from '../../../model/remoteAPI'
 import FeedbackListManager from '../model/FeedbackListManager'
 import FeedbackListPresenter from '../presenter/FeedbackListPresenter'
+import { useTranslation } from '../../../../../shared/lib/localization'
 
 export default function useFeedbackList({ user, isActive, refreshKey }) {
+  const { locale } = useTranslation()
   const manager = useMemo(() => new FeedbackListManager(), [])
 
   const feedbacksManager = useMemo(
@@ -45,8 +47,8 @@ export default function useFeedbackList({ user, isActive, refreshKey }) {
   }, [presenter, isActive, refreshKey, userId])
 
   const items = useMemo(
-    () => presenter.createViewModels(state.feedbacks),
-    [presenter, state.feedbacks],
+    () => presenter.createViewModels(state.feedbacks, locale),
+    [presenter, state.feedbacks, locale],
   )
 
   return {

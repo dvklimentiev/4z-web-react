@@ -1,0 +1,56 @@
+.malfunction-panel {
+  width: 100%;
+}
+
+.malfunction-panel__toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 16px;
+  gap: 10px;
+}
+
+.malfunction-panel__create {
+  padding: 10px 18px;
+  border: 1px solid var(--color-primary);
+  border-radius: 10px;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.malfunction-panel__create:hover {
+  background: var(--color-primary-hover);
+}
+
+.malfunction-panel__create--type {
+  background: var(--color-surface);
+  color: var(--color-primary);
+}
+
+.malfunction-panel__create--type:hover {
+  background: var(--color-surface-hover);
+}
+
+.malfunction-panel__view {
+  animation: malfunctionViewIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes malfunctionViewIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .malfunction-panel__view {
+    animation: none;
+  }
+}

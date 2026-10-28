@@ -1,4 +1,5 @@
 import DocumentationWidgetState from './DocumentationWidgetState'
+import { createErrorState } from '../../../../../shared/lib/errorState'
 
 export default class DocumentationWidgetManager {
   constructor() {
@@ -33,14 +34,13 @@ export default class DocumentationWidgetManager {
 
   setLinks(links) {
     this.state.links = Array.isArray(links) ? links : []
-    this.state.error = ''
+    this.state.error = null
     this.commit()
   }
 
-  setError(error) {
+  setError(error, fallbackCode = 'initialize') {
     this.state.links = []
-    this.state.error =
-      error instanceof Error ? error.message : String(error || '')
+    this.state.error = createErrorState(error, fallbackCode)
     this.commit()
   }
 }

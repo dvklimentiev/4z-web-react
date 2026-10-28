@@ -1,7 +1,8 @@
-import eyeIcon from '../../../../../assets/img/svg/eye.svg'
-import eyeClosedIcon from '../../../../../assets/img/svg/eye-closed.svg'
+import eyeIcon from '../../../../../assets/global/eye.svg'
+import eyeClosedIcon from '../../../../../assets/global/eye-closed.svg'
 import usePasswordForm from './usePasswordForm'
 import './passwordForm.css'
+import { useTranslation } from '../../../../../shared/lib/localization'
 
 export default function PasswordForm({
   profileManager,
@@ -9,12 +10,21 @@ export default function PasswordForm({
   onSuccess,
   onResult,
 }) {
+  const { t } = useTranslation()
   const { state, presenter } = usePasswordForm({
     profileManager,
     userId,
     onSuccess,
     onResult,
   })
+
+  const passwordVisibilityLabel = state.isPasswordShown
+    ? t('profile.password.actions.hide')
+    : t('profile.password.actions.show')
+
+  const repeatedPasswordVisibilityLabel = state.isRepeatedPasswordShown
+    ? t('profile.password.actions.hide')
+    : t('profile.password.actions.show')
 
   function handleSubmit(event) {
     event.preventDefault()
@@ -24,7 +34,9 @@ export default function PasswordForm({
   return (
     <form className="password-form" onSubmit={handleSubmit}>
       <label className="password-form__field">
-        <span className="password-form__label">Новый пароль</span>
+        <span className="password-form__label">
+          {t('profile.password.fields.newPassword')}
+        </span>
 
         <span className="password-form__control">
           <input
@@ -38,11 +50,9 @@ export default function PasswordForm({
           <button
             type="button"
             className="password-form__visibility"
-            aria-label={
-              state.isPasswordShown ? 'Скрыть пароль' : 'Показать пароль'
-            }
+            aria-label={passwordVisibilityLabel}
+            title={passwordVisibilityLabel}
             aria-pressed={state.isPasswordShown}
-            title={state.isPasswordShown ? 'Скрыть пароль' : 'Показать пароль'}
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => presenter.togglePasswordVisibility()}
           >
@@ -57,7 +67,9 @@ export default function PasswordForm({
       </label>
 
       <label className="password-form__field">
-        <span className="password-form__label">Повторите пароль</span>
+        <span className="password-form__label">
+          {t('profile.password.fields.repeatPassword')}
+        </span>
 
         <span className="password-form__control">
           <input
@@ -73,17 +85,9 @@ export default function PasswordForm({
           <button
             type="button"
             className="password-form__visibility"
-            aria-label={
-              state.isRepeatedPasswordShown
-                ? 'Скрыть пароль'
-                : 'Показать пароль'
-            }
+            aria-label={repeatedPasswordVisibilityLabel}
+            title={repeatedPasswordVisibilityLabel}
             aria-pressed={state.isRepeatedPasswordShown}
-            title={
-              state.isRepeatedPasswordShown
-                ? 'Скрыть пароль'
-                : 'Показать пароль'
-            }
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => presenter.toggleRepeatedPasswordVisibility()}
           >
@@ -102,7 +106,9 @@ export default function PasswordForm({
         className="password-form__submit"
         disabled={state.isSaving}
       >
-        {state.isSaving ? 'Сохранение...' : 'Сохранить пароль'}
+        {state.isSaving
+          ? t('common.status.saving')
+          : t('profile.password.actions.save')}
       </button>
     </form>
   )

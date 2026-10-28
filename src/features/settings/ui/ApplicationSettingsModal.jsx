@@ -6,39 +6,33 @@ import {
 } from '../model/settingsStorage'
 import './settings.css'
 import { formatHotkey } from '../../../shared/lib/hotkeys'
+import { APP_RELEASE } from '../../../shared/config/appRelease'
+import { useTranslation } from '../../../shared/lib/localization'
 
-const switches = [
-  ['currentinterrupt', 'Закрывать текущий диалог, если посетитель ушел'],
-  ['dialogclear', 'Удалять диалоги посетителей, покинувших сайт'],
-  ['visitorclear', 'Удалять посетителей, покинувших сайт'],
-  ['togreet', 'Не показывать окно приветствия'],
-  ['noticesound', 'Включить звуковые уведомления'],
-  ['messagesound', 'Звук входящего сообщения'],
-  ['notice', 'Включить системные уведомления'],
-  ['noticeaccept', 'Другой оператор принял диалог'],
-]
+const switches = [['togreet', 'settings.switches.hideGreeting']]
 
 const schemeHotkeys = [
-  ['hotKeySchemeCreate', 'Новая схема'],
-  ['hotKeySchemeEdit', 'Редактор схем'],
-  ['hotKeySchemePrev', 'Предыдущая схема'],
-  ['hotKeySchemeNext', 'Следующая схема'],
-  ['hotKeySchemeRename', 'Переименовать схему'],
-  ['hotKeySchemeRemove', 'Удалить схему'],
+  ['hotKeySchemeCreate', 'settings.hotkeys.scheme.create'],
+  ['hotKeySchemeEdit', 'settings.hotkeys.scheme.edit'],
+  ['hotKeySchemePrev', 'settings.hotkeys.scheme.previous'],
+  ['hotKeySchemeNext', 'settings.hotkeys.scheme.next'],
+  ['hotKeySchemeRename', 'settings.hotkeys.scheme.rename'],
+  ['hotKeySchemeRemove', 'settings.hotkeys.scheme.remove'],
 ]
 
 const datasetHotkeys = [
-  ['hotKeyDatasetCreate', 'Новый dataset'],
-  ['hotKeyDatasetEdit', 'Редактор dataset'],
-  ['hotKeyDatasetPrev', 'Предыдущий dataset'],
-  ['hotKeyDatasetNext', 'Следующий dataset'],
-  ['hotKeyDatasetRename', 'Переименовать dataset'],
-  ['hotKeyDatasetRemove', 'Удалить dataset'],
+  ['hotKeyDatasetCreate', 'settings.hotkeys.dataset.create'],
+  ['hotKeyDatasetEdit', 'settings.hotkeys.dataset.edit'],
+  ['hotKeyDatasetPrev', 'settings.hotkeys.dataset.previous'],
+  ['hotKeyDatasetNext', 'settings.hotkeys.dataset.next'],
+  ['hotKeyDatasetRename', 'settings.hotkeys.dataset.rename'],
+  ['hotKeyDatasetRemove', 'settings.hotkeys.dataset.remove'],
 ]
 
 export default function ApplicationSettingsModal({ onClose }) {
+  const { t } = useTranslation()
   const [settings, setSettings] = useState(getApplicationSettings)
-  const [status, setStatus] = useState('')
+  const [isSaved, setIsSaved] = useState(false)
 
   function handleHotkeyChange(name, event) {
     event.preventDefault()
@@ -66,39 +60,40 @@ export default function ApplicationSettingsModal({ onClose }) {
     })
 
     setSettings(nextSettings)
-    setStatus('Сохранено')
+    setIsSaved(true)
 
-    window.setTimeout(() => setStatus(''), 1200)
+    window.setTimeout(() => setIsSaved(false), 1200)
   }
 
   return (
     <Modal
       isOpen
-      title="Настройки приложения"
+      title={t('settings.applicationTitle')}
       size="lg"
       onClose={onClose}
       showDefaultAction={false}
     >
       <div className="application-settings">
         <fieldset>
-          <legend>Общие</legend>
+          <legend>{t('settings.sections.general')}</legend>
 
           <label className="application-settings__select">
-            Язык
+            {t('language.label')}
+
             <select
               value={settings.language}
               onChange={(event) =>
                 updateSetting('language', event.target.value)
               }
             >
-              <option value="auto">Системный</option>
-              <option value="ru">Русский</option>
-              <option value="en">Английский</option>
+              <option value="auto">{t('language.auto')}</option>
+              <option value="ru">{t('language.ru')}</option>
+              <option value="en">{t('language.en')}</option>
             </select>
           </label>
 
           <label className="application-settings__select">
-            Часовой пояс
+            {t('settings.timezone')}
             <select
               value={settings.timezone}
               onChange={(event) =>
@@ -119,39 +114,45 @@ export default function ApplicationSettingsModal({ onClose }) {
             </select>
           </label>
 
-          {switches.slice(0, 4).map(([name, label]) => (
+          {switches.map(([name, labelKey]) => (
             <label className="application-settings__switch" key={name}>
               <input
                 type="checkbox"
                 checked={Boolean(settings[name])}
                 onChange={(event) => updateSetting(name, event.target.checked)}
               />
-              <span>{label}</span>
+
+              <span>{t(labelKey)}</span>
             </label>
           ))}
-        </fieldset>
 
-        <fieldset>
-          <legend>Звуки и уведомления</legend>
+          <label className="application-settings__switch">
+            <input
+              type="checkbox"
+              checked={settings.dismissedUpdateVersion === APP_RELEASE.id}
+              onChange={(event) =>
+                updateSetting(
+                  'dismissedUpdateVersion',
+                  event.target.checked ? APP_RELEASE.id : null,
+                )
+              }
+            />
 
-          {switches.slice(4).map(([name, label]) => (
-            <label className="application-settings__switch" key={name}>
-              <input
-                type="checkbox"
-                checked={Boolean(settings[name])}
-                onChange={(event) => updateSetting(name, event.target.checked)}
-              />
-              <span>{label}</span>
-            </label>
-          ))}
+            <span>
+              {t('settings.hideUpdateNotice', {
+                version: APP_RELEASE.version,
+              })}
+            </span>
+          </label>
         </fieldset>
 
         <fieldset className="application-settings__fieldset">
-          <legend>Горячие клавиши: Схемы</legend>
+          <legend>{t('settings.sections.schemeHotkeys')}</legend>
 
-          {schemeHotkeys.map(([name, label]) => (
+          {schemeHotkeys.map(([name, labelKey]) => (
             <label className="application-settings__hotkey" key={name}>
-              <span>{label}</span>
+              <span>{t(labelKey)}</span>
+
               <input
                 value={formatHotkey(settings[name])}
                 readOnly
@@ -162,11 +163,11 @@ export default function ApplicationSettingsModal({ onClose }) {
         </fieldset>
 
         <fieldset className="application-settings__fieldset">
-          <legend>Горячие клавиши: Аналитика / datasets</legend>
-
-          {datasetHotkeys.map(([name, label]) => (
+          <legend>{t('settings.sections.datasetHotkeys')}</legend>
+          {datasetHotkeys.map(([name, labelKey]) => (
             <label className="application-settings__hotkey" key={name}>
-              <span>{label}</span>
+              <span>{t(labelKey)}</span>
+
               <input
                 value={formatHotkey(settings[name])}
                 readOnly
@@ -176,11 +177,15 @@ export default function ApplicationSettingsModal({ onClose }) {
           ))}
         </fieldset>
 
-        {status && <p className="application-settings__status">{status}</p>}
+        {isSaved && (
+          <p className="application-settings__status">
+            {t('common.status.saved')}
+          </p>
+        )}
 
         <div className="application-settings__actions">
           <button type="button" onClick={onClose}>
-            Закрыть
+            {t('common.actions.close')}
           </button>
         </div>
       </div>

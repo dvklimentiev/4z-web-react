@@ -1,4 +1,5 @@
 import DatasetProfileFormState from './DatasetProfileFormState'
+import { createErrorState } from '../../../../../shared/lib/errorState'
 
 export default class DatasetProfileFormManager {
   constructor(initialData = {}) {
@@ -41,7 +42,7 @@ export default class DatasetProfileFormManager {
   setName(name) {
     this.update({
       name: typeof name === 'string' ? name : '',
-      error: '',
+      error: null,
     })
   }
 
@@ -58,35 +59,30 @@ export default class DatasetProfileFormManager {
     })
   }
 
-  setError(error) {
+  setError(error, fallbackCode = 'save') {
     this.update({
-      error: typeof error === 'string' ? error : '',
+      error: createErrorState(error, fallbackCode),
     })
   }
 
   startSaving() {
     this.update({
       isSaving: true,
-      error: '',
+      error: null,
     })
   }
 
   finishSaving() {
     this.update({
       isSaving: false,
-      error: '',
+      error: null,
     })
   }
 
-  failSaving(error) {
-    const message =
-      error instanceof Error
-        ? error.message
-        : String(error || 'Не удалось сохранить набор данных.')
-
+  failSaving(error, fallbackCode = 'save') {
     this.update({
       isSaving: false,
-      error: message,
+      error: createErrorState(error, fallbackCode),
     })
   }
 }

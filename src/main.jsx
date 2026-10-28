@@ -4,17 +4,22 @@ import { RouterProvider } from 'react-router-dom'
 import { router } from './app/router'
 import './index.css'
 import { migrateSystemState } from './shared/lib/systemState'
+import ApplicationLocalizationProvider from './app/providers/ApplicationLocalizationProvider'
+import { applyTheme } from './shared/lib/theme'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
-migrateSystemState()
+const queryClient = new QueryClient()
 
-const savedTheme = localStorage.getItem('theme')
+const initialSystemState = migrateSystemState()
 
-if (savedTheme) {
-  document.documentElement.dataset.theme = savedTheme
-}
+applyTheme(initialSystemState.layout.theme)
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <RouterProvider router={router} />
+    <QueryClientProvider client={queryClient}>
+      <ApplicationLocalizationProvider>
+        <RouterProvider router={router} />
+      </ApplicationLocalizationProvider>
+    </QueryClientProvider>
   </StrictMode>,
 )

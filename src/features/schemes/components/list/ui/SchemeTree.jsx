@@ -1,8 +1,9 @@
 import { useMemo } from 'react'
 import SchemeTreeModel from '../model/SchemeTreeModel'
-import strokeBackIcon from '../../../../../assets/img/svg/stroke-back.svg'
-import equipmentSchemesTreeIcon from '../../../../../assets/img/svg/equipmentSchemes-icon-tree.png'
-import schemesTreeIcon from '../../../../../assets/img/svg/schemes-icon-tree.png'
+import strokeBackIcon from '../../../../../assets/global/back.svg'
+import equipmentSchemesTreeIcon from '../../../../../assets/schemes/tree-root.png'
+import schemesTreeIcon from '../../../../../assets/schemes/tree-item.png'
+import { useTranslation } from '../../../../../shared/lib/localization'
 
 export default function SchemeTree({
   items,
@@ -13,6 +14,7 @@ export default function SchemeTree({
   onSelect,
   onContextMenu,
 }) {
+  const { t } = useTranslation()
   const normalizedSearch = String(search || '').trim()
 
   const nodes = useMemo(() => {
@@ -27,6 +29,7 @@ export default function SchemeTree({
     return treeNodes.map((node) => (
       <SchemeTreeItem
         key={node.item.id}
+        t={t}
         item={node.item}
         children={renderNodes(node.children)}
         selectedId={selectedId}
@@ -42,13 +45,14 @@ export default function SchemeTree({
   const tree = renderNodes(nodes)
 
   if (!tree.length) {
-    return <p className="scheme-tree__empty">Ничего не найдено</p>
+    return <p className="scheme-tree__empty">{t('schemes.sidebar.empty')}</p>
   }
 
   return <ul className="scheme-tree">{tree}</ul>
 }
 
 function SchemeTreeItem({
+  t,
   item,
   children,
   selectedId,
@@ -73,7 +77,11 @@ function SchemeTreeItem({
             className="scheme-tree__toggle"
             type="button"
             onClick={() => onToggle(item.id)}
-            aria-label={shouldShowChildren ? 'Свернуть' : 'Развернуть'}
+            aria-label={
+              shouldShowChildren
+                ? t('schemes.sidebar.collapse')
+                : t('schemes.sidebar.expand')
+            }
             aria-expanded={shouldShowChildren}
           >
             <img
@@ -111,7 +119,7 @@ function SchemeTreeItem({
           </span>
 
           <span>
-            <strong>{item.name || 'Без названия'}</strong>
+            <strong>{item.name || t('schemes.sidebar.untitled')}</strong>
           </span>
         </button>
       </div>

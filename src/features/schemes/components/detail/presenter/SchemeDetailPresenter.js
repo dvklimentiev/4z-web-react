@@ -36,6 +36,24 @@ export default class SchemeDetailPresenter {
     this.storage = storage
   }
 
+  setZoom(value) {
+    const number = Number(value)
+
+    if (!Number.isFinite(number)) {
+      return
+    }
+
+    const zoom = Math.max(0.2, Math.min(2.2, Math.round(number * 100) / 100))
+
+    this.manager.update({ zoom })
+
+    try {
+      this.storage?.updateSettings({ zoom })
+    } catch {
+      // Ошибка сохранения не должна мешать масштабированию.
+    }
+  }
+
   toggleInfo() {
     const isInfoOpen = this.manager.toggleInfo()
 
@@ -119,7 +137,7 @@ export default class SchemeDetailPresenter {
     const command = nodeProxy?.outgoing.find((item) => item.type === event.type)
 
     if (!command) {
-      this.manager.setCommandError('Команда не назначена')
+      this.manager.setCommandError(null, 'commandNotAssigned')
 
       return null
     }
@@ -130,7 +148,7 @@ export default class SchemeDetailPresenter {
         value: command.value,
       })
     } catch (error) {
-      this.manager.setCommandError(error)
+      this.manager.setCommandError(error, 'commandSend')
 
       return null
     }

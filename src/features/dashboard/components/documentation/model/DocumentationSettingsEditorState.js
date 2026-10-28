@@ -14,7 +14,7 @@ export default class DocumentationSettingsEditorState {
 
     this.customTitle = ''
     this.customUrl = ''
-    this.error = ''
+    this.error = null
 
     Object.seal(this)
   }

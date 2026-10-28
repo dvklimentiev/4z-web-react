@@ -7,17 +7,26 @@ import {
 const LIST_TTL = 60 * 1000
 const DETAIL_TTL = 24 * 60 * 60 * 1000
 
+function createAdminOrganizationsError(code, message = '') {
+  const error = new Error(message)
+  error.code = code
+  return error
+}
+
 function toArray(data) {
   if (Array.isArray(data)) return data
   if (data && typeof data === 'object') return Object.values(data)
   return []
 }
 
-async function request(type, data) {
+async function request(type, data, fallbackCode = 'action') {
   const response = await wsQuery(type, data)
 
   if (!response || response.error) {
-    throw new Error(response?.error?.message || 'Не удалось выполнить действие')
+    throw createAdminOrganizationsError(
+      fallbackCode,
+      response?.error?.message || '',
+    )
   }
 
   return response
@@ -44,9 +53,7 @@ export async function findAdminOrganizations(filter = {}) {
   }
 
   if (!response || response.error) {
-    throw new Error(
-      response?.error?.message || 'Не удалось загрузить организации',
-    )
+    throw createAdminOrganizationsError('load', response?.error?.message || '')
   }
 
   return toArray(response.responseData)
@@ -60,7 +67,7 @@ export async function getAdminOrganization(id) {
   const response = await cachedApiCall(
     'admin.organizations.get',
     requestData,
-    () => request('units.get', requestData),
+    () => request('units.get', requestData, 'detailLoad'),
     DETAIL_TTL,
   )
 
@@ -68,10 +75,14 @@ export async function getAdminOrganization(id) {
 }
 
 export async function updateAdminOrganization(id, attr) {
-  const response = await request('units.update', {
-    id: Number(id),
-    attr,
-  })
+  const response = await request(
+    'units.update',
+    {
+      id: Number(id),
+      attr,
+    },
+    'save',
+  )
 
   clearCacheNamespace('admin.organizations.find')
   clearCacheNamespace('admin.organizations.get')

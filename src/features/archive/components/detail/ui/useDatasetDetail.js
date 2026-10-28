@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useSyncExternalStore } from 'react'
 import DatasetDetailFactory from '../model/DatasetDetailFactory'
+import { useTranslation } from '../../../../../shared/lib/localization'
 
 export default function useDatasetDetail({
   dataset,
   archiveManager,
   onDatasetChange = null,
 }) {
+  const { locale } = useTranslation()
   const detail = useMemo(
     () =>
       DatasetDetailFactory.create({
@@ -21,6 +23,10 @@ export default function useDatasetDetail({
 
     () => detail.manager.getState(),
   )
+
+  useEffect(() => {
+    detail.presenter.setLocale(locale)
+  }, [detail.presenter, locale])
 
   useEffect(() => {
     detail.presenter.initialize()

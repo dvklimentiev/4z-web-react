@@ -1,10 +1,6 @@
 import { SchemesFilter } from '../../../../schemes'
 import SchemeListSettings from '../model/data/SchemeListSettings'
 
-function getErrorMessage(error) {
-  return error instanceof Error ? error.message : 'Не удалось загрузить схемы'
-}
-
 export default class SchemeListWidgetPresenter {
   constructor({ manager, schemesManager, schemeNavigator, settings, unitId }) {
     if (
@@ -66,7 +62,8 @@ export default class SchemeListWidgetPresenter {
       const unitId = Number(this.unitId)
 
       if (!Number.isFinite(unitId) || unitId <= 0) {
-        throw new Error('Не указано подразделение для загрузки схем')
+        this.manager.failLoading(null, 'unitRequired')
+        return []
       }
 
       const filter = new SchemesFilter({
@@ -90,7 +87,7 @@ export default class SchemeListWidgetPresenter {
         return []
       }
 
-      this.manager.failLoading(getErrorMessage(error))
+      this.manager.failLoading(error, 'load')
 
       return []
     }

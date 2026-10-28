@@ -32,7 +32,7 @@ export default class CompanyProfileFormState {
 
     this.isLoading = true
     this.isSaving = false
-    this.error = ''
+    this.error = null
 
     Object.seal(this)
   }

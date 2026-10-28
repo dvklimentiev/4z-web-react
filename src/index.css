@@ -43,7 +43,7 @@
   --color-border-soft: #f0f0f0;
 
   --color-primary: #0884ff;
-  --color-primary-hover: #0884ff;
+  --color-primary-hover: #0872dc;
 
   --color-on-primary: #ffffff;
 
@@ -61,7 +61,15 @@
   --color-shadow: #00000040;
   --color-strong-shadow: #00000073;
 
-  --logo-main: url('/img/general/logo.png');
+  --color-chart-1: #1683e8;
+  --color-chart-2: #ed8a19;
+  --color-chart-3: #32a468;
+  --color-chart-4: #9363d5;
+  --color-chart-5: #dd5478;
+  --color-chart-6: #169fa5;
+  --color-chart-grid: #c4d0df;
+
+  --logo-main: url('./assets/global/logo.png');
 }
 
 [data-theme='dark'] {
@@ -79,7 +87,7 @@
   --color-border-soft: #292d63;
 
   --color-primary: #0985ff;
-  --color-primary-hover: #0985ff;
+  --color-primary-hover: #0875df;
 
   --color-on-primary: #ffffff;
 
@@ -97,7 +105,15 @@
   --color-shadow: #00000040;
   --color-strong-shadow: #00000073;
 
-  --logo-main: url('/img/general/logo.png');
+  --color-chart-1: #65b5ff;
+  --color-chart-2: #ffb45c;
+  --color-chart-3: #6bd69a;
+  --color-chart-4: #bf9aff;
+  --color-chart-5: #ff8eaf;
+  --color-chart-6: #60d4dc;
+  --color-chart-grid: #505880;
+
+  --logo-main: url('./assets/global/logo.png');
 }
 
 html,

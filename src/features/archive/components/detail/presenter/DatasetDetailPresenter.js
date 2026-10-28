@@ -1,7 +1,3 @@
-function getErrorMessage(error, fallback) {
-  return error instanceof Error ? error.message : fallback
-}
-
 const MIN_INFO_WIDTH = 260
 const MAX_INFO_WIDTH = 600
 const MAX_INFO_RATIO = 0.4
@@ -14,6 +10,7 @@ export default class DatasetDetailPresenter {
     manager,
     archiveManager,
     exporter,
+    exportModel,
     filterModel,
     parametersModel,
     storage = null,
@@ -29,7 +26,10 @@ export default class DatasetDetailPresenter {
       typeof manager.startExport !== 'function' ||
       typeof manager.finishExport !== 'function' ||
       typeof manager.failExport !== 'function' ||
-      typeof manager.clearExportError !== 'function'
+      typeof manager.clearExportError !== 'function' ||
+      typeof manager.openReportSettings !== 'function' ||
+      typeof manager.closeReportSettings !== 'function' ||
+      typeof manager.setReportSettings !== 'function'
     ) {
       throw new Error('Invalid dataset detail manager.')
     }
@@ -45,6 +45,10 @@ export default class DatasetDetailPresenter {
 
     if (!exporter || typeof exporter.export !== 'function') {
       throw new Error('Invalid dataset exporter.')
+    }
+
+    if (!exportModel || typeof exportModel.load !== 'function') {
+      throw new Error('Invalid dataset report export model.')
     }
 
     if (
@@ -70,12 +74,15 @@ export default class DatasetDetailPresenter {
     this.manager = manager
     this.archiveManager = archiveManager
     this.exporter = exporter
+    this.exportModel = exportModel
     this.storage = storage
     this.filterModel = filterModel
     this.parametersModel = parametersModel
 
     this.onDatasetChange =
       typeof onDatasetChange === 'function' ? onDatasetChange : null
+
+    this.locale = null
 
     this.isInitialized = false
     this.valuesRequestId = 0
@@ -89,6 +96,10 @@ export default class DatasetDetailPresenter {
     this.isInitialized = true
 
     await this.loadValues()
+  }
+
+  setLocale(locale) {
+    this.locale = locale
   }
 
   changeProxyField(field, value) {
@@ -157,9 +168,7 @@ export default class DatasetDetailPresenter {
         return []
       }
 
-      this.manager.failValuesLoading(
-        getErrorMessage(error, 'Не удалось загрузить значения аналитики.'),
-      )
+      this.manager.failValuesLoading(error, 'valuesLoad')
 
       return []
     }
@@ -199,9 +208,7 @@ export default class DatasetDetailPresenter {
         return null
       }
 
-      this.manager.failValuesLoading(
-        getErrorMessage(error, 'Не удалось применить настройки аналитики.'),
-      )
+      this.manager.failValuesLoading(error, 'settingsApply')
 
       return null
     }
@@ -244,9 +251,7 @@ export default class DatasetDetailPresenter {
         return null
       }
 
-      this.manager.failValuesLoading(
-        getErrorMessage(error, 'Не удалось сохранить параметры аналитики.'),
-      )
+      this.manager.failValuesLoading(error, 'parametersSave')
 
       return null
     }
@@ -273,13 +278,23 @@ export default class DatasetDetailPresenter {
 
   insertParameter(index, parameter) {
     return this.applyParameterChange(() =>
-      this.parametersModel.insert(this.manager.getProxy(), index, parameter),
+      this.parametersModel.insert(
+        this.manager.getProxy(),
+        index,
+        parameter,
+        this.locale,
+      ),
     )
   }
 
   replaceParameter(index, parameter) {
     return this.applyParameterChange(() =>
-      this.parametersModel.replace(this.manager.getProxy(), index, parameter),
+      this.parametersModel.replace(
+        this.manager.getProxy(),
+        index,
+        parameter,
+        this.locale,
+      ),
     )
   }
 
@@ -371,6 +386,18 @@ export default class DatasetDetailPresenter {
     this.manager.setTableWidth(tableWidth)
   }
 
+  openReportSettings() {
+    this.manager.openReportSettings()
+  }
+
+  closeReportSettings() {
+    this.manager.closeReportSettings()
+  }
+
+  saveReportSettings(settings) {
+    return this.manager.setReportSettings(settings)
+  }
+
   async exportValues() {
     const state = this.manager.getState()
 
@@ -378,28 +405,40 @@ export default class DatasetDetailPresenter {
       return false
     }
 
+    if (!state.reportSettings) {
+      this.manager.failExport(null, 'settingsRequired')
+
+      return false
+    }
+
     this.manager.startExport()
 
     try {
-      const rows = await this.archiveManager.getValues(state.proxy)
+      const { proxy, rows, wasTruncated } = await this.exportModel.load(
+        state.proxy,
+        state.reportSettings,
+      )
 
       const exported = await this.exporter.export({
+        locale: this.locale,
         dataset: state.dataset,
-        proxy: state.proxy,
+        proxy,
         rows,
+        settings: state.reportSettings,
+        wasTruncated,
       })
 
       if (!exported) {
-        throw new Error('Не удалось сформировать PDF-отчёт.')
+        this.manager.failExport(null, 'build')
+
+        return false
       }
 
       this.manager.finishExport()
 
       return true
     } catch (error) {
-      this.manager.failExport(
-        getErrorMessage(error, 'Не удалось сформировать PDF-отчёт.'),
-      )
+      this.manager.failExport(error, 'build')
 
       return false
     }

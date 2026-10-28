@@ -1,47 +1,55 @@
 const EQUIPMENT_TABS = [
   {
     id: 'overview',
-    label: 'Обзор',
+    labelKey: 'equipment.detail.tabs.equipment.overview',
   },
   {
     id: 'options',
-    label: 'Свойства',
+    labelKey: 'equipment.detail.tabs.equipment.options',
   },
   {
     id: 'certificates',
-    label: 'Сертификаты',
+    labelKey: 'equipment.detail.tabs.equipment.certificates',
   },
   {
     id: 'events',
-    label: 'События',
+    labelKey: 'equipment.detail.tabs.equipment.events',
   },
   {
-    id: 'permissions',
-    label: 'Разрешения',
+    id: 'cameras',
+    labelKey: 'equipment.detail.tabs.equipment.cameras',
   },
 ]
 
 const SENSOR_TABS = [
   {
     id: 'overview',
-    label: 'Основное',
+    labelKey: 'equipment.detail.tabs.sensor.overview',
   },
   {
     id: 'options',
-    label: 'Дополнительно',
+    labelKey: 'equipment.detail.tabs.sensor.options',
   },
   {
     id: 'parameters',
-    label: 'Параметры',
+    labelKey: 'equipment.detail.tabs.sensor.parameters',
   },
   {
     id: 'events',
-    label: 'События',
+    labelKey: 'equipment.detail.tabs.sensor.events',
+  },
+  {
+    id: 'maintenance',
+    labelKey: 'equipment.detail.tabs.sensor.maintenance',
+  },
+  {
+    id: 'malfunctions',
+    labelKey: 'equipment.detail.tabs.sensor.malfunctions',
   },
 ]
 
 export default class EquipmentDetailPresenter {
-  constructor({ manager, type, data }) {
+  constructor({ manager, equipmentsManager, type, data }) {
     if (!['equipment', 'sensor'].includes(type)) {
       throw new Error('Invalid equipment detail type.')
     }
@@ -51,6 +59,7 @@ export default class EquipmentDetailPresenter {
     }
 
     this.manager = manager
+    this.equipmentsManager = equipmentsManager
     this.type = type
     this.data = data
   }
@@ -67,36 +76,42 @@ export default class EquipmentDetailPresenter {
     }
 
     this.manager.setActiveTab(tabId)
+
+    if (this.type !== 'sensor' || tabId !== 'parameters') {
+      return
+    }
+
+    const state = this.manager.getState()
+
+    if (state.areParametersLoaded || state.isParametersLoading) {
+      return
+    }
+
+    void this.loadParameters()
   }
 
-  formatValue(value) {
-    if (value === null || value === undefined || value === '') {
-      return '—'
+  async loadParameters() {
+    if (
+      !this.equipmentsManager ||
+      typeof this.equipmentsManager.getSensorParameters !== 'function'
+    ) {
+      this.manager.setParametersError(
+        new Error('Sensor parameters loader is not available.'),
+      )
+      return
     }
 
-    if (typeof value === 'boolean') {
-      return value ? 'Да' : 'Нет'
+    this.manager.beginParametersLoading()
+
+    try {
+      const parameters = await this.equipmentsManager.getSensorParameters(
+        this.data.id,
+      )
+
+      this.manager.setParameters(parameters)
+    } catch (error) {
+      this.manager.setParametersError(error)
     }
-
-    return String(value)
-  }
-
-  formatDate(value) {
-    if (!value) {
-      return '—'
-    }
-
-    const date = new Date(value)
-
-    if (Number.isNaN(date.getTime())) {
-      return String(value)
-    }
-
-    return new Intl.DateTimeFormat('ru-RU', {
-      year: 'numeric',
-      month: 'numeric',
-      day: 'numeric',
-    }).format(date)
   }
 
   getRows(tabId) {
@@ -111,24 +126,26 @@ export default class EquipmentDetailPresenter {
     if (tabId === 'overview') {
       return [
         {
-          label: 'ID',
-          value: this.formatValue(this.data.id),
+          labelKey: 'equipment.detail.fields.id',
+          value: this.data.uid,
         },
         {
-          label: 'Серийный номер',
-          value: this.formatValue(this.data.uid),
+          labelKey: 'equipment.detail.fields.serialNumber',
+          value: this.data.uid,
         },
         {
-          label: 'Модель',
-          value: this.formatValue(this.data.modelName),
+          labelKey: 'equipment.detail.fields.model',
+          value: this.data.modelName,
         },
         {
-          label: 'Дата производства',
-          value: this.formatDate(this.data.dateMade),
+          labelKey: 'equipment.detail.fields.manufactureDate',
+          value: this.data.dateMade,
+          format: 'date',
         },
         {
-          label: 'Дата продажи',
-          value: this.formatDate(this.data.dateDistributed),
+          labelKey: 'equipment.detail.fields.saleDate',
+          value: this.data.dateDistributed,
+          format: 'date',
         },
       ]
     }
@@ -136,32 +153,32 @@ export default class EquipmentDetailPresenter {
     if (tabId === 'options') {
       return [
         {
-          label: 'Название',
-          value: this.formatValue(this.data.name),
+          labelKey: 'equipment.detail.fields.name',
+          value: this.data.name,
         },
         {
-          label: 'Организация',
-          value: this.formatValue(this.data.unitName),
+          labelKey: 'equipment.detail.fields.organization',
+          value: this.data.unitName,
         },
         {
-          label: 'Тип модели',
-          value: this.formatValue(this.data.kind),
+          labelKey: 'equipment.detail.fields.modelType',
+          value: this.data.kind,
         },
         {
-          label: 'Переносное',
-          value: this.formatValue(this.data.isPortable),
+          labelKey: 'equipment.detail.fields.portable',
+          value: this.data.isPortable,
         },
         {
-          label: 'Описание',
-          value: this.formatValue(this.data.description),
+          labelKey: 'equipment.detail.fields.description',
+          value: this.data.description,
         },
         {
-          label: 'Расположение',
-          value: this.formatValue(this.data.location),
+          labelKey: 'equipment.detail.fields.location',
+          value: this.data.location,
         },
         {
-          label: 'Документация',
-          value: this.formatValue(this.data.docs),
+          labelKey: 'equipment.detail.fields.documentation',
+          value: this.data.docs,
         },
       ]
     }
@@ -173,28 +190,29 @@ export default class EquipmentDetailPresenter {
     if (tabId === 'overview') {
       return [
         {
-          label: 'ID',
-          value: this.formatValue(this.data.id),
+          labelKey: 'equipment.detail.fields.id',
+          value: this.data.id,
         },
         {
-          label: 'Номер',
-          value: this.formatValue(this.data.number),
+          labelKey: 'equipment.detail.fields.number',
+          value: this.data.number,
         },
         {
-          label: 'MAC-адрес',
-          value: this.formatValue(this.data.address),
+          labelKey: 'equipment.detail.fields.macAddress',
+          value: this.data.address,
         },
         {
-          label: 'Производитель',
-          value: this.formatValue(this.data.manufacturer),
+          labelKey: 'equipment.detail.fields.manufacturer',
+          value: this.data.manufacturer,
         },
         {
-          label: 'Версия ПО',
-          value: this.formatValue(this.data.firmware),
+          labelKey: 'equipment.detail.fields.firmwareVersion',
+          value: this.data.firmware,
         },
         {
-          label: 'Дата производства',
-          value: this.formatDate(this.data.dateMade),
+          labelKey: 'equipment.detail.fields.manufactureDate',
+          value: this.data.dateMade,
+          format: 'date',
         },
       ]
     }
@@ -202,20 +220,20 @@ export default class EquipmentDetailPresenter {
     if (tabId === 'options') {
       return [
         {
-          label: 'Название',
-          value: this.formatValue(this.data.name),
+          labelKey: 'equipment.detail.fields.name',
+          value: this.data.name,
         },
         {
-          label: 'Оборудование',
-          value: this.formatValue(this.data.equipmentId),
+          labelKey: 'equipment.detail.fields.equipment',
+          value: this.data.equipmentId,
         },
         {
-          label: 'UIN',
-          value: this.formatValue(this.data.uin),
+          labelKey: 'equipment.detail.fields.uin',
+          value: this.data.uin,
         },
         {
-          label: 'Ошибки',
-          value: this.formatValue(this.data.errors),
+          labelKey: 'equipment.detail.fields.errors',
+          value: this.data.errors,
         },
       ]
     }
@@ -224,13 +242,13 @@ export default class EquipmentDetailPresenter {
   }
 
   getPlaceholder(tabId) {
-    const messages = {
-      parameters: 'Параметры отсутствуют',
-      certificates: 'Сертификаты отсутствуют',
-      events: 'События отсутствуют',
-      permissions: 'Управление разрешениями пока не поддерживается',
+    const keys = {
+      parameters: 'equipment.detail.placeholders.parameters',
+      certificates: 'equipment.detail.placeholders.certificates',
+      events: 'equipment.detail.placeholders.events',
+      malfunctions: 'equipment.detail.placeholders.malfunctions',
     }
 
-    return messages[tabId] || 'Данные отсутствуют'
+    return keys[tabId] || 'equipment.detail.placeholders.default'
   }
 }

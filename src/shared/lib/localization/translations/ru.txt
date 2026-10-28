@@ -1,0 +1,1410 @@
+export default {
+  product: {
+    name: '4Z-Диспетчер',
+  },
+
+  mobileNotice: {
+    message: 'Мобильная версия «4Z-Диспетчер» находится в разработке',
+  },
+
+  common: {
+    actions: {
+      close: 'Закрыть',
+      save: 'Сохранить',
+      confirm: 'ОК',
+      add: 'Добавить',
+      cancel: 'Отмена',
+      configure: 'Настроить',
+      retry: 'Повторить',
+    },
+
+    status: {
+      saved: 'Сохранено',
+      loading: 'Загрузка',
+      saving: 'Сохранение...',
+    },
+
+    boolean: {
+      yes: 'Да',
+      no: 'Нет',
+    },
+  },
+
+  language: {
+    label: 'Язык',
+    auto: 'Системный',
+    ru: 'Русский',
+    en: 'Английский',
+  },
+
+  schemes: {
+    sidebar: {
+      searchPlaceholder: 'Поиск',
+      empty: 'Ничего не найдено',
+      collapse: 'Свернуть',
+      expand: 'Развернуть',
+      untitled: 'Без названия',
+    },
+    contextMenu: {
+      create: 'Новая схема',
+      edit: 'Редактировать',
+      rename: 'Переименовать',
+      remove: 'Удалить',
+    },
+    profileForm: {
+      editTitle: 'Редактирование схемы',
+      createTitle: 'Новая схема',
+      createInTitle: 'Новая схема в «{{name}}»',
+
+      fields: {
+        name: 'Название',
+        description: 'Описание',
+      },
+      errors: {
+        nameRequired: 'Введите название схемы',
+        save: 'Не удалось сохранить схему',
+      },
+    },
+
+    emptyState: {
+      selectFromList: 'Выберите схему из списка',
+    },
+
+    editor: {
+      back: 'Назад',
+      title: 'Редактор схем: {{name}}',
+      windows: {
+        parameterPicker: 'Выбор параметра',
+        dataSource: 'Источник данных',
+        exportModel: 'Экспорт модели данных',
+      },
+    },
+
+    errors: {
+      listLoad: 'Не удалось загрузить схемы',
+      unitRequired: 'Не указано подразделение для загрузки схем',
+      detailLoad: 'Не удалось загрузить схему',
+      schemeRequired: 'Схема не выбрана',
+      update: 'Не удалось изменить схему',
+      create: 'Не удалось создать схему',
+      editorSchemeRequired: 'Редактируемая схема не выбрана',
+      save: 'Не удалось сохранить схему',
+      remove: 'Не удалось удалить схему',
+      commandNotAssigned: 'Команда не назначена',
+      commandSend: 'Не удалось отправить команду',
+    },
+
+    confirmations: {
+      removeWithChildren:
+        'Удалить схему «{{name}}» и все её дочерние элементы?',
+    },
+  },
+
+  equipment: {
+    sidebar: {
+      searchPlaceholder: 'Поиск',
+      empty: 'Ничего не найдено',
+      collapse: 'Свернуть',
+      expand: 'Развернуть',
+      untitled: 'Без названия',
+    },
+
+    emptyState: {
+      selectFromList: 'Выберите оборудование из списка',
+    },
+
+    detail: {
+      back: 'Назад',
+
+      tabs: {
+        equipment: {
+          overview: 'Обзор',
+          options: 'Свойства',
+          certificates: 'Сертификаты',
+          events: 'События',
+        },
+
+        sensor: {
+          overview: 'Основное',
+          options: 'Дополнительно',
+          parameters: 'Параметры',
+          events: 'События',
+        },
+      },
+
+      placeholders: {
+        parameters: 'Параметры отсутствуют',
+        certificates: 'Сертификаты отсутствуют',
+        events: 'События отсутствуют',
+        default: 'Данные отсутствуют',
+      },
+      fields: {
+        id: 'ID',
+        serialNumber: 'Серийный номер',
+        model: 'Модель',
+        manufactureDate: 'Дата производства',
+        saleDate: 'Дата продажи',
+        name: 'Название',
+        organization: 'Организация',
+        modelType: 'Тип модели',
+        portable: 'Переносное',
+        description: 'Описание',
+        location: 'Расположение',
+        documentation: 'Документация',
+        number: 'Номер',
+        macAddress: 'MAC-адрес',
+        manufacturer: 'Производитель',
+        firmwareVersion: 'Версия ПО',
+        equipment: 'Оборудование',
+        uin: 'UIN',
+        errors: 'Ошибки',
+      },
+
+      certificate: {
+        title: 'Сертификат #{{id}}',
+
+        fields: {
+          id: 'ID',
+          date: 'Дата',
+          certificateAuthority: 'Центр сертификации',
+          expiry: 'Срок действия',
+          type: 'Тип',
+          state: 'Состояние',
+          node: 'Узел',
+          subject: 'Владелец',
+          issuer: 'Издатель',
+          serialNumber: 'Серийный номер',
+        },
+      },
+
+      event: {
+        title: 'Событие #{{id}}',
+
+        fields: {
+          id: 'ID',
+          time: 'Время',
+          level: 'Уровень',
+          message: 'Сообщение',
+          qualityOfService: 'Качество обслуживания',
+          sourceId: 'ID источника',
+          sourceType: 'Тип источника',
+          eventType: 'Тип события',
+        },
+      },
+
+      overview: {
+        defaultGroupName: 'Параметры',
+        schemeNotAssigned: 'Схема не назначена',
+
+        columns: {
+          id: 'ID',
+          parameter: 'Параметр',
+          property: 'Свойство',
+          type: 'Тип',
+          unit: 'Ед.',
+        },
+      },
+    },
+
+    errors: {
+      treeLoad: 'Не удалось загрузить оборудование',
+      unitRequired: 'Не указан объект для загрузки оборудования',
+      userRequired: 'Не указан пользователь для проверки доступа',
+      invalidItem: 'Неверный тип элемента оборудования',
+      detailLoad: 'Не удалось загрузить данные оборудования',
+    },
+  },
+
+  archive: {
+    parameterPicker: {
+      title: 'Выбор параметра',
+      alreadyAdded: 'Этот параметр уже добавлен',
+    },
+    parameters: {
+      defaultName: 'Параметр {{id}}',
+    },
+    sidebar: {
+      searchPlaceholder: 'Поиск',
+      empty: 'Наборы данных отсутствуют',
+      collapse: 'Свернуть',
+      expand: 'Развернуть',
+      untitled: 'Без названия',
+    },
+    contextMenu: {
+      create: 'Новый набор данных',
+      edit: 'Редактировать',
+      remove: 'Удалить',
+    },
+    profileForm: {
+      createTitle: 'Создание набора данных',
+      editTitle: 'Редактирование набора данных',
+      createInTitle: 'Новый набор в «{{name}}»',
+
+      fields: {
+        parent: 'Родитель',
+        name: 'Название',
+        description: 'Описание',
+      },
+
+      errors: {
+        nameRequired: 'Введите название набора данных',
+        invalidParent: 'Некорректный родительский набор данных',
+        save: 'Не удалось сохранить набор данных',
+      },
+
+      removeParent: 'Убрать родителя',
+    },
+
+    emptyState: {
+      selectFromList: 'Выберите набор данных из списка',
+    },
+
+    confirmations: {
+      removeWithChildren:
+        'Удалить набор данных «{{name}}» и все его дочерние элементы?',
+    },
+
+    errors: {
+      listLoad: 'Не удалось загрузить наборы данных',
+      unitRequired: 'Не указано подразделение для загрузки аналитики',
+      detailLoad: 'Не удалось загрузить набор данных',
+      create: 'Не удалось создать набор данных',
+      remove: 'Не удалось удалить набор данных',
+      datasetRequired: 'Набор данных для редактирования не выбран',
+      update: 'Не удалось изменить набор данных',
+      valuesLoad: 'Не удалось загрузить значения аналитики',
+      settingsApply: 'Не удалось применить настройки аналитики',
+      parametersSave: 'Не удалось сохранить параметры аналитики',
+      invalidParameter: 'Выбран некорректный параметр',
+      parameterAlreadyAdded: 'Этот параметр уже добавлен',
+      parameterReplace: 'Не удалось заменить параметр',
+      parameterRemove: 'Не удалось удалить параметр',
+    },
+
+    table: {
+      time: 'Время',
+      addParameter: 'Добавить параметр',
+      parameterActions: 'Действия с параметром',
+      noParameters: 'Параметры не добавлены',
+      noData: 'За выбранный период данные отсутствуют',
+    },
+
+    parameterMenu: {
+      replace: 'Изменить',
+      remove: 'Удалить',
+    },
+
+    filters: {
+      period: {
+        from: 'От:',
+        to: 'До:',
+      },
+
+      actions: {
+        refresh: 'Обновить',
+        previous: 'Назад',
+        next: 'Далее',
+      },
+
+      page: 'Страница',
+
+      report: {
+        openSavedSettingsTitle: 'Открыть сохранённые настройки отчёта',
+        configureNewTitle: 'Настроить новый отчёт',
+        editSettings: 'Изменить настройки отчёта',
+        configure: 'Настроить отчёт',
+        exportTitle: 'Сформировать и скачать PDF',
+        configureFirstTitle: 'Сначала настройте отчёт',
+        exporting: 'Формирование…',
+        export: 'Экспорт PDF',
+      },
+    },
+
+    chart: {
+      noParameters: 'Параметры не добавлены',
+      noData: 'За выбранный период данные для графика отсутствуют',
+
+      menu: {
+        hide: 'Скрыть',
+        show: 'Отобразить',
+        stepped: 'Ступенчатый',
+        linear: 'Линейный',
+      },
+    },
+
+    reportSettings: {
+      title: 'Настройка отчёта',
+
+      defaults: {
+        datasetName: 'аналитические данные',
+        reportTitle: 'Отчёт: {{datasetName}}',
+      },
+
+      fields: {
+        reportTitle: 'Название отчёта',
+        fileName: 'Имя PDF-файла',
+        dateStart: 'Начало периода',
+        dateFinish: 'Окончание периода',
+        displayName: 'Название в отчёте',
+      },
+
+      validation: {
+        parametersInvalid: 'Параметры отчёта указаны некорректно.',
+        parameterRequired: 'Выберите хотя бы один параметр.',
+        parameterInvalid: 'В отчёте присутствует некорректный параметр.',
+        parameterDuplicate:
+          'Один параметр не может быть добавлен в отчёт несколько раз.',
+        parameterNamesRequired:
+          'Укажите названия для всех выбранных параметров.',
+        parameterNameTooLong:
+          'Название параметра не должно быть длиннее {{max}} символов.',
+
+        reportTitleRequired: 'Введите название отчёта.',
+        reportTitleTooLong:
+          'Название отчёта не должно быть длиннее {{max}} символов.',
+
+        fileNameRequired: 'Введите имя файла.',
+        fileNameTooLong: 'Имя файла не должно быть длиннее {{max}} символов.',
+        fileNameInvalidCharacters: 'Имя файла содержит недопустимые символы.',
+        fileNameInvalidEnding:
+          'Имя файла не должно заканчиваться точкой или пробелом.',
+        fileNameReserved:
+          'Это имя файла зарезервировано операционной системой.',
+
+        dateStartInvalid: 'Укажите корректное начало периода.',
+        dateFinishInvalid: 'Укажите корректное окончание периода.',
+        dateRangeInvalid: 'Окончание периода должно быть позже начала.',
+      },
+
+      errors: {
+        invalidState: 'Настройки отчёта указаны некорректно.',
+        save: 'Не удалось сохранить настройки отчёта.',
+      },
+
+      parameters: 'Параметры отчёта',
+      noParameters: 'В аналитике нет параметров, доступных для отчёта',
+      save: 'Сохранить настройки',
+    },
+
+    report: {
+      defaults: {
+        title: 'Отчёт по аналитическим данным',
+        datasetName: 'Без названия',
+      },
+
+      errorTitle: 'Не удалось сформировать PDF',
+
+      errors: {
+        settingsRequired: 'Сначала настройте и сохраните параметры отчёта.',
+        invalidSettings: 'Настройки отчёта указаны некорректно.',
+        invalidData: 'Сервер вернул некорректные данные отчёта.',
+        build: 'Не удалось сформировать PDF-отчёт.',
+      },
+
+      levels: {
+        current: 'Текущие данные',
+        history: 'История',
+        longHistory: 'Долгая история',
+        unknown: 'Уровень {{level}}',
+      },
+
+      labels: {
+        dataset: 'Набор данных',
+        description: 'Описание',
+        periodStart: 'Начало периода',
+        periodEnd: 'Конец периода',
+        level: 'Уровень',
+        aggregation: 'Агрегация',
+        frequency: 'Частота',
+        rowCount: 'Строк в отчёте',
+        generatedAt: 'Дата формирования',
+        time: 'Время',
+      },
+
+      sections: {
+        parameters: 'Выбранные параметры',
+        values: 'Значения',
+      },
+
+      warnings: {
+        truncated:
+          'Количество записей достигло ограничения экспорта — {{count}}. Часть данных могла не попасть в отчёт. Уменьшите выбранный период.',
+      },
+
+      empty: {
+        noParameters: 'Параметры для формирования отчёта не выбраны.',
+        noData: 'За выбранный период данные отсутствуют.',
+      },
+
+      footer: {
+        page: 'Страница {{pageNumber}} из {{totalPages}}',
+      },
+    },
+  },
+
+  dashboard: {
+    title: 'Главная',
+
+    editor: {
+      addWidget: 'Добавить виджет',
+      widgetSettings: 'Настройки виджета «{{title}}»',
+      removeWidget: 'Удалить виджет',
+    },
+
+    grid: {
+      label: 'Виджеты главного экрана',
+      empty: 'Виджеты не добавлены',
+      compactNotice:
+        'Перемещение и изменение размера доступны на широком экране',
+    },
+
+    widgets: {
+      schemeList: {
+        title: 'Схемы',
+        description: 'Быстрый доступ к выбранным схемам',
+      },
+
+      documentation: {
+        title: 'Документация',
+        description: 'Быстрый доступ к документам и ссылкам',
+      },
+    },
+
+    schemeList: {
+      search: 'Поиск схем',
+      loading: 'Загрузка схем...',
+      empty: 'Схемы не выбраны',
+      notFound: 'Схемы не найдены',
+
+      selected: {
+        one: 'Выбрана {{count}} схема',
+        few: 'Выбрано {{count}} схемы',
+        many: 'Выбрано {{count}} схем',
+        other: 'Выбрано {{count}} схемы',
+      },
+
+      errors: {
+        load: 'Не удалось загрузить схемы',
+        unitRequired: 'Не указано подразделение для загрузки схем',
+      },
+    },
+
+    documentation: {
+      empty: 'Документы не выбраны',
+      suggested: 'Рекомендуемые документы',
+      notFound: 'Документы не найдены',
+      customLinks: 'Пользовательские ссылки',
+
+      fields: {
+        title: 'Название',
+        url: 'Ссылка',
+      },
+
+      actions: {
+        addLink: 'Добавить ссылку',
+        removeLink: 'Удалить ссылку',
+        removeLinkLabel: 'Удалить ссылку «{{title}}»',
+      },
+
+      presets: {
+        chelzeoSite: 'Сайт ЧЗЭО',
+      },
+
+      errors: {
+        initialize: 'Не удалось загрузить документы',
+        togglePreset: 'Не удалось изменить выбранный документ',
+        titleRequired: 'Введите название документа',
+        urlRequired: 'Введите адрес документа',
+        invalidUrl: 'Введите корректную ссылку HTTP или HTTPS',
+        update: 'Не удалось изменить настройки документации',
+      },
+    },
+  },
+
+  about: {
+    title: 'О приложении',
+    version: 'Версия {{version}}',
+
+    subscription: {
+      title: 'Сведения о подписке',
+      loading: 'Загрузка сведений о подписках...',
+      empty: 'Активные профессиональные подписки отсутствуют',
+
+      fields: {
+        type: 'Тип',
+        expiresAt: 'Действует до',
+        daysRemaining: 'Осталось дней',
+      },
+
+      professionalVersion: 'Профессиональная версия',
+      noData: 'Нет данных',
+
+      statuses: {
+        active: 'Активна',
+        pending: 'Ожидает активации',
+      },
+    },
+
+    releaseTitle: 'Что нового в {{version}}',
+
+    actions: {
+      retry: 'Повторить',
+    },
+
+    links: {
+      product: 'Сайт продукта',
+      developer: 'Сайт разработчика',
+    },
+
+    errors: {
+      loadSubscriptions: 'Не удалось загрузить сведения о подписках.',
+    },
+  },
+
+  release: {
+    notice: {
+      title: 'Обновление {{version}}',
+      description: 'В этой версии:',
+      doNotShowAgain: 'Не показывать снова для этой версии',
+      details: 'Подробнее',
+    },
+  },
+
+  greeting: {
+    close: 'Закрыть приветствие',
+    welcome: 'Приветствуем вас!',
+    tagline: 'Умное управление энергетическими объектами',
+
+    description:
+      'Программно-аппаратный комплекс со SCADA-системой для мониторинга, автоматизации и диспетчеризации в едином пространстве.',
+
+    features: {
+      remoteControl: 'Дистанционное управление и мониторинг',
+      automaticProtection: 'Автоматическое переключение и защита',
+      predictiveAnalytics: 'Предиктивная аналитика и диагностика',
+      processAutomation: 'Автоматизация трудоёмких процессов',
+    },
+
+    doNotShowAgain: 'Больше не показывать',
+    start: 'Начать',
+  },
+
+  auth: {
+    login: {
+      modeLabel: 'Тип входа',
+      userMode: 'Пользователь',
+      adminMode: 'Администратор',
+
+      chooseAccountTitle: 'Выберите аккаунт для входа',
+      signInTitle: 'Войдите, чтобы продолжить',
+      otherAccount: 'Другая учётная запись',
+      switchAccount: 'Сменить аккаунт',
+
+      back: 'Назад',
+      backToAccounts: 'Назад к списку учётных записей',
+
+      passwordPlaceholder: 'Пароль',
+      showPassword: 'Показать пароль',
+      hidePassword: 'Скрыть пароль',
+
+      submit: 'Войти',
+      submitting: 'Авторизация...',
+
+      validation: {
+        emailRequired: 'Введите адрес электронной почты',
+        passwordRequired: 'Введите пароль',
+      },
+
+      errors: {
+        authorization: 'Ошибка авторизации',
+        alreadyAuthorized: 'Пользователь уже авторизован',
+        invalidCredentials: 'Неверный логин или пароль',
+        tooManyAttempts: 'Превышено число попыток',
+        operatorLimitReached: 'Достигнуто максимальное число операторов',
+        userDataMissing: 'Сервер не вернул данные пользователя',
+        adminAccessDenied: 'У пользователя нет прав администратора',
+      },
+
+      messages: {
+        passwordChanged: 'Пароль успешно изменён',
+        accountCreated: 'Аккаунт успешно создан',
+      },
+    },
+  },
+
+  navigation: {
+    main: {
+      dashboard: 'Главная',
+      schemes: 'Схемы',
+      equipment: 'Оборудование',
+      analytics: 'Аналитика',
+    },
+
+    drawer: {
+      defaultUserName: 'Пользователь',
+      profile: 'Профиль пользователя',
+      applicationSettings: 'Настройки приложения',
+      feedback: 'Обратная связь',
+      about: 'О приложении',
+      logout: 'Выйти',
+    },
+
+    admin: {
+      profile: 'Профиль',
+      sensors: 'Датчики',
+      equipment: 'Оборудование',
+      users: 'Пользователи',
+      organizations: 'Организации',
+      securityLog: 'Журнал безопасности',
+      settings: 'Настройки',
+      defaultUserName: 'Администратор',
+    },
+
+    actions: {
+      openMenu: 'Открыть меню',
+      closeMenu: 'Закрыть меню',
+      toggleTheme: 'Переключить тему',
+      logout: 'Выйти',
+    },
+  },
+
+  settings: {
+    applicationTitle: 'Настройки приложения',
+    timezone: 'Часовой пояс',
+    hideUpdateNotice:
+      'Не показывать уведомление об обновлении версии {{version}}',
+
+    sections: {
+      general: 'Общие',
+      notifications: 'Звуки и уведомления',
+      schemeHotkeys: 'Горячие клавиши: Схемы',
+      datasetHotkeys: 'Горячие клавиши: Аналитика',
+    },
+
+    switches: {
+      currentInterrupt:
+        'Закрывать текущий диалог, когда посетитель покидает сайт',
+      dialogClear: 'Удалять диалоги посетителей, покинувших сайт',
+      visitorClear: 'Удалять посетителей, покинувших сайт',
+      hideGreeting: 'Не показывать окно приветствия',
+      noticeSound: 'Включить звуковые уведомления',
+      messageSound: 'Звук входящего сообщения',
+      systemNotice: 'Включить системные уведомления',
+      noticeAccept: 'Другой оператор принял диалог',
+    },
+
+    hotkeys: {
+      scheme: {
+        create: 'Создать схему',
+        edit: 'Редактировать схему',
+        previous: 'Предыдущая схема',
+        next: 'Следующая схема',
+        rename: 'Переименовать схему',
+        remove: 'Удалить схему',
+      },
+
+      dataset: {
+        create: 'Создать набор данных',
+        edit: 'Редактировать набор данных',
+        previous: 'Предыдущий набор данных',
+        next: 'Следующий набор данных',
+        rename: 'Переименовать набор данных',
+        remove: 'Удалить набор данных',
+      },
+    },
+    admin: {
+      title: 'Настройки',
+      description: 'Локальные настройки интерфейса администратора',
+      notifications: 'Уведомления',
+      enableNotifications: 'Включить уведомления',
+      enableSoundNotifications: 'Включить звуковые уведомления',
+    },
+
+    timezones: {
+      utc02: 'Калининградское время',
+      utc03: 'Московское время',
+      utc04: 'Самарское время',
+      utc05: 'Екатеринбургское время',
+      utc06: 'Омское время',
+      utc07: 'Красноярское время',
+      utc08: 'Иркутское время',
+      utc09: 'Якутское время',
+      utc10: 'Владивостокское время',
+      utc11: 'Среднеколымское время',
+      utc12: 'Камчатское время',
+    },
+  },
+
+  feedback: {
+    title: 'Обратная связь',
+
+    tabs: {
+      ariaLabel: 'Раздел обратной связи',
+      create: 'Новое обращение',
+      mine: 'Мои обращения',
+    },
+
+    form: {
+      fields: {
+        equipment: 'Оборудование',
+        reason: 'Причина обращения',
+        subject: 'Тема',
+        message: 'Сообщение',
+      },
+
+      equipment: {
+        loading: 'Загрузка...',
+        unassigned: 'Без привязки к оборудованию',
+        empty: 'Список оборудования пустой',
+        defaultName: 'Оборудование #{{id}}',
+      },
+
+      reasons: {
+        malfunction: 'Неисправность оборудования',
+        maintenance: 'Техническое обслуживание',
+        consultation: 'Консультация',
+        other: 'Иное',
+      },
+
+      sending: 'Отправка...',
+      submit: 'Отправить',
+    },
+
+    list: {
+      loading: 'Загрузка обращений...',
+      empty: 'У вас пока нет обращений',
+
+      meta: {
+        level: 'Уровень: {{level}}',
+        equipment: 'Оборудование: {{name}}',
+      },
+
+      defaults: {
+        subject: 'Обращение #{{id}}',
+        message: 'Текст обращения отсутствует',
+        state: 'Без статуса',
+        date: 'Дата не указана',
+      },
+
+      states: {
+        open: 'Новое',
+        assigned: 'Назначено',
+        inProgress: 'В работе',
+        pendingCustomer: 'Ожидает ответа',
+        resolved: 'Решено',
+        closed: 'Закрыто',
+      },
+    },
+
+    errors: {
+      userRequired: 'Не удалось определить пользователя',
+      listLoad: 'Не удалось загрузить обращения',
+      equipmentLoad: 'Не удалось загрузить оборудование',
+      subjectRequired: 'Введите тему обращения',
+      messageRequired: 'Введите текст обращения',
+      create: 'Не удалось отправить обращение',
+      request: 'Не удалось выполнить запрос',
+    },
+  },
+
+  profile: {
+    title: 'Профиль пользователя',
+
+    tabs: {
+      ariaLabel: 'Раздел профиля',
+      user: 'Пользователь',
+      company: 'Организация',
+    },
+    result: {
+      success: 'Сохранено',
+      error: 'Ошибка',
+      unknown: 'Не удалось выполнить операцию.',
+    },
+    user: {
+      fields: {
+        name: 'Имя',
+        job: 'Должность',
+        email: 'Электронная почта',
+        phone: 'Телефон',
+      },
+
+      actions: {
+        removeAvatar: 'Удалить фото',
+        changePassword: 'Изменить пароль',
+        hidePassword: 'Скрыть пароль',
+      },
+      errors: {
+        save: 'Не удалось сохранить профиль.',
+        avatar: 'Не удалось обработать аватар.',
+        avatarFileRequired: 'Файл изображения не выбран.',
+        avatarRead: 'Не удалось прочитать изображение.',
+        avatarFormat: 'Получен неверный формат изображения.',
+        avatarProcess: 'Не удалось обработать изображение.',
+        avatarSize: 'Изображение имеет неверный размер.',
+        avatarPrepare: 'Не удалось подготовить изображение.',
+        adminDataMissing: 'Данные администратора не найдены.',
+      },
+    },
+    company: {
+      fields: {
+        name: 'Наименование организации',
+        fullName: 'Полное наименование',
+        inn: 'ИНН',
+        kpp: 'КПП',
+        ogrn: 'ОГРН',
+        email: 'Электронная почта',
+        phone: 'Телефон',
+        address: 'Адрес для корреспонденции',
+        contactName: 'Контактное лицо',
+        website: 'URL',
+        comment: 'Комментарий',
+      },
+      errors: {
+        load: 'Не удалось загрузить организацию.',
+        notFound: 'Профиль организации не найден.',
+        nameRequired: 'Введите наименование организации.',
+        save: 'Не удалось сохранить организацию.',
+        notPersisted: 'Сервер принял запрос, но не сохранил изменения.',
+      },
+    },
+    password: {
+      fields: {
+        newPassword: 'Новый пароль',
+        repeatPassword: 'Повторите пароль',
+      },
+
+      actions: {
+        show: 'Показать пароль',
+        hide: 'Скрыть пароль',
+        save: 'Сохранить пароль',
+      },
+
+      errors: {
+        required: 'Введите новый пароль.',
+        mismatch: 'Пароли не совпадают.',
+        save: 'Не удалось изменить пароль.',
+      },
+    },
+  },
+
+  adminOrganizations: {
+    title: 'Организации',
+    total: 'Всего: {{count}}',
+    searchPlaceholder: 'Поиск',
+    organization: 'Организация',
+
+    columns: {
+      inn: 'ИНН',
+      email: 'Email',
+      phone: 'Телефон',
+      contact: 'Контакт',
+    },
+
+    states: {
+      loadingList: 'Загрузка организаций...',
+      empty: 'Организации не найдены',
+      loadingDetail: 'Загрузка организации...',
+    },
+
+    fields: {
+      name: 'Название',
+      fullName: 'Полное название',
+      inn: 'ИНН',
+      kpp: 'КПП',
+      ogrn: 'ОГРН',
+      email: 'Email',
+      phone: 'Телефон',
+      address: 'Адрес',
+      contactName: 'Контактное лицо',
+      website: 'Сайт',
+      comment: 'Комментарий',
+    },
+
+    errors: {
+      action: 'Не удалось выполнить действие.',
+      load: 'Не удалось загрузить организации.',
+      detailLoad: 'Не удалось загрузить организацию.',
+      notFound: 'Организация не найдена.',
+      save: 'Не удалось сохранить организацию.',
+    },
+  },
+
+  adminSecurityLog: {
+    title: 'Журнал безопасности',
+    description: 'События авторизации, регистрации и восстановления доступа',
+    searchPlaceholder: 'Поиск',
+    eventTitle: 'Событие #{{id}}',
+
+    types: {
+      all: 'Все',
+      userAccess: 'Доступ пользователя',
+      userSignup: 'Регистрация пользователя',
+      passwordRecovery: 'Запрос восстановления пароля',
+      resetPassword: 'Пароль восстановлен',
+      setPassword: 'Пароль установлен',
+    },
+
+    results: {
+      all: 'Все',
+      100: 'Восстановление выполнено успешно',
+      101: 'Код подтверждения отправлен',
+      111: 'Неверный код подтверждения',
+      121: 'Неверный адрес электронной почты',
+      199: 'Неизвестная ошибка',
+      200: 'Авторизация выполнена успешно',
+      401: 'Учётная запись заблокирована',
+      402: 'Неверный тип данных',
+      403: 'Неверный API-ключ',
+      404: 'Неверный логин или пароль',
+      405: 'Неверный UIN оборудования',
+      406: 'Главное оборудование не подписано',
+      407: 'Главное оборудование не определено',
+      408: 'Неверный ID датчика',
+      409: 'Узел не подписан',
+      413: 'Превышено число попыток',
+      420: 'Оборудование уже подписано',
+      421: 'Оборудование заблокировано',
+      501: 'Превышено число подключений',
+      502: 'Неизвестная ошибка',
+      600: 'Регистрация выполнена успешно',
+      611: 'Неверный формат входных данных',
+      699: 'Неизвестная ошибка',
+    },
+
+    periods: {
+      all: 'За всё время',
+      day: 'За сегодня',
+      week: 'За неделю',
+      month: 'За месяц',
+      year: 'За год',
+      custom: 'Произвольный период',
+    },
+
+    actions: {
+      apply: 'Применить',
+      reset: 'Сбросить',
+      loadMore: 'Загрузить ещё',
+    },
+
+    columns: {
+      time: 'Время',
+      type: 'Тип',
+      eventType: 'Тип события',
+      login: 'Логин',
+      host: 'Хост',
+      ipAddress: 'IP-адрес',
+      result: 'Результат',
+      userId: 'ID пользователя',
+    },
+
+    states: {
+      empty: 'Записи не найдены',
+      loading: 'Загрузка...',
+    },
+
+    errors: {
+      load: 'Не удалось загрузить журнал безопасности.',
+    },
+  },
+
+  adminSensors: {
+    title: 'Датчики',
+    description: 'Список датчиков и их сопряжение с оборудованием',
+    searchPlaceholder: 'Поиск по названию, MAC-адресу или производителю',
+    sensor: 'Датчик',
+    sensorWithId: 'Датчик #{{id}}',
+
+    filters: {
+      all: 'Все',
+      paired: 'Сопряжены',
+      unpaired: 'Не сопряжены',
+    },
+
+    tabs: {
+      overview: 'Обзор',
+      options: 'Настройки',
+      parameters: 'Параметры',
+      events: 'События',
+      paired: 'Сопряжение',
+    },
+
+    fields: {
+      address: 'MAC-адрес',
+      name: 'Название',
+      number: '№',
+      manufacturer: 'Производитель',
+      firmware: 'Версия ПО',
+      pairing: 'Сопряжение',
+      manufactureDate: 'Дата производства',
+      saleDate: 'Дата продажи',
+      manufactured: 'Произведён',
+      sold: 'Продан',
+    },
+
+    status: {
+      paired: 'Сопряжён',
+      unpaired: 'Не сопряжён',
+    },
+
+    actions: {
+      addSensor: 'Добавить датчик',
+      add: 'Добавить',
+      adding: 'Добавление...',
+      remove: 'Удалить',
+      confirmRemove: 'Удалить датчик #{{id}}?',
+    },
+
+    states: {
+      listLoading: 'Загрузка датчиков...',
+      listEmpty: 'Датчики не найдены',
+      detailLoading: 'Загрузка...',
+      parametersLoading: 'Загрузка параметров...',
+      parametersEmpty: 'Параметры не найдены',
+      eventsLoading: 'Загрузка событий...',
+      eventsEmpty: 'События не найдены',
+      pairedLoading: 'Загрузка сопряжения...',
+      pairedEmpty: 'Сопряжение не найдено',
+    },
+
+    validation: {
+      addressRequired: 'Введите MAC-адрес.',
+    },
+
+    errors: {
+      action: 'Не удалось выполнить действие.',
+      load: 'Не удалось загрузить датчики.',
+      detailLoad: 'Не удалось загрузить датчик.',
+      check: 'Не удалось проверить датчик.',
+      create: 'Не удалось добавить датчик.',
+      save: 'Не удалось сохранить датчик.',
+      remove: 'Не удалось удалить датчик.',
+      parametersLoad: 'Не удалось загрузить параметры.',
+      eventsLoad: 'Не удалось загрузить события.',
+      pairedLoad: 'Не удалось загрузить сопряжение.',
+    },
+  },
+
+  adminUsers: {
+    title: 'Пользователи',
+    total: 'Всего: {{count}}',
+    searchPlaceholder: 'Поиск',
+    organizationWithId: 'Организация {{id}}',
+
+    filters: {
+      allOrganizations: 'Все организации',
+      allStatuses: 'Все статусы',
+      active: 'Активные',
+      blocked: 'Заблокированные',
+    },
+
+    roles: {
+      superAdmin: 'Суперадминистратор',
+      admin: 'Администратор',
+      user: 'Пользователь',
+    },
+
+    columns: {
+      user: 'Пользователь',
+      job: 'Должность',
+      email: 'Email',
+      phone: 'Телефон',
+      role: 'Роль',
+    },
+
+    status: {
+      blocked: 'Заблокирован',
+    },
+
+    states: {
+      loading: 'Загрузка пользователей...',
+      empty: 'Пользователи не найдены',
+    },
+
+    modals: {
+      profile: 'Профиль пользователя',
+      newUser: 'Новый пользователь',
+    },
+
+    fields: {
+      fullName: 'ФИО',
+      job: 'Должность',
+      organization: 'Организация',
+      email: 'Email',
+      phone: 'Телефон',
+      admin: 'Администратор',
+      newPassword: 'Новый пароль',
+      password: 'Пароль',
+      repeatPassword: 'Повторите пароль',
+    },
+
+    placeholders: {
+      fullName: 'Иванов Иван Иванович',
+    },
+
+    options: {
+      organizationNotSelected: 'Не выбрана',
+      selectOrganization: 'Выберите организацию',
+    },
+
+    passwordVisibility: {
+      show: 'Показать пароль',
+      hide: 'Скрыть пароль',
+    },
+
+    actions: {
+      add: 'Добавить',
+      block: 'Заблокировать',
+      unblock: 'Разблокировать',
+      changePassword: 'Сменить пароль',
+      create: 'Создать',
+      creating: 'Создание...',
+    },
+
+    validation: {
+      userNotFound: 'Пользователь не найден.',
+      nameRequired: 'Введите ФИО пользователя.',
+      phoneInvalid: 'Введите корректный номер телефона.',
+      organizationRequired: 'Выберите организацию.',
+      emailInvalid: 'Введите корректный адрес электронной почты.',
+      newPasswordRequired: 'Введите новый пароль.',
+      passwordRequired: 'Введите пароль.',
+      passwordMismatch: 'Пароли не совпадают.',
+    },
+
+    errors: {
+      action: 'Не удалось выполнить действие.',
+      load: 'Не удалось загрузить пользователей.',
+      save: 'Не удалось сохранить пользователя.',
+      saveNotPersisted: 'Сервер не сохранил изменения.',
+      password: 'Не удалось изменить пароль.',
+      passwordNotChanged: 'Пароль не был изменён.',
+      status: 'Не удалось изменить статус пользователя.',
+      statusNotChanged: 'Сервер не изменил статус пользователя.',
+      create: 'Не удалось создать пользователя.',
+      createNotPersisted: 'Сервер не создал пользователя.',
+    },
+  },
+
+  adminEquipment: {
+    title: 'Оборудование',
+    total: 'Всего: {{count}}',
+    searchPlaceholder: 'Поиск',
+
+    filters: {
+      allActivationStates: 'Все',
+      activated: 'Активировано',
+      notActivated: 'Не активировано',
+      allModels: 'Все модели',
+    },
+
+    columns: {
+      status: 'Статус',
+      serialNumber: 'Серийный номер',
+      date: 'Дата',
+      model: 'Модель',
+      type: 'Тип',
+      name: 'Название',
+      errors: 'Ошибки',
+      actions: 'Действия',
+    },
+
+    status: {
+      blocked: 'Заблокировано',
+      activated: 'Активировано',
+      notActivated: 'Не активировано',
+    },
+
+    actions: {
+      add: 'Добавить',
+      refresh: 'Обновить',
+      view: 'Просмотр',
+      block: 'Блокировать',
+      unblock: 'Разблокировать',
+      remove: 'Удалить',
+      confirmRemove: 'Удалить оборудование «{{name}}»?',
+      create: 'Создать',
+      creating: 'Создание...',
+    },
+
+    states: {
+      listLoading: 'Загрузка оборудования...',
+      listEmpty: 'Оборудование не найдено',
+      detailLoading: 'Загрузка...',
+    },
+
+    modals: {
+      add: 'Добавить оборудование',
+      equipment: 'Оборудование',
+    },
+
+    tabs: {
+      overview: 'Обзор',
+      options: 'Настройки',
+      certificates: 'Сертификаты',
+      events: 'События',
+      permissions: 'Разрешения',
+      pairing: 'Сопряжение',
+    },
+
+    fields: {
+      serialNumber: 'Серийный номер',
+      model: 'Модель',
+      modelType: 'Тип модели',
+      manufactureDate: 'Дата производства',
+      saleDate: 'Дата продажи',
+      portable: 'Переносное',
+      organization: 'Организация',
+      name: 'Название',
+      location: 'Локация',
+      description: 'Описание',
+      documentation: 'Документация',
+    },
+
+    fallbacks: {
+      sensor: 'Датчик {{id}}',
+      user: 'Пользователь {{id}}',
+      model: 'Модель {{id}}',
+    },
+
+    options: {
+      selectModel: 'Выберите модель',
+    },
+
+    certificates: {
+      columns: {
+        date: 'Дата',
+        validity: 'Срок действия',
+        type: 'Тип',
+        state: 'Состояние',
+      },
+
+      states: {
+        loading: 'Загрузка сертификатов...',
+        empty: 'Сертификаты не найдены',
+      },
+    },
+
+    events: {
+      levels: {
+        all: 'Все уровни',
+        info: 'Информация',
+        warning: 'Предупреждение',
+        error: 'Ошибка',
+      },
+
+      types: {
+        all: 'Все типы',
+        launch: 'Запуск',
+        start: 'Работа',
+        stop: 'Стоп',
+        error: 'Ошибка',
+        connectionLost: 'Связь утеряна',
+        connectionEstablished: 'Связь установлена',
+        optionsChanged: 'Настройки изменены',
+      },
+
+      actions: {
+        apply: 'Применить',
+        reset: 'Сбросить',
+      },
+
+      columns: {
+        time: 'Время',
+        level: 'Уровень',
+        type: 'Тип',
+        message: 'Сообщение',
+      },
+
+      states: {
+        loading: 'Загрузка событий...',
+        empty: 'События не найдены',
+      },
+    },
+
+    permissions: {
+      allUsers: 'Для всех',
+      addUsers: 'Добавить сотрудников',
+
+      actions: {
+        remove: 'Убрать',
+      },
+
+      states: {
+        usersLoading: 'Загрузка...',
+        loading: 'Загрузка разрешений...',
+        empty: 'Разрешения не назначены',
+      },
+
+      picker: {
+        title: 'Добавить сотрудников',
+        searchPlaceholder: 'Поиск по ФИО, почте или телефону',
+        loading: 'Загрузка сотрудников...',
+        empty: 'Сотрудники не найдены',
+      },
+    },
+
+    pairing: {
+      addSensors: 'Добавить датчики',
+
+      columns: {
+        id: 'ID',
+        macAddress: 'MAC-адрес',
+        name: 'Название',
+        manufacturer: 'Производитель',
+        firmware: 'ПО',
+      },
+
+      actions: {
+        remove: 'Убрать',
+      },
+
+      states: {
+        sensorsLoading: 'Загрузка...',
+        loading: 'Загрузка сопряжённых датчиков...',
+        empty: 'Сопряжённые датчики не найдены',
+      },
+
+      picker: {
+        title: 'Добавить датчики',
+        searchPlaceholder:
+          'Поиск по названию, MAC, производителю или версии ПО',
+        loading: 'Загрузка датчиков...',
+        empty: 'Доступные датчики не найдены',
+      },
+    },
+
+    picker: {
+      selected: 'Выбрано: {{count}}',
+      adding: 'Добавление...',
+    },
+
+    errors: {
+      action: 'Не удалось выполнить действие.',
+      load: 'Не удалось загрузить оборудование.',
+      modelsLoad: 'Не удалось загрузить модели.',
+      detailLoad: 'Не удалось загрузить данные оборудования.',
+      eventsLoad: 'Не удалось загрузить события.',
+      certificatesLoad: 'Не удалось загрузить сертификаты.',
+      permissionsLoad: 'Не удалось загрузить разрешения.',
+      permissionRemove: 'Не удалось убрать разрешение.',
+      pairingLoad: 'Не удалось загрузить сопряжённые датчики.',
+      sensorsLoad: 'Не удалось загрузить датчики.',
+      pairingRemove: 'Не удалось убрать сопряжение.',
+      check: 'Не удалось проверить оборудование.',
+      create: 'Не удалось создать оборудование.',
+      optionsSave: 'Не удалось сохранить настройки оборудования.',
+      statusChange: 'Не удалось изменить статус оборудования.',
+      remove: 'Не удалось удалить оборудование.',
+      permissionsAdd: 'Не удалось добавить разрешения.',
+      pairingSave: 'Не удалось изменить сопряжение.',
+    },
+
+    validation: {
+      organizationNotFound: 'Организация не найдена.',
+      equipmentOrganizationNotFound: 'Организация оборудования не найдена.',
+      serialNumberRequired: 'Введите серийный номер.',
+      modelRequired: 'Выберите модель.',
+      manufactureDateRequired: 'Укажите дату производства.',
+    },
+  },
+}

@@ -1,16 +1,77 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
+import { useTranslation } from '../../../../../shared/lib/localization'
 
-const items = [
-  { action: 'create', label: 'Новая схема' },
-  { action: 'edit', label: 'Редактировать' },
-  { action: 'rename', label: 'Переименовать' },
-  { separator: true },
-  { action: 'remove', label: 'Удалить' },
-]
+function createItems({ isWidgetAvailable, isInWidget, permissions }) {
+  const editingItems = [
+    ...(permissions.canCreate
+      ? [
+          {
+            action: 'create',
+            labelKey: 'schemes.contextMenu.create',
+          },
+        ]
+      : []),
 
-export default function SchemeContextMenu({ menu, onAction, onClose }) {
+    ...(permissions.canUpdate
+      ? [
+          {
+            action: 'edit',
+            labelKey: 'schemes.contextMenu.edit',
+          },
+          {
+            action: 'rename',
+            labelKey: 'schemes.contextMenu.rename',
+          },
+        ]
+      : []),
+  ]
+
+  return [
+    ...editingItems,
+
+    ...(editingItems.length ? [{ separator: true }] : []),
+
+    {
+      action: 'toggle-widget',
+      labelKey: isInWidget
+        ? 'schemes.contextMenu.removeFromWidget'
+        : 'schemes.contextMenu.addToWidget',
+      disabled: !isWidgetAvailable,
+    },
+
+    ...(permissions.canRemove
+      ? [
+          { separator: true },
+          {
+            action: 'remove',
+            labelKey: 'schemes.contextMenu.remove',
+          },
+        ]
+      : []),
+  ]
+}
+
+export default function SchemeContextMenu({
+  menu,
+  permissions = {},
+  isWidgetAvailable,
+  isInWidget,
+  onAction,
+  onClose,
+}) {
+  const { t } = useTranslation()
   const menuRef = useRef(null)
+
+  const items = createItems({
+    permissions,
+    isWidgetAvailable,
+    isInWidget,
+  })
+
+  const visibleItems = menu.item
+    ? items
+    : items.filter((item) => item.action === 'create')
 
   useLayoutEffect(() => {
     const element = menuRef.current
@@ -23,7 +84,7 @@ export default function SchemeContextMenu({ menu, onAction, onClose }) {
 
     element.style.left = `${Math.min(menu.x, window.innerWidth - rect.width)}px`
     element.style.top = `${Math.min(menu.y, window.innerHeight - rect.height)}px`
-  }, [menu])
+  }, [menu, visibleItems.length])
 
   useEffect(() => {
     function handleClose(event) {
@@ -52,9 +113,7 @@ export default function SchemeContextMenu({ menu, onAction, onClose }) {
     }
   }, [onClose])
 
-  const visibleItems = menu.item
-    ? items
-    : items.filter((item) => item.action === 'create')
+  if (visibleItems.length === 0) return null
 
   return createPortal(
     <div ref={menuRef} className="gfw__popup-menu __enabled">
@@ -66,15 +125,17 @@ export default function SchemeContextMenu({ menu, onAction, onClose }) {
                 <div className="__list-item--hr" />
               </div>
             ) : (
-              <div
+              <button
+                type="button"
                 className="__list-item"
                 key={item.action}
+                disabled={item.disabled}
                 onClick={() => onAction(item.action, menu.item)}
               >
-                <div className="__list-item--feed">
-                  <div className="__list-item--cell">{item.label}</div>
-                </div>
-              </div>
+                <span className="__list-item--feed">
+                  <span className="__list-item--cell">{t(item.labelKey)}</span>
+                </span>
+              </button>
             ),
           )}
         </div>

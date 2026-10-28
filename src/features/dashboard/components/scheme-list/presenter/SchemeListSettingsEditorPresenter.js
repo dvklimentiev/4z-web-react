@@ -1,9 +1,5 @@
 import { SchemesFilter } from '../../../../schemes'
 
-function getErrorMessage(error) {
-  return error instanceof Error ? error.message : 'Не удалось загрузить схемы'
-}
-
 export default class SchemeListSettingsEditorPresenter {
   constructor({ manager, schemesManager, unitId, onChange }) {
     if (
@@ -71,7 +67,8 @@ export default class SchemeListSettingsEditorPresenter {
       const unitId = Number(this.unitId)
 
       if (!Number.isFinite(unitId) || unitId <= 0) {
-        throw new Error('Не указано подразделение для загрузки схем')
+        this.manager.failLoading(null, 'unitRequired')
+        return []
       }
 
       const filter = new SchemesFilter({
@@ -93,7 +90,7 @@ export default class SchemeListSettingsEditorPresenter {
         return []
       }
 
-      this.manager.failLoading(getErrorMessage(error))
+      this.manager.failLoading(error, 'load')
 
       return []
     }

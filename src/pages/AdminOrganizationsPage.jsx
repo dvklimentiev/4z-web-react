@@ -6,6 +6,7 @@ import {
   updateAdminOrganization,
 } from '../features/admin-organizations/api/adminOrganizationsApi'
 import './adminOrganizationsPage.css'
+import { useTranslation } from '../shared/lib/localization'
 
 function createForm(unit = {}) {
   return {
@@ -27,7 +28,16 @@ function getUnitId(unit) {
   return unit?.id ?? unit?.wuid
 }
 
+const ADMIN_ORGANIZATIONS_ERROR_KEYS = {
+  action: 'adminOrganizations.errors.action',
+  load: 'adminOrganizations.errors.load',
+  detailLoad: 'adminOrganizations.errors.detailLoad',
+  notFound: 'adminOrganizations.errors.notFound',
+  save: 'adminOrganizations.errors.save',
+}
+
 export default function AdminOrganizationsPage() {
+  const { t } = useTranslation()
   const [organizations, setOrganizations] = useState([])
   const [search, setSearch] = useState('')
   const [selectedOrganization, setSelectedOrganization] = useState(null)
@@ -35,8 +45,16 @@ export default function AdminOrganizationsPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [isDetailLoading, setIsDetailLoading] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useState(null)
   const [status, setStatus] = useState('')
+
+  const errorText = error
+    ? error.message ||
+      t(
+        ADMIN_ORGANIZATIONS_ERROR_KEYS[error.code] ||
+          ADMIN_ORGANIZATIONS_ERROR_KEYS.action,
+      )
+    : ''
 
   const filteredOrganizations = useMemo(() => {
     const query = search.trim().toLowerCase()
@@ -61,7 +79,7 @@ export default function AdminOrganizationsPage() {
       })
       .catch((err) => {
         if (isActive) {
-          setError(err.message)
+          setError(err)
         }
       })
       .finally(() => {
@@ -81,14 +99,14 @@ export default function AdminOrganizationsPage() {
     setSelectedOrganization(unit)
     setForm(createForm(unit))
     setIsDetailLoading(true)
-    setError('')
+    setError(null)
 
     try {
       const data = await getAdminOrganization(id)
       setSelectedOrganization(data)
       setForm(createForm(data))
     } catch (err) {
-      setError(err.message)
+      setError(err)
     } finally {
       setIsDetailLoading(false)
     }
@@ -114,12 +132,15 @@ export default function AdminOrganizationsPage() {
     const id = getUnitId(selectedOrganization)
 
     if (!id) {
-      setError('Не найдена организация')
+      setError({
+        code: 'notFound',
+        message: '',
+      })
       return
     }
 
     setIsSaving(true)
-    setError('')
+    setError(null)
     setStatus('')
 
     try {
@@ -132,9 +153,9 @@ export default function AdminOrganizationsPage() {
       )
 
       setSelectedOrganization((current) => ({ ...current, ...form }))
-      setStatus('Сохранено')
+      setStatus('common.status.saved')
     } catch (err) {
-      setError(err.message)
+      setError(err)
     } finally {
       setIsSaving(false)
     }
@@ -144,27 +165,33 @@ export default function AdminOrganizationsPage() {
     <section className="admin-organizations-page">
       <header className="admin-organizations-page__header">
         <div>
-          <h1>Организации</h1>
-          <p>{organizations.length} всего</p>
+          <h1>{t('adminOrganizations.title')}</h1>
+          <p>
+            {t('adminOrganizations.total', {
+              count: organizations.length,
+            })}
+          </p>
         </div>
 
         <input
           className="admin-organizations-page__search"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Поиск"
+          placeholder={t('adminOrganizations.searchPlaceholder')}
         />
       </header>
 
-      {error && <div className="admin-organizations-page__error">{error}</div>}
+      {errorText && (
+        <div className="admin-organizations-page__error">{errorText}</div>
+      )}
 
       <div className="admin-organizations-table">
         <div className="admin-organizations-table__head">
-          <span>Организация</span>
-          <span>ИНН</span>
-          <span>Email</span>
-          <span>Телефон</span>
-          <span>Контакт</span>
+          <span>{t('adminOrganizations.organization')}</span>
+          <span>{t('adminOrganizations.columns.inn')}</span>
+          <span>{t('adminOrganizations.columns.email')}</span>
+          <span>{t('adminOrganizations.columns.phone')}</span>
+          <span>{t('adminOrganizations.columns.contact')}</span>
         </div>
 
         {filteredOrganizations.map((unit) => (
@@ -187,28 +214,28 @@ export default function AdminOrganizationsPage() {
 
         {isLoading && (
           <div className="admin-organizations-table__empty">
-            Загрузка организаций...
+            {t('adminOrganizations.states.loadingList')}
           </div>
         )}
 
         {!isLoading && !filteredOrganizations.length && (
           <div className="admin-organizations-table__empty">
-            Организации не найдены
+            {t('adminOrganizations.states.empty')}
           </div>
         )}
       </div>
 
       {selectedOrganization && (
-        <Modal isOpen title="Организация" size="lg">
+        <Modal isOpen title={t('adminOrganizations.organization')} size="lg">
           {isDetailLoading ? (
             <div className="admin-organizations-table__empty">
-              Загрузка организации...
+              {t('adminOrganizations.states.loadingDetail')}
             </div>
           ) : (
             <form className="admin-organization-form" onSubmit={handleSubmit}>
               <div className="admin-organization-form__fields">
                 <label>
-                  Название
+                  {t('adminOrganizations.fields.name')}
                   <input
                     name="name"
                     value={form.name}
@@ -217,7 +244,7 @@ export default function AdminOrganizationsPage() {
                 </label>
 
                 <label>
-                  Полное название
+                  {t('adminOrganizations.fields.fullName')}
                   <input
                     name="fullname"
                     value={form.fullname}
@@ -226,17 +253,17 @@ export default function AdminOrganizationsPage() {
                 </label>
 
                 <label>
-                  ИНН
+                  {t('adminOrganizations.fields.inn')}
                   <input name="inn" value={form.inn} onChange={handleChange} />
                 </label>
 
                 <label>
-                  КПП
+                  {t('adminOrganizations.fields.kpp')}
                   <input name="kpp" value={form.kpp} onChange={handleChange} />
                 </label>
 
                 <label>
-                  ОГРН
+                  {t('adminOrganizations.fields.ogrn')}
                   <input
                     name="ogrn"
                     value={form.ogrn}
@@ -245,7 +272,7 @@ export default function AdminOrganizationsPage() {
                 </label>
 
                 <label>
-                  Email
+                  {t('adminOrganizations.fields.email')}
                   <input
                     name="email"
                     value={form.email}
@@ -254,7 +281,7 @@ export default function AdminOrganizationsPage() {
                 </label>
 
                 <label>
-                  Телефон
+                  {t('adminOrganizations.fields.phone')}
                   <input
                     name="phone1"
                     value={form.phone1}
@@ -263,7 +290,7 @@ export default function AdminOrganizationsPage() {
                 </label>
 
                 <label>
-                  Адрес
+                  {t('adminOrganizations.fields.address')}
                   <input
                     name="realaddress"
                     value={form.realaddress}
@@ -272,7 +299,7 @@ export default function AdminOrganizationsPage() {
                 </label>
 
                 <label>
-                  Контактное лицо
+                  {t('adminOrganizations.fields.contactName')}
                   <input
                     name="contact_name"
                     value={form.contact_name}
@@ -281,12 +308,12 @@ export default function AdminOrganizationsPage() {
                 </label>
 
                 <label>
-                  Сайт
+                  {t('adminOrganizations.fields.website')}
                   <input name="web" value={form.web} onChange={handleChange} />
                 </label>
 
                 <label className="admin-organization-form__wide">
-                  Комментарий
+                  {t('adminOrganizations.fields.comment')}
                   <textarea
                     name="comment"
                     value={form.comment}
@@ -296,16 +323,20 @@ export default function AdminOrganizationsPage() {
               </div>
 
               {status && (
-                <div className="admin-organizations-page__status">{status}</div>
+                <div className="admin-organizations-page__status">
+                  {t(status)}
+                </div>
               )}
 
               <div className="admin-organization-form__actions">
                 <button type="submit" disabled={isSaving}>
-                  {isSaving ? 'Сохранение...' : 'Сохранить'}
+                  {isSaving
+                    ? t('common.status.saving')
+                    : t('common.actions.save')}
                 </button>
 
                 <button type="button" onClick={closeOrganization}>
-                  Закрыть
+                  {t('common.actions.close')}
                 </button>
               </div>
             </form>

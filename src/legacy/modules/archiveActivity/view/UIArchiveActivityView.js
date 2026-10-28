@@ -552,7 +552,10 @@ export default class UIArchiveActivityView extends UIView {
       let wrap = document.createElement('div')
       wrap.classList.add('objects-box-empty-iage--wrap')
       let clearTextP = document.createElement('p')
-      clearTextP.innerHTML = 'Аналитика'
+      clearTextP.innerHTML = {
+        ru: 'Аналитика',
+        en: 'Analytics',
+      }[Preferences.G_LOC]
 
       // let imgSpalsh = document.createElement('div')
       // imgSpalsh.classList.add('grv-watch__dialog-clear--image')

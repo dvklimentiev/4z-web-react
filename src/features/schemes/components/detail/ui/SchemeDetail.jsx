@@ -5,21 +5,45 @@ import SchemeTopBar from './SchemeTopBar'
 import SchemeViewer from './SchemeViewer'
 import useSchemeDetail from './useSchemeDetail'
 import useSchemeDetailResize from './useSchemeDetailResize'
+import { useTranslation } from '../../../../../shared/lib/localization'
 
 export default function SchemeDetail({
+  canUpdate = false,
   scheme,
   schemesManager,
   onBack,
   onEdit,
   onUpdate,
 }) {
+  const { t } = useTranslation()
   const detailRef = useRef(null)
   const viewerRef = useRef(null)
-
   const { presenter, state } = useSchemeDetail({
     schemeId: scheme.id,
     schemesManager,
   })
+
+  const zoom = state.zoom
+
+  function handleZoomChange(value) {
+    presenter.setZoom(value)
+  }
+
+  useEffect(() => {
+    viewerRef.current?.zoom(zoom)
+  }, [zoom, scheme.id, scheme.data, scheme.proxy])
+
+  const commandErrorKeys = {
+    commandNotAssigned: 'schemes.errors.commandNotAssigned',
+    commandSend: 'schemes.errors.commandSend',
+  }
+
+  const commandErrorText =
+    state.commandError?.message ||
+    t(
+      commandErrorKeys[state.commandError?.code] ||
+        'schemes.errors.commandSend',
+    )
 
   useSchemeDetailResize({
     detailRef,
@@ -32,10 +56,10 @@ export default function SchemeDetail({
       return
     }
 
-    UIToast.show(state.commandError, UIToast.LONG, UIToast.POSITION_BOTTOM)
+    UIToast.show(commandErrorText, UIToast.LONG, UIToast.POSITION_BOTTOM)
 
     presenter.clearCommandError()
-  }, [presenter, state.commandError])
+  }, [commandErrorText, presenter, state.commandError])
 
   return (
     <article
@@ -49,12 +73,15 @@ export default function SchemeDetail({
     >
       <section className="scheme-detail__main">
         <SchemeTopBar
+          canUpdate={canUpdate}
           scheme={scheme}
           onBack={onBack}
           onToggleInfo={() => presenter.toggleInfo()}
           onEdit={onEdit}
-          onZoomIn={() => viewerRef.current?.zoomIn()}
-          onZoomOut={() => viewerRef.current?.zoomOut()}
+          onZoomIn={() => handleZoomChange(zoom + 0.1)}
+          onZoomOut={() => handleZoomChange(zoom - 0.1)}
+          zoom={zoom}
+          onZoomChange={handleZoomChange}
         />
 
         <SchemeViewer
@@ -70,6 +97,7 @@ export default function SchemeDetail({
       </section>
 
       <SchemeInfoPanel
+        canUpdate={canUpdate}
         scheme={scheme}
         onUpdate={onUpdate}
         onResizeStart={(event) => {

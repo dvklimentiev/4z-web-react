@@ -4,10 +4,6 @@ import Scheme from '../../../model/data/Scheme'
 const MIN_SIDEBAR_WIDTH = 265
 const MAX_SIDEBAR_RATIO = 0.3
 
-function getErrorMessage(error, fallback) {
-  return error instanceof Error ? error.message : fallback
-}
-
 function copyScheme(source) {
   return Object.assign(new Scheme(), source)
 }
@@ -35,6 +31,37 @@ export default class SchemesExplorerPresenter {
 
     this.isInitialized = false
     this.detailRequestId = 0
+    this.permissions = {
+      canCreate: false,
+      canUpdate: false,
+      canRemove: false,
+    }
+  }
+
+  setPermissions({
+    canCreate = false,
+    canUpdate = false,
+    canRemove = false,
+  } = {}) {
+    this.permissions = {
+      canCreate: canCreate === true,
+      canUpdate: canUpdate === true,
+      canRemove: canRemove === true,
+    }
+
+    const state = this.manager.getState()
+
+    if (!this.permissions.canCreate && state.isCreateOpen) {
+      this.closeCreate()
+    }
+
+    if (!this.permissions.canUpdate && state.isProfileOpen) {
+      this.closeProfile()
+    }
+
+    if (!this.permissions.canUpdate && state.editorScheme) {
+      this.closeEditor()
+    }
   }
 
   async initialize(initialSchemeId = null) {
@@ -60,7 +87,8 @@ export default class SchemesExplorerPresenter {
       const unitId = Number(this.unitId)
 
       if (!Number.isFinite(unitId) || unitId <= 0) {
-        throw new Error('Не указано подразделение для загрузки схем')
+        this.manager.failListLoading(null, 'unitRequired')
+        return []
       }
 
       const filter = new SchemesFilter({
@@ -75,9 +103,7 @@ export default class SchemesExplorerPresenter {
 
       return items
     } catch (error) {
-      this.manager.failListLoading(
-        getErrorMessage(error, 'Не удалось загрузить схемы'),
-      )
+      this.manager.failListLoading(error, 'listLoad')
 
       return []
     }
@@ -178,11 +204,19 @@ export default class SchemesExplorerPresenter {
   async handleContextAction(action, item = null) {
     this.closeContextMenu()
 
-    if (!item) {
-      if (action === 'create') {
-        this.openCreate(null)
-      }
+    const permission = {
+      create: 'canCreate',
+      edit: 'canUpdate',
+      rename: 'canUpdate',
+      remove: 'canRemove',
+    }[action]
 
+    if (!permission || !this.permissions[permission]) {
+      return null
+    }
+
+    if (!item) {
+      if (action === 'create') this.openCreate(null)
       return null
     }
 
@@ -195,26 +229,19 @@ export default class SchemesExplorerPresenter {
       scheme = await this.selectScheme(item)
     }
 
-    if (!scheme) {
+    if (!scheme || !this.permissions[permission]) {
       return null
     }
 
-    if (action === 'create') {
-      this.openCreate(scheme)
-    }
-
-    if (action === 'rename') {
-      this.openProfile()
-    }
-
-    if (action === 'edit') {
-      this.openEditor(scheme)
-    }
+    if (action === 'create') this.openCreate(scheme)
+    if (action === 'rename') this.openProfile()
+    if (action === 'edit') this.openEditor(scheme)
 
     return scheme
   }
 
   openCreate(parent = null) {
+    if (!this.permissions.canCreate) return null
     this.manager.openCreate(parent)
   }
 
@@ -223,6 +250,7 @@ export default class SchemesExplorerPresenter {
   }
 
   openProfile() {
+    if (!this.permissions.canUpdate) return null
     const { selectedScheme } = this.manager.getState()
 
     if (!selectedScheme) {
@@ -237,6 +265,7 @@ export default class SchemesExplorerPresenter {
   }
 
   openEditor(scheme = null) {
+    if (!this.permissions.canUpdate) return null
     const editorScheme = scheme ?? this.manager.getState().selectedScheme
 
     if (!editorScheme) {
@@ -272,19 +301,18 @@ export default class SchemesExplorerPresenter {
         return null
       }
 
-      this.manager.failDetailLoading(
-        getErrorMessage(error, 'Не удалось загрузить схему'),
-      )
+      this.manager.failDetailLoading(error, 'detailLoad')
 
       return null
     }
   }
 
   async updateProfile(profile) {
+    if (!this.permissions.canUpdate) return null
     const currentScheme = this.manager.getState().selectedScheme
 
     if (!currentScheme) {
-      this.manager.setDetailError('Схема не выбрана')
+      this.manager.setDetailError(null, 'schemeRequired')
       return null
     }
 
@@ -294,7 +322,7 @@ export default class SchemesExplorerPresenter {
     scheme.description = profile?.description ?? currentScheme.description
 
     this.manager.setDetailLoading(true)
-    this.manager.setDetailError('')
+    this.manager.clearDetailError()
 
     try {
       await this.schemesManager.updateProfile(scheme)
@@ -309,15 +337,14 @@ export default class SchemesExplorerPresenter {
       return updatedScheme
     } catch (error) {
       this.manager.setDetailLoading(false)
-      this.manager.setDetailError(
-        getErrorMessage(error, 'Не удалось изменить схему'),
-      )
+      this.manager.setDetailError(error, 'update')
 
       return null
     }
   }
 
   async createScheme(profile) {
+    if (!this.permissions.canCreate) return null
     const state = this.manager.getState()
     const scheme = new Scheme()
 
@@ -327,7 +354,7 @@ export default class SchemesExplorerPresenter {
     scheme.name = profile?.name ?? ''
     scheme.description = profile?.description ?? ''
 
-    this.manager.setDetailError('')
+    this.manager.clearDetailError()
 
     try {
       const result = await this.schemesManager.create(scheme)
@@ -341,15 +368,14 @@ export default class SchemesExplorerPresenter {
 
       return result
     } catch (error) {
-      this.manager.setDetailError(
-        getErrorMessage(error, 'Не удалось создать схему'),
-      )
+      this.manager.setDetailError(error, 'create')
 
       return null
     }
   }
 
   updateEditorProxy(proxy) {
+    if (!this.permissions.canUpdate) return null
     const currentScheme = this.manager.getState().editorScheme
 
     if (!currentScheme) {
@@ -366,11 +392,12 @@ export default class SchemesExplorerPresenter {
   }
 
   async saveModel(model) {
+    if (!this.permissions.canUpdate) return null
     const state = this.manager.getState()
     const currentScheme = state.editorScheme
 
     if (!currentScheme) {
-      this.manager.setDetailError('Редактируемая схема не выбрана')
+      this.manager.setDetailError(null, 'editorSchemeRequired')
       return null
     }
 
@@ -378,7 +405,7 @@ export default class SchemesExplorerPresenter {
 
     scheme.data = model && typeof model === 'object' ? model : { nodes: [] }
 
-    this.manager.setDetailError('')
+    this.manager.clearDetailError()
 
     try {
       await this.schemesManager.updateModel(scheme)
@@ -393,20 +420,19 @@ export default class SchemesExplorerPresenter {
 
       return updatedScheme
     } catch (error) {
-      this.manager.setDetailError(
-        getErrorMessage(error, 'Не удалось сохранить схему'),
-      )
+      this.manager.setDetailError(error, 'save')
 
       return null
     }
   }
 
   async removeScheme(schemeOrId = null) {
+    if (!this.permissions.canRemove) return null
     const state = this.manager.getState()
     const target = schemeOrId ?? state.selectedScheme
     const id = target && typeof target === 'object' ? target.id : target
 
-    this.manager.setDetailError('')
+    this.manager.clearDetailError()
 
     try {
       const result = await this.schemesManager.remove(id)
@@ -420,9 +446,7 @@ export default class SchemesExplorerPresenter {
 
       return result
     } catch (error) {
-      this.manager.setDetailError(
-        getErrorMessage(error, 'Не удалось удалить схему'),
-      )
+      this.manager.setDetailError(error, 'remove')
 
       return null
     }

@@ -1,6 +1,17 @@
 import Loader from '../../../../../shared/ui/loader/Loader'
 import DatasetFilters from './DatasetFilters'
 import DatasetViewer from './DatasetViewer'
+import { useTranslation } from '../../../../../shared/lib/localization'
+
+const VALUES_ERROR_KEYS = {
+  valuesLoad: 'archive.errors.valuesLoad',
+  settingsApply: 'archive.errors.settingsApply',
+  parametersSave: 'archive.errors.parametersSave',
+  invalidParameter: 'archive.errors.invalidParameter',
+  parameterAlreadyAdded: 'archive.errors.parameterAlreadyAdded',
+  parameterReplace: 'archive.errors.parameterReplace',
+  parameterRemove: 'archive.errors.parameterRemove',
+}
 
 export default function DatasetDetailContent({
   state,
@@ -9,13 +20,24 @@ export default function DatasetDetailContent({
   onReplaceParameter,
   onRemoveParameter,
 }) {
+  const { t } = useTranslation()
   const filter = presenter.getFilterState()
+
+  const valuesErrorText = state.valuesError
+    ? state.valuesError.message ||
+      t(
+        VALUES_ERROR_KEYS[state.valuesError.code] ||
+          VALUES_ERROR_KEYS.valuesLoad,
+      )
+    : ''
 
   return (
     <>
       <DatasetFilters
         filter={filter}
+        hasReportSettings={Boolean(state.reportSettings)}
         isExporting={state.isExporting}
+        canExportReport={Boolean(state.reportSettings)}
         onStartChange={(part, value) =>
           presenter.changeFilterStart(part, value)
         }
@@ -26,12 +48,13 @@ export default function DatasetDetailContent({
         onApply={() => presenter.applyProxy()}
         onPrevPage={() => presenter.changePage(filter.page - 1)}
         onNextPage={() => presenter.changePage(filter.page + 1)}
-        onExport={() => presenter.exportValues()}
+        onConfigureReport={() => presenter.openReportSettings()}
+        onExportReport={() => presenter.exportValues()}
       />
 
       {state.isValuesLoading && <Loader />}
 
-      {state.valuesError && <p>{state.valuesError}</p>}
+      {valuesErrorText && <p role="alert">{valuesErrorText}</p>}
 
       {!state.isValuesLoading && !state.valuesError && (
         <DatasetViewer

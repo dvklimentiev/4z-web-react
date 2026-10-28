@@ -10,6 +10,7 @@ import ArchivePage from '../pages/ArchivePage'
 import UsersPage from '../pages/UsersPage'
 import SettingsPage from '../pages/SettingsPage'
 import EquipmentsPage from '../pages/EquipmentsPage'
+import AboutPage from '../pages/AboutPage'
 
 // import WebRtcCallerPage from '../pages/WebRtcCallerPage'
 // import WebRtcCalleePage from '../pages/WebRtcCalleePage'
@@ -24,6 +25,10 @@ import AdminSettingsPage from '../pages/AdminSettingsPage'
 import AdminSecurityLogPage from '../pages/AdminSecurityLogPage'
 import AdminOrganizationsPage from '../pages/AdminOrganizationsPage'
 import AdminSensorsPage from '../pages/AdminSensorsPage'
+import AdminRolesPage from '../pages/AdminRolesPage'
+import AdminRoleDetailsPage from '../pages/AdminRoleDetailsPage'
+
+import NotFoundPage from '../pages/NotFoundPage'
 
 export const router = createBrowserRouter([
   // {
@@ -69,7 +74,19 @@ export const router = createBrowserRouter([
             element: <AdminUsersPage />,
           },
           {
+            path: 'roles',
+            element: <AdminRolesPage />,
+          },
+          {
+            path: 'roles/:roleId',
+            element: <AdminRoleDetailsPage />,
+          },
+          {
             path: 'equipment',
+            element: <AdminEquipmentPage />,
+          },
+          {
+            path: 'equipment/:equipmentId',
             element: <AdminEquipmentPage />,
           },
           {
@@ -86,6 +103,10 @@ export const router = createBrowserRouter([
           },
           {
             path: 'sensors',
+            element: <AdminSensorsPage />,
+          },
+          {
+            path: 'sensors/:sensorId',
             element: <AdminSensorsPage />,
           },
         ],
@@ -132,8 +153,17 @@ export const router = createBrowserRouter([
             path: 'settings',
             element: <SettingsPage />,
           },
+          {
+            path: 'about',
+            element: <AboutPage />,
+          },
         ],
       },
     ],
+  },
+
+  {
+    path: '*',
+    element: <NotFoundPage />,
   },
 ])

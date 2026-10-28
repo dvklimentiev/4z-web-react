@@ -44,23 +44,24 @@ export default class NavigationDrawerManager {
   getItems() {
     return [
       new NavigationDrawerItem({
-        label: 'Профиль пользователя',
+        labelKey: 'navigation.drawer.profile',
         action: 'profile',
       }),
       new NavigationDrawerItem({
-        label: 'Настройки приложения',
+        labelKey: 'navigation.drawer.applicationSettings',
         action: 'application',
       }),
       new NavigationDrawerItem({
-        label: 'Обратная связь',
+        labelKey: 'navigation.drawer.feedback',
         action: 'feedback',
       }),
       new NavigationDrawerItem({
-        label: 'О приложении',
+        labelKey: 'navigation.drawer.about',
         action: 'about',
+        path: '/about',
       }),
       new NavigationDrawerItem({
-        label: 'Выйти',
+        labelKey: 'navigation.drawer.logout',
         action: 'logout',
       }),
     ]

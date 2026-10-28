@@ -1,15 +1,16 @@
 import Modal from '../../../shared/ui/modal/Modal'
+import { useTranslation } from '../../../shared/lib/localization'
 
-const labels = {
-  id: 'ID',
-  date: 'Время',
-  time: 'Время',
-  level: 'Уровень',
-  message: 'Сообщение',
-  qos: 'Качество обслуживания',
-  source_id: 'ID источника',
-  source_type: 'Тип источника',
-  type: 'Тип события',
+const labelKeys = {
+  id: 'equipment.detail.event.fields.id',
+  date: 'equipment.detail.event.fields.time',
+  time: 'equipment.detail.event.fields.time',
+  level: 'equipment.detail.event.fields.level',
+  message: 'equipment.detail.event.fields.message',
+  qos: 'equipment.detail.event.fields.qualityOfService',
+  source_id: 'equipment.detail.event.fields.sourceId',
+  source_type: 'equipment.detail.event.fields.sourceType',
+  type: 'equipment.detail.event.fields.eventType',
 }
 
 function formatValue(value) {
@@ -25,6 +26,7 @@ function formatValue(value) {
 }
 
 export default function EventDetailModal({ event, onClose }) {
+  const { t } = useTranslation()
   if (!event) {
     return null
   }
@@ -32,14 +34,16 @@ export default function EventDetailModal({ event, onClose }) {
   return (
     <Modal
       isOpen
-      title={`Событие #${event.id ?? ''}`}
+      title={t('equipment.detail.event.title', {
+        id: event.id ?? '',
+      })}
       size="lg"
       onClose={onClose}
     >
       <dl className="event-detail">
         {Object.entries(event).map(([key, value]) => (
           <div className="event-detail__row" key={key}>
-            <dt>{labels[key] || key}</dt>
+            <dt>{labelKeys[key] ? t(labelKeys[key]) : key}</dt>
             <dd>{formatValue(value)}</dd>
           </div>
         ))}

@@ -6,6 +6,8 @@ import {
 } from '../../features/auth/model/authStorage'
 import { wsQuery } from '../../shared/api/wsClient'
 import './adminSidebar.css'
+import { useTranslation } from '../../shared/lib/localization'
+import { toggleTheme } from '../../shared/lib/theme'
 
 function getRoles(user) {
   if (Array.isArray(user?.roles)) {
@@ -23,20 +25,50 @@ function isSuperAdmin(user) {
 }
 
 const menuItems = [
-  { label: 'Профиль', to: '/admin/profiles' },
-  { label: 'Датчики', to: '/admin/sensors' },
-  { label: 'Оборудование', to: '/admin/equipment' },
-  { label: 'Пользователи', to: '/admin/users' },
-  { label: 'Организации', to: '/admin/organizations', superOnly: true },
-  { label: 'Журнал безопасности', to: '/admin/security-log' },
-  { label: 'Настройки', to: '/admin/settings' },
+  {
+    labelKey: 'navigation.admin.profile',
+    to: '/admin/profiles',
+  },
+  {
+    labelKey: 'navigation.admin.sensors',
+    to: '/admin/sensors',
+  },
+  {
+    labelKey: 'navigation.admin.equipment',
+    to: '/admin/equipment',
+  },
+  {
+    labelKey: 'navigation.admin.users',
+    to: '/admin/users',
+  },
+  {
+    labelKey: 'accessRoles.title',
+    to: '/admin/roles',
+  },
+  {
+    labelKey: 'navigation.admin.organizations',
+    to: '/admin/organizations',
+    superOnly: true,
+  },
+  {
+    labelKey: 'navigation.admin.securityLog',
+    to: '/admin/security-log',
+  },
+  {
+    labelKey: 'navigation.admin.settings',
+    to: '/admin/settings',
+  },
 ]
 
 export default function AdminSidebar({ authData: authDataProp }) {
+  const { t } = useTranslation()
   const navigate = useNavigate()
 
   const authData = authDataProp ?? getAdminAuthData()
-  const adminName = authData?.user?.name || authData?.login || 'Администратор'
+  const adminName =
+    authData?.user?.name ||
+    authData?.login ||
+    t('navigation.admin.defaultUserName')
   const adminEmail =
     authData?.user?.email || authData?.user?.login || authData?.login || ''
   const adminAvatar = authData?.user?.avatar
@@ -58,16 +90,6 @@ export default function AdminSidebar({ authData: authDataProp }) {
       clearAdminAuthData()
       navigate('/auth', { replace: true })
     }
-  }
-
-  function toggleTheme() {
-    const root = document.documentElement
-    const currentTheme =
-      root.dataset.theme || localStorage.getItem('theme') || 'light'
-    const nextTheme = currentTheme === 'light' ? 'dark' : 'light'
-
-    root.dataset.theme = nextTheme
-    localStorage.setItem('theme', nextTheme)
   }
 
   return (
@@ -102,7 +124,7 @@ export default function AdminSidebar({ authData: authDataProp }) {
                   : 'admin-sidebar__link'
               }
             >
-              {item.label}
+              {t(item.labelKey)}
             </NavLink>
           ))}
       </nav>
@@ -112,8 +134,8 @@ export default function AdminSidebar({ authData: authDataProp }) {
           type="button"
           className="admin-sidebar__theme"
           onClick={toggleTheme}
-          title="Theme"
-          aria-label="Переключить тему"
+          title={t('navigation.actions.toggleTheme')}
+          aria-label={t('navigation.actions.toggleTheme')}
         >
           ◐
         </button>
@@ -123,7 +145,7 @@ export default function AdminSidebar({ authData: authDataProp }) {
           className="admin-sidebar__logout"
           onClick={handleLogout}
         >
-          Выход
+          {t('navigation.actions.logout')}
         </button>
       </div>
     </aside>

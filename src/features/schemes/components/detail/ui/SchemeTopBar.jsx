@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react'
-import Preferences from 'Lib/preferences/index.js'
+import { useLayoutEffect, useRef } from 'react'
+import { useTranslation } from '../../../../../shared/lib/localization'
 import UISchemeDetailTopMenu from 'Modules/schemaDetail/view/UISchemeDetailTopMenu.js'
 import 'UIKit/TopHeaderView/main.scss'
 
@@ -17,32 +17,59 @@ function getCurrentPage(scheme) {
   }
 }
 
-export default function SchemeTopBar({ scheme, onBack, onToggleInfo, onEdit, onZoomIn, onZoomOut }) {
+export default function SchemeTopBar({
+  canUpdate = false,
+  scheme,
+  onBack,
+  onToggleInfo,
+  onEdit,
+  onZoomIn,
+  onZoomOut,
+  zoom,
+  onZoomChange,
+}) {
+  const { locale, t } = useTranslation()
   const hostRef = useRef(null)
   const menuRef = useRef(null)
-  const callbacksRef = useRef({ onBack, onToggleInfo, onEdit, onZoomIn, onZoomOut })
 
-  useEffect(() => {
-    callbacksRef.current = { onBack, onToggleInfo, onEdit, onZoomIn, onZoomOut }
-  }, [onBack, onToggleInfo, onEdit, onZoomIn, onZoomOut])
+  const callbacksRef = useRef({
+    canUpdate,
+    onBack,
+    onToggleInfo,
+    onEdit,
+    onZoomIn,
+    onZoomOut,
+  })
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    callbacksRef.current = {
+      canUpdate,
+      onBack,
+      onToggleInfo,
+      onEdit,
+      onZoomIn,
+      onZoomOut,
+    }
+  }, [canUpdate, onBack, onToggleInfo, onEdit, onZoomIn, onZoomOut])
+
+  useLayoutEffect(() => {
     const host = hostRef.current
-
-    Preferences.G_LOC = 'ru'
-
     const menu = new UISchemeDetailTopMenu()
+
+    menu.setEditable(false)
 
     menu.on('popto', () => callbacksRef.current.onBack?.())
     menu.on('toggle', () => callbacksRef.current.onToggleInfo?.())
 
     menu.on('select', (event) => {
-      if (event?.type === 'edit') {
+      if (event?.type === 'edit' && callbacksRef.current.canUpdate === true) {
         callbacksRef.current.onEdit?.()
       }
+
       if (event?.type === 'zoomIn') {
         callbacksRef.current.onZoomIn?.()
       }
+
       if (event?.type === 'zoomOut') {
         callbacksRef.current.onZoomOut?.()
       }
@@ -55,16 +82,39 @@ export default function SchemeTopBar({ scheme, onBack, onToggleInfo, onEdit, onZ
       host.replaceChildren()
       menuRef.current = null
     }
-  }, [])
+  }, [locale])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const menu = menuRef.current
     const page = getCurrentPage(scheme)
 
+    menu?.setEditable(canUpdate === true)
     menu?.setName(scheme.name || '')
     menu?.setOnline(scheme.netstate)
     menu?.setCurrentPage(page.url, page.title)
-  }, [scheme])
+  }, [scheme, locale, canUpdate])
 
-  return <div ref={hostRef} className="scheme-top-bar" />
+  return (
+    <div className="scheme-top-bar">
+      <div ref={hostRef} className="scheme-top-bar__menu" />
+
+      <label className="scheme-top-bar__zoom">
+        <span>{t('schemes.zoomLabel')}</span>
+
+        <input
+          type="range"
+          min={20}
+          max={220}
+          step={1}
+          value={Math.round(zoom * 100)}
+          onChange={(event) => onZoomChange(Number(event.target.value) / 100)}
+          aria-valuetext={`${Math.round(zoom * 100)}%`}
+        />
+
+        <span className="scheme-top-bar__zoom-value">
+          {Math.round(zoom * 100)}%
+        </span>
+      </label>
+    </div>
+  )
 }

@@ -121,9 +121,16 @@
 }
 
 .archive-empty-state {
-  display: grid;
-  place-items: center;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
   color: var(--color-text-muted);
+}
+
+.archive-empty-state img {
+  width: 200px;
 }
 
 .archive-empty-state p {
@@ -157,21 +164,23 @@
 
 .dataset-table__row {
   display: grid;
-  grid-auto-columns: minmax(80px, max-content);
-  grid-auto-flow: column;
+  grid-template-columns: var(--dataset-columns);
   border-bottom: 1px solid var(--color-border-soft);
+  font-variant-numeric: tabular-nums;
 }
 
 .dataset-table__row:last-child {
   border-bottom: 0;
 }
 
-.dataset-table__row span {
+.dataset-table__row > span {
+  min-width: 0;
+  box-sizing: border-box;
   padding: 10px;
   border-right: 1px solid var(--color-border-soft);
 }
 
-.dataset-table__row span:last-child {
+.dataset-table__row > span:last-child {
   border-right: 0;
 }
 
@@ -247,23 +256,28 @@
   font-size: 13px;
 }
 
-.dataset-filters select,
-.dataset-filters input,
-.dataset-filters button {
+.dataset-filters > select,
+.dataset-filters > button,
+.dataset-filters__report-actions > button,
+.dataset-period-picker__input,
+.dataset-time-picker__input {
   min-height: 36px;
   padding: 7px 10px;
+  box-sizing: border-box;
   border: 1px solid var(--color-border-soft);
   border-radius: 5px;
   background: var(--color-surface);
   color: var(--color-text);
 }
 
-.dataset-filters button {
+.dataset-filters > button,
+.dataset-filters__report-actions > button {
   border-color: var(--color-primary);
   cursor: pointer;
 }
 
-.dataset-filters button:hover {
+.dataset-filters > button:hover,
+.dataset-filters__report-actions > button:hover {
   background: var(--color-primary);
   color: white;
 }
@@ -459,7 +473,7 @@
 .dataset-table__header-caption {
   min-width: 0;
   margin: 0;
-  padding: 10px 5px !important;
+  padding: 10px !important;
   overflow: hidden;
   border: 0 !important;
   background: transparent;
@@ -665,12 +679,108 @@
   align-items: center;
 }
 
-.dataset-filters__period input[type='date'] {
-  min-width: 140px;
+.react-datepicker-wrapper.dataset-period-picker {
+  flex: 0 0 320px;
+  width: 320px;
+  min-width: 320px;
 }
 
-.dataset-filters__period input[type='time'] {
-  min-width: 105px;
+.dataset-period-picker__input,
+.dataset-time-picker__input {
+  width: 100%;
+  cursor: pointer;
+  text-align: center;
+}
+
+.react-datepicker-wrapper.dataset-time-picker {
+  flex: 0 0 90px;
+  width: 90px;
+  min-width: 90px;
+}
+
+.dataset-time-picker__input {
+  width: 100%;
+  cursor: pointer;
+  text-align: center;
+}
+
+.react-datepicker-popper.dataset-period-picker__popper {
+  z-index: 1000;
+}
+
+.dataset-period-picker__calendar.react-datepicker {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: inherit;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 18%);
+}
+
+.dataset-period-picker__calendar .react-datepicker__header {
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface-muted);
+}
+
+.dataset-period-picker__calendar .react-datepicker__month-select,
+.dataset-period-picker__calendar .react-datepicker__year-select {
+  padding: 4px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.dataset-period-picker__calendar .react-datepicker__current-month,
+.dataset-period-picker__calendar .react-datepicker__day-name,
+.dataset-period-picker__calendar .react-datepicker__day {
+  color: var(--color-text);
+}
+
+.dataset-period-picker__calendar .react-datepicker__day--in-range,
+.dataset-period-picker__calendar .react-datepicker__day--in-selecting-range {
+  background: color-mix(
+    in srgb,
+    var(--color-primary) 25%,
+    var(--color-surface)
+  );
+  color: var(--color-text);
+}
+
+.dataset-period-picker__calendar .react-datepicker__day--selected,
+.dataset-period-picker__calendar .react-datepicker__day--range-start,
+.dataset-period-picker__calendar .react-datepicker__day--range-end {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.dataset-period-picker__calendar .react-datepicker-time__header {
+  color: var(--color-text);
+}
+
+.dataset-period-picker__calendar .react-datepicker__time-container {
+  border-left: 1px solid var(--color-border);
+}
+
+.dataset-period-picker__calendar
+  .react-datepicker__time-container
+  .react-datepicker__time {
+  background: var(--color-surface);
+}
+
+.dataset-period-picker__calendar .react-datepicker__time-list-item {
+  color: var(--color-text);
+  transition: background-color 150ms ease;
+}
+
+.dataset-period-picker__calendar .react-datepicker__time-list-item:hover {
+  background: var(--color-surface-hover) !important;
+}
+
+.dataset-period-picker__calendar .react-datepicker__time-list-item--selected {
+  background: var(--color-primary) !important;
+  color: var(--color-on-primary) !important;
 }
 
 .dataset-top-bar {
@@ -711,7 +821,7 @@
   height: 16px;
   margin-left: 5px;
   border: 0;
-  background: url('/img/general/icon-window.png') center / 14px 14px no-repeat;
+  background: url('../../assets/global/window.png') center / 14px 14px no-repeat;
 }
 
 .dataset-top-bar .grv_dialog-menu__button.__menu {
@@ -719,7 +829,8 @@
   height: 16px;
   margin-left: 5px;
   border: 0;
-  background: url('/img/general/icon-dots.png') center / 4px 14px no-repeat;
+  background: url('../../assets/global/menu-dots.png') center / 4px 14px
+    no-repeat;
 }
 
 .dataset-top-bar .grv_dialog-menu--options {
@@ -730,9 +841,27 @@
   color: var(--color-text-muted);
 }
 
-.dataset-filters__export {
+.dataset-filters__report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-left: auto;
+}
+
+.dataset-filters__report-actions button {
   font-weight: 600;
+}
+
+.dataset-filters > button:disabled,
+.dataset-filters__report-actions > button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.dataset-filters > button:disabled:hover,
+.dataset-filters__report-actions > button:disabled:hover {
+  background: var(--color-surface);
+  color: var(--color-text);
 }
 
 .dataset-filters__page {
@@ -1033,4 +1162,372 @@
   border-radius: 7px;
   background: color-mix(in srgb, var(--color-danger) 8%, transparent);
   color: var(--color-danger);
+}
+
+.dataset-filters__period {
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 16px;
+}
+
+.dataset-filters__boundary,
+.dataset-filters__source {
+  display: grid;
+  gap: 6px;
+}
+
+.dataset-filters__boundary > label,
+.dataset-filters__source > span {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.dataset-filters__datetime {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dataset-filters__datetime > input,
+.dataset-filters__source > select {
+  min-height: 36px;
+  box-sizing: border-box;
+  padding: 7px 10px;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 5px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.dataset-filters__datetime > input {
+  min-width: 150px;
+}
+
+.dataset-filters__source > select {
+  min-width: 180px;
+}
+
+/* Цифры на осях графика */
+.dataset-chart .xtick text,
+.dataset-chart .ytick text {
+  fill: var(--color-text) !important;
+}
+
+/* Названия осей */
+.dataset-chart .xtitle,
+.dataset-chart .ytitle {
+  fill: var(--color-text) !important;
+}
+
+/* Названия показателей в легенде */
+.dataset-chart .legendtext {
+  fill: var(--color-text) !important;
+}
+
+.dataset-chart-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 320px;
+}
+
+.dataset-chart-panel > .dataset-chart {
+  flex: 1;
+  height: 0;
+  min-height: 240px;
+}
+
+.dataset-chart-legend {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  max-height: 140px;
+  overflow-y: auto;
+  padding: 12px 16px;
+  border-top: 1px solid var(--color-border-soft);
+  background: var(--color-surface);
+}
+
+.dataset-chart-legend__item,
+.dataset-chart-legend__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dataset-chart-legend__label {
+  min-height: 32px;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.dataset-chart-legend__label input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+
+.dataset-chart-legend__color {
+  width: 24px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.dataset-chart-legend__item[data-visible='false'] .dataset-chart-legend__label {
+  opacity: 0.55;
+}
+
+.dataset-chart-legend__menu {
+  min-width: 30px;
+  min-height: 32px;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+/* Общая панель выбора данных */
+.dataset-filters {
+  gap: 12px 16px;
+  padding: 16px;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 12px;
+  background: var(--color-surface);
+}
+
+.dataset-filters__source > select,
+.dataset-filters__datetime > input,
+.dataset-filters .dataset-time-picker__input {
+  min-height: 40px;
+  border-color: var(--color-border);
+  border-radius: 8px;
+  font: inherit;
+}
+
+.dataset-filters > button,
+.dataset-filters__report-actions > button {
+  min-height: 40px;
+  padding: 8px 14px;
+  border-color: var(--color-border);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 13px;
+}
+
+.dataset-filters > button:first-of-type {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: 600;
+}
+
+/* Карточка графика */
+.archive-viewer__chart {
+  background: var(--color-surface);
+}
+
+.dataset-chart-panel {
+  box-sizing: border-box;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 12px;
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+/* Панель управления */
+.dataset-chart-toolbar {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+}
+
+.dataset-chart-toolbar__title {
+  color: var(--color-text);
+  font-size: 14px;
+}
+
+.dataset-chart-toolbar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dataset-chart-tool {
+  min-height: 36px;
+  padding: 7px 12px;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* Наведение на неактивную кнопку */
+.dataset-chart-tool:not([aria-pressed='true']):hover:not(:disabled) {
+  border-color: var(--color-primary);
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+}
+
+/* Активная кнопка */
+.dataset-chart-tool[aria-pressed='true'] {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+/* Наведение на активную кнопку */
+.dataset-chart-tool[aria-pressed='true']:hover:not(:disabled) {
+  border-color: var(--color-primary-hover);
+  background: var(--color-primary-hover);
+  color: var(--color-on-primary);
+}
+
+.dataset-chart-tool:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.dataset-chart-tool:focus-visible,
+.dataset-chart-legend__menu:focus-visible,
+.dataset-chart-legend__label input:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.dataset-chart-hint {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0 14px 10px;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Переключатели показателей */
+.dataset-chart-legend {
+  gap: 8px;
+  padding: 12px 14px;
+}
+
+.dataset-chart-legend__item {
+  padding: 4px 6px 4px 10px;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 10px;
+  background: var(--color-surface-hover);
+}
+
+.dataset-chart-legend__label {
+  font-size: 13px;
+}
+
+.dataset-chart-legend__item[data-visible='true'] {
+  border-color: color-mix(
+    in srgb,
+    var(--color-primary) 35%,
+    var(--color-border-soft)
+  );
+}
+
+.dataset-chart-legend__menu {
+  border-color: transparent;
+  background: transparent;
+}
+
+.dataset-chart-legend__menu:hover:not(:disabled) {
+  background: var(--color-surface);
+  color: var(--color-primary);
+}
+
+.react-datepicker-wrapper.dataset-date-picker {
+  flex: 0 0 150px;
+  width: 150px;
+  min-width: 150px;
+}
+
+.dataset-date-picker__input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.dataset-date-picker__input:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Дни календаря */
+.dataset-period-picker__calendar .react-datepicker__day {
+  border-radius: 7px;
+}
+
+.dataset-period-picker__calendar .react-datepicker__day:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+}
+
+.dataset-period-picker__calendar .react-datepicker__day--keyboard-selected {
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+}
+
+.dataset-period-picker__calendar .react-datepicker__day--selected,
+.dataset-period-picker__calendar .react-datepicker__day--selected:hover {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.dataset-period-picker__calendar .react-datepicker__day--outside-month {
+  opacity: 0.35;
+}
+
+.dataset-period-picker__calendar .react-datepicker__day--disabled,
+.dataset-period-picker__calendar .react-datepicker__day--disabled:hover {
+  background: transparent;
+  color: var(--color-text-muted);
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* Стрелки переключения месяцев */
+.dataset-period-picker__calendar .react-datepicker__navigation-icon::before {
+  border-color: var(--color-text);
+}
+
+.dataset-period-picker__popper .react-datepicker__triangle {
+  fill: var(--color-surface-muted);
+  color: var(--color-surface-muted);
+}
+
+.dataset-filters > button:first-of-type:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+  color: var(--color-on-primary);
+  box-shadow: 0 3px 10px
+    color-mix(in srgb, var(--color-primary) 25%, transparent);
+}
+
+.dataset-filters > button:first-of-type:active:not(:disabled) {
+  box-shadow: none;
 }

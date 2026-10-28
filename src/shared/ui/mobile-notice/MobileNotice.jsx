@@ -1,14 +1,17 @@
-import logo from '../../../assets/img/logo.png'
+import logo from '../../../assets/global/logo.png'
 import './mobileNotice.css'
+import { useTranslation } from '../../lib/localization'
 
 export default function MobileNotice() {
+  const { t } = useTranslation()
+
   return (
     <section className="mobile-notice">
-      <img className="mobile-notice__logo" src={logo} alt="4Z-Диспетчер" />
+      <img className="mobile-notice__logo" src={logo} alt={t('product.name')} />
 
-      <h1>4Z-Диспетчер</h1>
+      <h1>{t('product.name')}</h1>
 
-      <p>Мобильная версия 4Z-Диспетчер находится в разработке</p>
+      <p>{t('mobileNotice.message')}</p>
     </section>
   )
 }

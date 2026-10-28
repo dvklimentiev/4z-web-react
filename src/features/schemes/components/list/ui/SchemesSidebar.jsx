@@ -1,5 +1,6 @@
 import Loader from '../../../../../shared/ui/loader/Loader'
 import SchemeTree from './SchemeTree'
+import { useTranslation } from '../../../../../shared/lib/localization'
 
 export default function SchemesSidebar({
   items,
@@ -14,6 +15,16 @@ export default function SchemesSidebar({
   onContextMenu,
   onResizeStart,
 }) {
+  const { t } = useTranslation()
+
+  const errorKeys = {
+    listLoad: 'schemes.errors.listLoad',
+    unitRequired: 'schemes.errors.unitRequired',
+  }
+
+  const errorText =
+    error?.message || t(errorKeys[error?.code] || 'schemes.errors.listLoad')
+
   return (
     <aside className="schemes-sidebar">
       <div
@@ -27,7 +38,7 @@ export default function SchemesSidebar({
       <input
         className="schemes-search"
         type="search"
-        placeholder="Поиск"
+        placeholder={t('schemes.sidebar.searchPlaceholder')}
         value={search}
         onChange={(event) => onSearch(event.target.value)}
       />
@@ -41,7 +52,9 @@ export default function SchemesSidebar({
       >
         {isLoading && <Loader />}
 
-        {!isLoading && error && <p className="scheme-tree__empty">{error}</p>}
+        {!isLoading && error && (
+          <p className="scheme-tree__empty">{errorText}</p>
+        )}
 
         {!isLoading && !error && (
           <SchemeTree

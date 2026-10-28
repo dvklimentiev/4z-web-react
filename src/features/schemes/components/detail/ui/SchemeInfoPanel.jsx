@@ -1,29 +1,35 @@
-import { useEffect, useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import 'Legacy/prototypeExtensions.js'
 import UISchemeSettings from 'UI/scheme/SchemeSettings/index.js'
-import Preferences from 'Lib/preferences/index.js'
-import equipmentSchemesTreeIcon from '../../../../../assets/img/svg/equipmentSchemes-icon-tree.png'
-import schemesTreeIcon from '../../../../../assets/img/svg/schemes-icon-tree.png'
+import { useTranslation } from '../../../../../shared/lib/localization'
+import equipmentSchemesTreeIcon from '../../../../../assets/schemes/tree-root.png'
+import schemesTreeIcon from '../../../../../assets/schemes/tree-item.png'
 
-export default function SchemeInfoPanel({ scheme, onUpdate, onResizeStart }) {
+export default function SchemeInfoPanel({
+  canUpdate = false,
+  scheme,
+  onUpdate,
+  onResizeStart,
+}) {
+  const { locale } = useTranslation()
   const hostRef = useRef(null)
   const panelRef = useRef(null)
-  const onUpdateRef = useRef(onUpdate)
+  const callbacksRef = useRef({ canUpdate, onUpdate })
 
-  useEffect(() => {
-    onUpdateRef.current = onUpdate
-  }, [onUpdate])
+  useLayoutEffect(() => {
+    callbacksRef.current = { canUpdate, onUpdate }
+  }, [canUpdate, onUpdate])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const host = hostRef.current
 
-    Preferences.G_LOC = 'ru'
-
-    const panel = new UISchemeSettings()
+    const panel = new UISchemeSettings(undefined, {
+      editable: canUpdate === true,
+    })
 
     panel.on('update', (event) => {
-      if (event?.attr) {
-        onUpdateRef.current?.(event.attr)
+      if (callbacksRef.current.canUpdate === true && event?.attr) {
+        callbacksRef.current.onUpdate?.(event.attr)
       }
     })
 
@@ -34,11 +40,11 @@ export default function SchemeInfoPanel({ scheme, onUpdate, onResizeStart }) {
       host.replaceChildren()
       panelRef.current = null
     }
-  }, [])
+  }, [locale, canUpdate])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     panelRef.current?.setData(scheme)
-  }, [scheme])
+  }, [scheme, locale, canUpdate])
 
   const isRootItem = scheme.parent == null
   const infoIcon = isRootItem ? equipmentSchemesTreeIcon : schemesTreeIcon

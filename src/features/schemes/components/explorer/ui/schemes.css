@@ -337,13 +337,25 @@
 }
 
 .gfw__popup-menu .__list-item {
-  min-width: 120px;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 180px;
   height: 40px;
+  padding: 0;
+  border: 0;
   background-color: #fff;
+  cursor: pointer;
+  text-align: left;
 }
 
-.gfw__popup-menu .__list-item:hover {
+.gfw__popup-menu .__list-item:not(:disabled):hover {
   background-color: #0985ff;
+}
+
+.gfw__popup-menu .__list-item--feed,
+.gfw__popup-menu .__list-item--cell {
+  display: block;
 }
 
 .gfw__popup-menu .__list-item--cell {
@@ -353,10 +365,16 @@
     100 13px/20px Arial,
     Helvetica,
     sans-serif;
+  white-space: nowrap;
 }
 
-.gfw__popup-menu .__list-item:hover .__list-item--cell {
+.gfw__popup-menu .__list-item:not(:disabled):hover .__list-item--cell {
   color: #fff;
+}
+
+.gfw__popup-menu .__list-item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .__list-item--selector {
@@ -1227,6 +1245,36 @@
   position: relative;
   flex: 0 0 auto;
   margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.scheme-top-bar__menu {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.scheme-top-bar__zoom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  color: var(--color-text);
+  font-size: 13px;
+}
+
+.scheme-top-bar__zoom input {
+  width: 140px;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.scheme-top-bar__zoom-value {
+  min-width: 4ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .scheme-top-bar .gwf__object-ctrl--panel {
@@ -1239,7 +1287,8 @@
   height: 16px;
   margin-left: 5px;
   border: 0;
-  background: url('/img/general/icon-window.png') center / 14px 14px no-repeat;
+  background: url('../../../../../assets/global/window.png') center / 14px 14px
+    no-repeat;
 }
 
 .scheme-top-bar .grv_dialog-menu__button.__menu {
@@ -1247,14 +1296,16 @@
   height: 16px;
   margin-left: 5px;
   border: 0;
-  background: url('/img/general/icon-dots.png') center / 4px 14px no-repeat;
+  background: url('../../../../../assets/global/menu-dots.png') center / 4px
+    14px no-repeat;
 }
 
 .scheme-top-bar .button__page-link {
   width: 18px;
   height: 18px;
   border: 0;
-  background: url('/img/general/icon-link.png') 0 0 / 36px 18px no-repeat;
+  background: url('../../../../../assets/schemes/link.png') 0 0 / 36px 18px
+    no-repeat;
 }
 
 .scheme-top-bar .button__page-link:hover {
@@ -1623,4 +1674,19 @@
   min-width: 0;
   max-width: 100%;
   line-height: 1.25;
+}
+
+.scheme-info-panel .scheme-info-panel__name-text {
+  padding: 4px 6px;
+  font-weight: 500;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.scheme-info-panel
+  .scheme-info-panel__description-text
+  .grv_watch__info-container
+  > span:last-child {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }

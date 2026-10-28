@@ -1,248 +1,278 @@
 .admin-sensors-page {
+  --sensors-border: color-mix(
+    in srgb,
+    var(--color-border) 40%,
+    var(--color-surface)
+  );
+
+  min-width: 0;
   padding: 32px;
+  color: var(--color-text);
 }
 
+/* Заголовок */
+
 .admin-sensors-page__header {
+  display: block;
+  margin-bottom: 24px;
+}
+
+.admin-sensors-page__title-row {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
-  align-items: flex-start;
-  margin-bottom: 18px;
+}
+
+.admin-sensors-page__title-row > button {
+  flex-shrink: 0;
 }
 
 .admin-sensors-page__header h1 {
   margin: 0;
   font-size: 28px;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 
 .admin-sensors-page__header p {
-  margin: 6px 0 0;
-  color: var(--text-muted, #667085);
+  margin: 8px 0 0;
+  color: var(--color-text-muted);
+  font-size: 15px;
+  line-height: 1.5;
 }
 
+/* Кнопки */
+
 .admin-sensors-page button {
-  border: 0;
+  min-height: 40px;
+  padding: 9px 14px;
+  border: 1px solid transparent;
   border-radius: 8px;
-  padding: 10px 14px;
-  background: #1f6feb;
-  color: #fff;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font: inherit;
   cursor: pointer;
+}
+
+.admin-sensors-page button:not(:disabled):hover {
+  background: var(--color-primary-hover);
 }
 
 .admin-sensors-page button:disabled {
   opacity: 0.55;
-  cursor: default;
+  cursor: not-allowed;
 }
+
+.admin-sensors-page button:focus-visible,
+.admin-sensors-page input:focus-visible,
+.admin-sensors-page select:focus-visible,
+.admin-sensors-page a:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+/* Поиск и поля */
 
 .admin-sensors-page__filters {
   display: flex;
-  gap: 10px;
   align-items: center;
-  margin-bottom: 18px;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.admin-sensors-page__filters input {
+  flex: 1;
+  min-width: 0;
+}
+
+.admin-sensors-page__filters select {
+  min-width: 180px;
 }
 
 .admin-sensors-page__filters input,
 .admin-sensors-page__filters select,
 .admin-sensors-form input {
-  min-height: 40px;
-  border: 1px solid #d0d5dd;
+  box-sizing: border-box;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
   border-radius: 8px;
-  padding: 0 12px;
-  background: #fff;
-  color: #101828;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
 }
 
-.admin-sensors-page__filters input {
-  flex: 1;
+.admin-sensors-page input::placeholder {
+  color: var(--color-placeholder);
 }
+
+.admin-sensors-page input:disabled,
+.admin-sensors-page select:disabled {
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+/* Ошибки */
 
 .admin-sensors-page__error {
-  margin-bottom: 12px;
-  border: 1px solid #fecdca;
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border: 1px solid
+    color-mix(in srgb, var(--color-action-danger) 40%, transparent);
   border-radius: 8px;
-  padding: 10px 12px;
-  background: #fffbfa;
-  color: #b42318;
+  background: color-mix(
+    in srgb,
+    var(--color-action-danger) 10%,
+    var(--color-surface)
+  );
+  color: var(--color-action-danger);
+  line-height: 1.5;
 }
 
+/* Таблица списка */
+
 .admin-sensors-table {
-  overflow: hidden;
-  border: 1px solid #eaecf0;
-  border-radius: 8px;
-  background: #fff;
+  overflow-x: auto;
+  border: 1px solid var(--sensors-border);
+  border-radius: 12px;
+  background: var(--color-surface);
 }
 
 .admin-sensors-table__head,
 .admin-sensors-table__row {
   display: grid;
-  grid-template-columns: 80px 160px 1.4fr 80px 1fr 100px 130px 100px;
-  gap: 12px;
+  box-sizing: border-box;
+  min-width: 1080px;
+  grid-template-columns:
+    64px 160px minmax(140px, 1.4fr) 72px
+    minmax(130px, 1fr) 100px 120px 100px;
   align-items: center;
-  padding: 13px 16px;
+  gap: 12px;
+  padding: 14px 16px;
 }
 
 .admin-sensors-table__head {
-  background: #f9fafb;
-  color: #667085;
+  background: var(--color-surface-hover);
+  color: var(--color-text-muted);
   font-size: 13px;
   font-weight: 600;
 }
 
 .admin-sensors-table__row {
-  border-top: 1px solid #eaecf0;
+  border-top: 1px solid var(--sensors-border);
   cursor: pointer;
 }
 
 .admin-sensors-table__row:hover {
-  background: #f9fafb;
+  background: var(--color-surface-hover);
+}
+
+.admin-sensors-table__row > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .admin-sensors-table__row button {
-  padding: 8px 10px;
-  background: #f04438;
+  min-height: 36px;
+  padding: 7px 10px;
+  background: var(--color-action-danger);
+}
+
+.admin-sensors-table__row button:not(:disabled):hover {
+  background: var(--color-action-danger-hover);
 }
 
 .admin-sensors-table__empty {
-  padding: 22px;
-  color: #667085;
+  margin: 0;
+  padding: 24px;
+  color: var(--color-text-muted);
   text-align: center;
 }
 
-.admin-sensors-modal {
-  position: fixed;
-  inset: 0;
-  z-index: 80;
+/* Хлебные крошки */
+
+.admin-sensors-page__breadcrumbs {
+  margin-bottom: 20px;
+  overflow-x: auto;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.admin-sensors-page__breadcrumbs ol {
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 24px;
-  background: rgb(16 24 40 / 52%);
-}
-
-.admin-sensors-modal__dialog {
-  display: flex;
-  width: min(720px, 100%);
-  max-height: calc(100vh - 48px);
-  flex-direction: column;
-  overflow: hidden;
-  border-radius: 12px;
-  background: #fff;
-  box-shadow: 0 24px 80px rgb(16 24 40 / 24%);
-}
-
-.admin-sensors-modal__dialog--wide {
-  width: min(980px, 100%);
-}
-
-.admin-sensors-modal__dialog > header,
-.admin-sensors-modal__dialog > footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 18px 20px;
-  border-bottom: 1px solid #eaecf0;
-}
-
-.admin-sensors-modal__dialog > footer {
-  border-top: 1px solid #eaecf0;
-  border-bottom: 0;
-  justify-content: flex-end;
-}
-
-.admin-sensors-modal__dialog h2 {
+  flex-wrap: nowrap;
+  gap: 10px;
   margin: 0;
-  font-size: 20px;
+  padding: 0;
+  list-style: none;
+  white-space: nowrap;
 }
 
-.admin-sensors-modal__dialog header button,
-.admin-sensors-modal__dialog footer button:first-child {
-  background: #f2f4f7;
-  color: #344054;
-}
-
-.admin-sensors-modal__dialog > header,
-.admin-sensors-modal__dialog > footer,
-.admin-sensors-tabs {
+.admin-sensors-page__breadcrumbs li {
   flex: 0 0 auto;
 }
 
-.admin-sensors-modal__dialog--wide > .admin-sensors-simple-table,
-.admin-sensors-modal__dialog--wide > .admin-sensors-detail-grid,
-.admin-sensors-modal__dialog--wide > .admin-sensors-form {
-  min-height: 0;
-  overflow: auto;
+.admin-sensors-page__breadcrumbs a {
+  color: inherit;
+  text-decoration: none;
 }
 
-.admin-sensors-modal__dialog--wide > .admin-sensors-simple-table {
-  flex: 1;
+.admin-sensors-page__breadcrumbs a:hover {
+  color: var(--color-primary);
 }
 
-.admin-sensors-form {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  padding: 20px;
+.admin-sensors-page__breadcrumbs [aria-current='page'] {
+  color: var(--color-text);
 }
 
-.admin-sensors-form label {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  color: #344054;
-  font-size: 14px;
-  font-weight: 600;
+/* Карточка датчика */
+
+.admin-sensors-detail {
+  overflow: hidden;
+  border: 1px solid var(--sensors-border);
+  border-radius: 16px;
+  background: var(--color-surface);
 }
 
-.admin-sensors-form__actions {
-  grid-column: 1 / -1;
-  display: flex;
-  justify-content: flex-end;
+.admin-sensors-detail > .admin-sensors-page__error {
+  margin: 20px 20px 0;
 }
 
 .admin-sensors-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
-  padding: 16px 20px 0;
-  border-top: 1px solid #eaecf0;
+  padding: 20px;
+  border-bottom: 1px solid var(--sensors-border);
 }
 
 .admin-sensors-tabs button {
-  background: #f2f4f7;
-  color: #344054;
+  background: var(--color-tabs-bg);
+  color: var(--color-text-muted);
 }
 
-.admin-sensors-tabs button.is-active {
-  background: #1f6feb;
-  color: #fff;
+.admin-sensors-tabs button:not(:disabled):hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text);
 }
+
+.admin-sensors-tabs button.is-active,
+.admin-sensors-tabs button.is-active:not(:disabled):hover {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+/* Обзор и данные вкладок */
 
 .admin-sensors-detail-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   padding: 20px;
-}
-
-.admin-sensors-detail-grid div,
-.admin-sensors-simple-table div {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  border: 1px solid #eaecf0;
-  border-radius: 8px;
-  padding: 12px;
-}
-
-.admin-sensors-detail-grid span,
-.admin-sensors-simple-table span {
-  color: #667085;
-}
-
-.admin-sensors-detail-grid strong,
-.admin-sensors-simple-table strong {
-  color: #101828;
-  text-align: right;
 }
 
 .admin-sensors-simple-table {
@@ -252,18 +282,143 @@
   padding: 20px;
 }
 
+.admin-sensors-detail-grid > div,
+.admin-sensors-simple-table > div {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px;
+  border: 1px solid var(--sensors-border);
+  border-radius: 8px;
+}
+
+.admin-sensors-detail-grid span,
+.admin-sensors-simple-table span {
+  min-width: 0;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.admin-sensors-detail-grid strong,
+.admin-sensors-simple-table strong {
+  min-width: 0;
+  color: var(--color-text);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* Формы */
+
+.admin-sensors-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding: 20px;
+}
+
+.admin-sensors-form label {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 7px;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.admin-sensors-form input {
+  width: 100%;
+  min-width: 0;
+}
+
+.admin-sensors-form__actions {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+  padding-top: 8px;
+}
+
+/* Окно добавления */
+
+.admin-sensors-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgb(0 0 0 / 48%);
+}
+
+.admin-sensors-modal__dialog {
+  display: flex;
+  width: min(720px, 100%);
+  max-height: calc(100vh - 48px);
+  flex-direction: column;
+  overflow-y: auto;
+  border: 1px solid var(--sensors-border);
+  border-radius: 16px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 24px 80px var(--color-shadow);
+}
+
+.admin-sensors-modal__dialog > header,
+.admin-sensors-modal__dialog > footer {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px;
+}
+
+.admin-sensors-modal__dialog > header {
+  border-bottom: 1px solid var(--sensors-border);
+}
+
+.admin-sensors-modal__dialog > footer {
+  justify-content: flex-end;
+  border-top: 1px solid var(--sensors-border);
+}
+
+.admin-sensors-modal__dialog h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.admin-sensors-modal__dialog > .admin-sensors-page__error {
+  margin: 16px 20px 0;
+}
+
+.admin-sensors-modal__dialog > header button,
+.admin-sensors-modal__dialog > footer button:first-child {
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+}
+
+.admin-sensors-modal__dialog > header button:not(:disabled):hover,
+.admin-sensors-modal__dialog > footer button:first-child:not(:disabled):hover {
+  background: var(--color-surface-hover);
+}
+
+/* Тёмная тема и узкие экраны */
+
+[data-theme='dark'] .admin-sensors-page input,
+[data-theme='dark'] .admin-sensors-page select {
+  color-scheme: dark;
+}
+
 @media (max-width: 900px) {
-  .admin-sensors-table__head,
-  .admin-sensors-table__row {
-    grid-template-columns: 70px 1fr 1fr;
+  .admin-sensors-page {
+    padding: 24px;
   }
 
-  .admin-sensors-table__head span:nth-child(n + 4),
-  .admin-sensors-table__row span:nth-child(n + 4) {
-    display: none;
+  .admin-sensors-page__title-row {
+    flex-wrap: wrap;
   }
 
-  .admin-sensors-page__header,
   .admin-sensors-page__filters {
     flex-direction: column;
     align-items: stretch;

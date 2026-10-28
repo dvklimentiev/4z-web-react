@@ -17,6 +17,11 @@ function mergeState(defaultState, savedState) {
     ...defaultState,
     ...savedState,
 
+    settings: {
+      ...defaultState.settings,
+      ...(isPlainObject(savedState.settings) ? savedState.settings : {}),
+    },
+
     dashboard: {
       ...defaultState.dashboard,
       ...(isPlainObject(savedState.dashboard) ? savedState.dashboard : {}),
@@ -34,6 +39,11 @@ function mergeState(defaultState, savedState) {
     schemes: {
       ...defaultState.schemes,
       ...(isPlainObject(savedState.schemes) ? savedState.schemes : {}),
+    },
+
+    equipment: {
+      ...defaultState.equipment,
+      ...(isPlainObject(savedState.equipment) ? savedState.equipment : {}),
     },
 
     tables: isPlainObject(savedState.tables)

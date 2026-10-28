@@ -4,6 +4,14 @@ import UserProfileJSONEncoder from '../coder/UserProfileJSONEncoder'
 import CompanyProfile from '../data/CompanyProfile'
 import UserProfile from '../data/UserProfile'
 
+function createProfileError(code, message = '') {
+  const error = new Error(typeof message === 'string' ? message : '')
+
+  error.code = code
+
+  return error
+}
+
 function getRequiredId(value, entityName) {
   const id = Number(value)
 
@@ -14,9 +22,9 @@ function getRequiredId(value, entityName) {
   return id
 }
 
-function assertRequestSucceeded(result, message) {
+function assertRequestSucceeded(result, fallbackCode) {
   if (result?.state === false) {
-    throw new Error(result?.message || message)
+    throw createProfileError(fallbackCode, result?.message || '')
   }
 }
 
@@ -80,7 +88,7 @@ export default class ProfileManager {
 
     const result = await this.remoteAPI.updateUser(userId, changes)
 
-    assertRequestSucceeded(result, 'Сервер не сохранил изменения профиля.')
+    assertRequestSucceeded(result, 'userSave')
 
     return profile
   }
@@ -89,12 +97,12 @@ export default class ProfileManager {
     const id = getRequiredId(userId, 'user')
 
     if (typeof password !== 'string' || !password) {
-      throw new Error('Введите новый пароль.')
+      throw createProfileError('passwordRequired')
     }
 
     const result = await this.remoteAPI.changePassword(id, password)
 
-    assertRequestSucceeded(result, 'Пароль не был изменён.')
+    assertRequestSucceeded(result, 'passwordSave')
 
     return true
   }
@@ -105,7 +113,7 @@ export default class ProfileManager {
     const record = getSingleRecord(data)
 
     if (!record) {
-      throw new Error('Профиль организации не найден.')
+      throw createProfileError('companyNotFound')
     }
 
     return CompanyProfileJSONDecoder.parse(record)
@@ -119,14 +127,14 @@ export default class ProfileManager {
     const companyId = getRequiredId(profile.id, 'company')
 
     if (!profile.name.trim()) {
-      throw new Error('Введите наименование организации.')
+      throw createProfileError('companyNameRequired')
     }
 
     const attributes = CompanyProfileJSONEncoder.default(profile)
 
     const result = await this.remoteAPI.updateCompany(companyId, attributes)
 
-    assertRequestSucceeded(result, 'Сервер не сохранил изменения организации.')
+    assertRequestSucceeded(result, 'companySave')
 
     const savedProfile = await this.getCompany(companyId)
 
@@ -138,7 +146,7 @@ export default class ProfileManager {
     )
 
     if (!isSaved) {
-      throw new Error('Сервер принял запрос, но не сохранил изменения.')
+      throw createProfileError('companyNotPersisted')
     }
 
     return savedProfile

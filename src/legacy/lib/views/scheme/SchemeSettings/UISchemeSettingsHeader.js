@@ -3,7 +3,7 @@ import UIAvatarInputView from 'UIKit/AvatarInput'
 import Preferences from 'Lib/preferences'
 
 export default class UISchemeSettingsHeader {
-  constructor(data) {
+  constructor(data, { editable = true } = {}) {
     let _bound = this
     _bound.element = document.createElement('div')
     _bound.element.classList.add('grv_watch__info-heading')
@@ -26,11 +26,14 @@ export default class UISchemeSettingsHeader {
     _bound.vNameInput.setAttribute('type', 'text')
     _bound.vNameInput.setAttribute(
       'placeholder',
-      GRes.Fields.name.placeholder[Preferences.G_LOC]
+      GRes.Fields.name.placeholder[Preferences.G_LOC],
     )
     _bound.vNameInput.setAttribute('name', 'name')
 
-    vName.appendChild(_bound.vNameInput)
+    _bound.vNameText = document.createElement('div')
+    _bound.vNameText.classList.add('scheme-info-panel__name-text')
+
+    vName.appendChild(editable === true ? _bound.vNameInput : _bound.vNameText)
 
     vNameWrap.appendChild(vName)
     vAvatarWrap.appendChild(_bound.vAvatar.element)
@@ -47,6 +50,7 @@ export default class UISchemeSettingsHeader {
   }
   setData(data) {
     let _bound = this
+
     if (data instanceof Object && typeof data.name == 'string') {
       _bound.setAvatar(data.name)
       _bound.vNameInput.value = data.name
@@ -54,6 +58,8 @@ export default class UISchemeSettingsHeader {
       _bound.setAvatar(null)
       _bound.vNameInput.value = ''
     }
+
+    _bound.vNameText.textContent = _bound.vNameInput.value
   }
   disable(e) {
     let _bound = this

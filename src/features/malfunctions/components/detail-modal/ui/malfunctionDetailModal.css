@@ -1,0 +1,71 @@
+.malfunction-detail-modal__message {
+  margin: 0 0 20px;
+  padding: 24px;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.malfunction-detail-modal__message--error {
+  color: var(--color-danger);
+}
+
+.malfunction-detail-modal__fields {
+  max-height: 60vh;
+  margin: 0 0 20px;
+  overflow-y: auto;
+  color: var(--color-text);
+  text-align: left;
+}
+
+.malfunction-detail-modal__row {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) 2fr;
+  gap: 20px;
+  padding: 12px;
+  border-bottom: 1px solid var(--color-border-soft);
+}
+
+.malfunction-detail-modal__row:last-child {
+  border-bottom: 0;
+}
+
+.malfunction-detail-modal__row dt {
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.malfunction-detail-modal__row dd {
+  min-width: 0;
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.malfunction-detail-modal__json {
+  max-width: 100%;
+  margin: 0;
+  padding: 10px;
+  border-radius: 8px;
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.malfunction-detail-modal__overlay {
+  background: transparent;
+}
+
+.malfunction-detail-modal__actions {
+  display: flex;
+  justify-content: center;
+  margin: 0 0 20px;
+}
+
+@media (max-width: 640px) {
+  .malfunction-detail-modal__row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}

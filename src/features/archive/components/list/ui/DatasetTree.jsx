@@ -1,8 +1,9 @@
 import { useMemo } from 'react'
-import strokeBackIcon from '../../../../../assets/img/svg/stroke-back.svg'
-import archiveParentIcon from '../../../../../assets/img/svg/arhive-parent.png'
-import archiveChildIcon from '../../../../../assets/img/svg/archive-child.png'
+import strokeBackIcon from '../../../../../assets/global/back.svg'
+import archiveParentIcon from '../../../../../assets/archive/tree-root.png'
+import archiveChildIcon from '../../../../../assets/archive/tree-item.png'
 import DatasetTreeModel from '../model/DatasetTreeModel'
+import { useTranslation } from '../../../../../shared/lib/localization'
 
 export default function DatasetTree({
   items,
@@ -13,6 +14,7 @@ export default function DatasetTree({
   onSelect,
   onContextMenu,
 }) {
+  const { t } = useTranslation()
   const tree = useMemo(
     () => new DatasetTreeModel(items).build(query),
     [items, query],
@@ -23,7 +25,7 @@ export default function DatasetTree({
   const isSearchActive = Boolean(query.trim())
 
   if (!tree.length) {
-    return <p className="dataset-tree__empty">Наборы данных отсутствуют</p>
+    return <p className="dataset-tree__empty">{t('archive.sidebar.empty')}</p>
   }
 
   return (
@@ -53,6 +55,7 @@ function DatasetTreeItem({
   onSelect,
   onContextMenu,
 }) {
+  const { t } = useTranslation()
   const { item, children } = node
 
   const hasChildren = children.length > 0
@@ -73,6 +76,11 @@ function DatasetTreeItem({
             className="dataset-tree__toggle"
             type="button"
             aria-expanded={isOpen}
+            aria-label={
+              isOpen
+                ? t('archive.sidebar.collapse')
+                : t('archive.sidebar.expand')
+            }
             onClick={() => onToggle(item.id)}
           >
             <img
@@ -108,7 +116,7 @@ function DatasetTreeItem({
             <img src={treeIcon} alt="" />
           </span>
 
-          <strong>{item.name || 'Без названия'}</strong>
+          <strong>{item.name || t('archive.sidebar.untitled')}</strong>
         </button>
       </div>
 

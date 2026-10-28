@@ -10,6 +10,8 @@ import {
   saveAuthData,
   saveAdminAuthData,
 } from './authStorage'
+import { wssConnection } from '../../../legacy/core/networkLayer/wss/index.js'
+import { isConnectionAuthenticated } from './authConnection'
 
 let userRestorePromise = null
 let adminRestorePromise = null
@@ -31,12 +33,7 @@ async function restoreUserSessionOnce() {
     return false
   }
 
-  const AUTH_RESTORE_GRACE_PERIOD = 3000
-
-  if (
-    authData.authenticatedAt &&
-    Date.now() - authData.authenticatedAt < AUTH_RESTORE_GRACE_PERIOD
-  ) {
+  if (isConnectionAuthenticated(wssConnection.socket, 'user', authData.login)) {
     return true
   }
 
@@ -66,7 +63,11 @@ async function restoreUserSessionOnce() {
     return true
   } catch (error) {
     console.error('restoreUserSession failed:', error)
-    clearAuthData()
+
+    if (error.code === 'invalidCredentials') {
+      clearAuthData()
+    }
+
     return false
   }
 }
@@ -88,11 +89,8 @@ async function restoreAdminSessionOnce() {
     return false
   }
 
-  const AUTH_RESTORE_GRACE_PERIOD = 3000
-
   if (
-    authData.authenticatedAt &&
-    Date.now() - authData.authenticatedAt < AUTH_RESTORE_GRACE_PERIOD
+    isConnectionAuthenticated(wssConnection.socket, 'admin', authData.login)
   ) {
     return true
   }
@@ -123,7 +121,14 @@ async function restoreAdminSessionOnce() {
     return true
   } catch (error) {
     console.error('restoreAdminSession failed:', error)
-    clearAdminAuthData()
+
+    if (
+      error.code === 'invalidCredentials' ||
+      error.code === 'adminAccessDenied'
+    ) {
+      clearAdminAuthData()
+    }
+
     return false
   }
 }

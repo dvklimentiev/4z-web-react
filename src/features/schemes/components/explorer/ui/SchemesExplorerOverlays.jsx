@@ -1,8 +1,25 @@
 import SchemeContextMenu from '../../context-menu/ui/SchemeContextMenu'
 import SchemeProfileModal from '../../profile-form/ui/SchemeProfileModal'
+import { useTranslation } from '../../../../../shared/lib/localization'
 
-export default function SchemesExplorerOverlays({ state, presenter }) {
+export default function SchemesExplorerOverlays({
+  state,
+  presenter,
+  schemeWidget,
+  permissions,
+}) {
+  const { t } = useTranslation()
   async function handleContextAction(action, item) {
+    if (action === 'toggle-widget') {
+      presenter.closeContextMenu()
+
+      if (item) {
+        schemeWidget?.toggleScheme(item.id)
+      }
+
+      return
+    }
+
     const scheme = await presenter.handleContextAction(action, item)
 
     if (action !== 'remove' || !scheme) {
@@ -10,9 +27,10 @@ export default function SchemesExplorerOverlays({ state, presenter }) {
     }
 
     const confirmed = window.confirm(
-      `Удалить схему «${scheme.name}» и все её дочерние элементы?`,
+      t('schemes.confirmations.removeWithChildren', {
+        name: scheme.name,
+      }),
     )
-
     if (confirmed) {
       await presenter.removeScheme(scheme)
     }
@@ -20,7 +38,7 @@ export default function SchemesExplorerOverlays({ state, presenter }) {
 
   return (
     <>
-      {state.isProfileOpen && state.selectedScheme && (
+      {permissions.canUpdate && state.isProfileOpen && state.selectedScheme && (
         <SchemeProfileModal
           key={state.selectedScheme.id}
           scheme={state.selectedScheme}
@@ -29,7 +47,7 @@ export default function SchemesExplorerOverlays({ state, presenter }) {
         />
       )}
 
-      {state.isCreateOpen && (
+      {permissions.canCreate && state.isCreateOpen && (
         <SchemeProfileModal
           scheme={{
             name: '',
@@ -37,8 +55,10 @@ export default function SchemesExplorerOverlays({ state, presenter }) {
           }}
           title={
             state.createParentScheme
-              ? `Новая схема в «${state.createParentScheme.name}»`
-              : 'Новая схема'
+              ? t('schemes.profileForm.createInTitle', {
+                  name: state.createParentScheme.name,
+                })
+              : t('schemes.profileForm.createTitle')
           }
           onClose={() => presenter.closeCreate()}
           onSave={(profile) => presenter.createScheme(profile)}
@@ -48,6 +68,12 @@ export default function SchemesExplorerOverlays({ state, presenter }) {
       {state.contextMenu && (
         <SchemeContextMenu
           menu={state.contextMenu}
+          permissions={permissions}
+          isWidgetAvailable={Boolean(schemeWidget?.isAvailable)}
+          isInWidget={Boolean(
+            state.contextMenu.item &&
+            schemeWidget?.isSchemeSelected(state.contextMenu.item.id),
+          )}
           onClose={() => presenter.closeContextMenu()}
           onAction={handleContextAction}
         />

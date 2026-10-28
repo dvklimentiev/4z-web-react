@@ -80,75 +80,75 @@
 }
 
 .icon_schemes {
-  background-image: url('/img/svg/main-page-default.svg');
+  background-image: url('../../assets/navigation/home-default.svg');
 }
 
 .icon_equipments {
-  background-image: url('/img/svg/equipment-normal.svg');
+  background-image: url('../../assets/navigation/equipment-default.svg');
 }
 
 .icon_analytics {
-  background-image: url('/img/svg/graph-default.svg');
+  background-image: url('../../assets/navigation/graph-default.svg');
 }
 
 .icon_settings {
-  background-image: url('/img/svg/settings-default.svg');
+  background-image: url('../../assets/navigation/settings-default.svg');
 }
 
 .icon_tariff {
-  background-image: url('/img/svg/tariff-default.svg');
+  background-image: url('../../assets/navigation/tariff-default.svg');
 }
 
 .icon_favourites {
-  background-image: url('/img/svg/favorite-default.svg');
+  background-image: url('../../assets/navigation/favorite-default.svg');
 }
 
 .menu__link:hover .icon_schemes {
-  background-image: url('/img/svg/main-page-hover.svg');
+  background-image: url('../../assets/navigation/home-hover.svg');
 }
 
 .menu__link:hover .icon_equipments {
-  background-image: url('/img/svg/equipment-hover.svg');
+  background-image: url('../../assets/navigation/equipment-hover.svg');
 }
 
 .menu__link:hover .icon_analytics {
-  background-image: url('/img/svg/graph-hover.svg');
+  background-image: url('../../assets/navigation/graph-hover.svg');
 }
 
 .menu__link:hover .icon_settings {
-  background-image: url('/img/svg/settings-hover.svg');
+  background-image: url('../../assets/navigation/settings-hover.svg');
 }
 
 .menu__link:hover .icon_tariff {
-  background-image: url('/img/svg/tariff-hover.svg');
+  background-image: url('../../assets/navigation/tariff-hover.svg');
 }
 
 .menu__link:hover .icon_favourites {
-  background-image: url('/img/svg/favorite-hover.svg');
+  background-image: url('../../assets/navigation/favorite-hover.svg');
 }
 
 .menu__link--active .icon_schemes {
-  background-image: url('/img/svg/main-page-active.svg');
+  background-image: url('../../assets/navigation/home-active.svg');
 }
 
 .menu__link--active .icon_equipments {
-  background-image: url('/img/svg/equipment-active.svg');
+  background-image: url('../../assets/navigation/equipment-active.svg');
 }
 
 .menu__link--active .icon_analytics {
-  background-image: url('/img/svg/graph-active.svg');
+  background-image: url('../../assets/navigation/graph-active.svg');
 }
 
 .menu__link--active .icon_settings {
-  background-image: url('/img/svg/settings-active.svg');
+  background-image: url('../../assets/navigation/settings-active.svg');
 }
 
 .menu__link--active .icon_tariff {
-  background-image: url('/img/svg/tariff-active.svg');
+  background-image: url('../../assets/navigation/tariff-active.svg');
 }
 
 .menu__link--active .icon_favourites {
-  background-image: url('/img/svg/favorite-active.svg');
+  background-image: url('../../assets/navigation/favorite-active.svg');
 }
 
 .header__footer {
@@ -183,15 +183,15 @@
 }
 
 .icon_dashboard {
-  background-image: url('/img/svg/favorite-default.svg');
+  background-image: url('../../assets/navigation/favorite-default.svg');
 }
 
 .menu__link:hover .icon_dashboard {
-  background-image: url('/img/svg/favorite-hover.svg');
+  background-image: url('../../assets/navigation/favorite-hover.svg');
 }
 
 .menu__link--active .icon_dashboard {
-  background-image: url('/img/svg/favorite-active.svg');
+  background-image: url('../../assets/navigation/favorite-active.svg');
 }
 
 [data-theme='dark'] .main-header,

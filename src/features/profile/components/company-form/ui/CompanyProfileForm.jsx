@@ -2,19 +2,25 @@ import { ajwsx } from '../../../../../legacy/core/networkLayer/wss'
 import Loader from '../../../../../shared/ui/loader/Loader'
 import useCompanyProfileForm from './useCompanyProfileForm'
 import './companyProfileForm.css'
+import { useTranslation } from '../../../../../shared/lib/localization'
 
 const FIELDS = [
-  ['name', 'Наименование организации'],
-  ['fullName', 'Полное наименование'],
-  ['inn', 'ИНН'],
-  ['kpp', 'КПП'],
-  ['ogrn', 'ОГРН'],
-  ['email', 'Электронная почта', 'email'],
-  ['phone', 'Телефон'],
-  ['address', 'Адрес для корреспонденции'],
-  ['contactName', 'Контактное лицо'],
-  ['website', 'URL', 'url'],
+  ['name', 'profile.company.fields.name'],
+  ['fullName', 'profile.company.fields.fullName'],
+  ['inn', 'profile.company.fields.inn'],
+  ['kpp', 'profile.company.fields.kpp'],
+  ['ogrn', 'profile.company.fields.ogrn'],
+  ['email', 'profile.company.fields.email', 'email'],
+  ['phone', 'profile.company.fields.phone'],
+  ['address', 'profile.company.fields.address'],
+  ['contactName', 'profile.company.fields.contactName'],
+  ['website', 'profile.company.fields.website', 'url'],
 ]
+
+const LOAD_ERROR_KEYS = {
+  load: 'profile.company.errors.load',
+  companyNotFound: 'profile.company.errors.notFound',
+}
 
 export default function CompanyProfileForm({
   unit,
@@ -22,12 +28,18 @@ export default function CompanyProfileForm({
   onResult,
   onClose,
 }) {
+  const { t } = useTranslation()
   const { state, presenter } = useCompanyProfileForm({
     connector: ajwsx,
     unit,
     onUnitChange,
     onResult,
   })
+
+  const errorText = state.error
+    ? state.error.message ||
+      t(LOAD_ERROR_KEYS[state.error.code] || LOAD_ERROR_KEYS.load)
+    : ''
 
   function handleSubmit(event) {
     event.preventDefault()
@@ -38,18 +50,18 @@ export default function CompanyProfileForm({
     return <Loader className="company-profile-editor__loader" />
   }
 
-  if (state.error) {
+  if (errorText) {
     return (
       <div className="company-profile-editor__status">
-        <p>{state.error}</p>
+        <p role="alert">{errorText}</p>
 
         <div className="company-profile-editor__actions">
           <button type="button" onClick={() => presenter.load()}>
-            Повторить
+            {t('common.actions.retry')}
           </button>
 
           <button type="button" onClick={onClose}>
-            Закрыть
+            {t('common.actions.close')}
           </button>
         </div>
       </div>
@@ -63,9 +75,9 @@ export default function CompanyProfileForm({
       onSubmit={handleSubmit}
     >
       <div className="company-profile-editor__fields">
-        {FIELDS.map(([name, label, type = 'text']) => (
+        {FIELDS.map(([name, labelKey, type = 'text']) => (
           <label key={name}>
-            {label}
+            {t(labelKey)}
 
             <input
               type={type}
@@ -79,7 +91,7 @@ export default function CompanyProfileForm({
         ))}
 
         <label className="company-profile-editor__comment">
-          Комментарий
+          {t('profile.company.fields.comment')}
           <textarea
             name="comment"
             value={state.profile.comment}
@@ -92,11 +104,13 @@ export default function CompanyProfileForm({
 
       <div className="company-profile-editor__actions">
         <button type="submit" disabled={state.isSaving}>
-          {state.isSaving ? 'Сохранение...' : 'Сохранить'}
+          {state.isSaving
+            ? t('common.status.saving')
+            : t('common.actions.save')}
         </button>
 
         <button type="button" onClick={onClose}>
-          Закрыть
+          {t('common.actions.close')}
         </button>
       </div>
     </form>

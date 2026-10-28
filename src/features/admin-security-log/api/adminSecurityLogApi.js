@@ -1,5 +1,11 @@
 import { wsQuery } from '../../../shared/api/wsClient'
 
+function createAdminSecurityLogError(code, message = '') {
+  const error = new Error(message)
+  error.code = code
+  return error
+}
+
 function toArray(data) {
   if (Array.isArray(data)) return data
   if (data && typeof data === 'object') return Object.values(data)
@@ -24,9 +30,7 @@ export async function fetchAdminSecurityLogs(filter = {}) {
   }
 
   if (!response || response.error) {
-    throw new Error(
-      response?.error?.message || 'Не удалось загрузить журнал безопасности',
-    )
+    throw createAdminSecurityLogError('load', response?.error?.message || '')
   }
 
   return toArray(response.responseData)

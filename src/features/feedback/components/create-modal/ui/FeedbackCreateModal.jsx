@@ -3,8 +3,10 @@ import Modal from '../../../../../shared/ui/modal/Modal'
 import FeedbackCreateForm from '../../create-form/ui/FeedbackCreateForm'
 import FeedbackList from '../../list/ui/FeedbackList'
 import './feedbackCreateModal.css'
+import { useTranslation } from '../../../../../shared/lib/localization'
 
 export default function FeedbackCreateModal({ user, unitId, onClose }) {
+  const { t } = useTranslation()
   const [activeTab, setActiveTab] = useState('create')
 
   const [listRevision, setListRevision] = useState(0)
@@ -17,7 +19,7 @@ export default function FeedbackCreateModal({ user, unitId, onClose }) {
   return (
     <Modal
       isOpen
-      title="Обратная связь"
+      title={t('feedback.title')}
       size="lg"
       onClose={onClose}
       showDefaultAction={false}
@@ -26,7 +28,7 @@ export default function FeedbackCreateModal({ user, unitId, onClose }) {
         <div
           className="feedback-modal-view__tabs"
           role="tablist"
-          aria-label="Раздел обратной связи"
+          aria-label={t('feedback.tabs.ariaLabel')}
         >
           <button
             id="feedback-create-tab"
@@ -37,7 +39,7 @@ export default function FeedbackCreateModal({ user, unitId, onClose }) {
             className={activeTab === 'create' ? 'is-active' : ''}
             onClick={() => setActiveTab('create')}
           >
-            Новое обращение
+            {t('feedback.tabs.create')}
           </button>
 
           <button
@@ -49,7 +51,7 @@ export default function FeedbackCreateModal({ user, unitId, onClose }) {
             className={activeTab === 'mine' ? 'is-active' : ''}
             onClick={() => setActiveTab('mine')}
           >
-            Мои обращения
+            {t('feedback.tabs.mine')}
           </button>
         </div>
 

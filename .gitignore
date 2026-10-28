@@ -30,3 +30,4 @@ dist-ssr
 /src/pages/WebRtcCallerPage.jsx
 /src/pages/WebRtcDemoPage.jsx
 /src/features/webrtc-demo/
+/webrtc 3/

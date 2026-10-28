@@ -1,22 +1,53 @@
 const WIDGET_DEFINITIONS = [
   {
     type: 'scheme-list',
-    title: 'Схемы',
-    description: 'Быстрый доступ к выбранным схемам',
+    titleKey: 'dashboard.widgets.schemeList.title',
+    descriptionKey: 'dashboard.widgets.schemeList.description',
     defaultSize: '1x1',
+
     defaultSettings: {
       schemeIds: [],
     },
   },
+
   {
     type: 'documentation',
-    title: 'Документация',
-    description: 'Быстрый доступ к документам и ссылкам',
+    titleKey: 'dashboard.widgets.documentation.title',
+    descriptionKey: 'dashboard.widgets.documentation.description',
     defaultSize: '1x1',
+
     defaultSettings: {
       presetIds: [],
       customLinks: [],
     },
+  },
+
+  {
+    type: 'malfunction-list',
+    titleKey: 'dashboard.widgets.malfunctions.title',
+    descriptionKey: 'dashboard.widgets.malfunctions.description',
+    defaultSize: '1x1',
+
+    defaultSettings: {},
+  },
+
+  {
+    type: 'calendar',
+    titleKey: 'dashboard.widgets.calendar.title',
+    descriptionKey: 'dashboard.widgets.calendar.description',
+    defaultSize: '2x2',
+
+    defaultSettings: {
+      notesByDate: {},
+    },
+  },
+
+  {
+    type: 'maintenance-calendar',
+    titleKey: 'dashboard.widgets.maintenanceCalendar.title',
+    descriptionKey: 'dashboard.widgets.maintenanceCalendar.description',
+    defaultSize: '2x2',
+    defaultSettings: {},
   },
 ]
 

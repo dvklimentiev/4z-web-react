@@ -1,4 +1,15 @@
 import { wsQuery } from '../../../shared/api/wsClient'
+import { wssConnection } from '../../../legacy/core/networkLayer/wss/index.js'
+import {
+  clearConnectionAuthentication,
+  markConnectionAuthenticated,
+} from '../model/authConnection'
+
+function createAuthError(code) {
+  const error = new Error()
+  error.code = code
+  return error
+}
 
 function createPlatformEndpoint() {
   return {
@@ -12,6 +23,7 @@ function createPlatformEndpoint() {
 
 export async function loginUser({ login, password }) {
   const authLogin = login.trim()
+  clearConnectionAuthentication()
 
   const response = await wsQuery('user.signIn', {
     login: authLogin,
@@ -22,29 +34,28 @@ export async function loginUser({ login, password }) {
   console.log('user.signIn response:', response)
 
   if (!response || response.error) {
-    const code = response?.error?.code
-
-    throw new Error(getAuthErrorMessage(code))
+    throw createAuthError(getAuthErrorCode(response?.error?.code))
   }
 
   if (!response.responseData) {
-    throw new Error('Сервер не вернул данные пользователя')
+    throw createAuthError('userDataMissing')
   }
 
+  markConnectionAuthenticated(wssConnection.socket, 'user', authLogin)
   return response.responseData
 }
 
-function getAuthErrorMessage(code) {
+function getAuthErrorCode(code) {
   switch (code) {
     case 203:
-      return 'Пользователь уже авторизован'
+      return 'alreadyAuthorized'
     case 404:
-      return 'Неверный логин или пароль'
+      return 'invalidCredentials'
     case 413:
-      return 'Превышено число попыток'
+      return 'tooManyAttempts'
     case 501:
-      return 'Достигнуто максимальное число операторов'
+      return 'operatorLimitReached'
     default:
-      return 'Ошибка авторизации'
+      return 'authorization'
   }
 }

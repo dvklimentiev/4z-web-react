@@ -10,6 +10,10 @@ export default class EquipmentDetailManager {
   createSnapshot() {
     return {
       activeTab: this.state.activeTab,
+      parameters: this.state.parameters,
+      isParametersLoading: this.state.isParametersLoading,
+      parametersError: this.state.parametersError,
+      areParametersLoaded: this.state.areParametersLoaded,
     }
   }
 
@@ -36,6 +40,28 @@ export default class EquipmentDetailManager {
 
   setActiveTab(activeTab) {
     this.state.activeTab = activeTab
+    this.commit()
+  }
+
+  beginParametersLoading() {
+    this.state.isParametersLoading = true
+    this.state.parametersError = null
+    this.commit()
+  }
+
+  setParameters(parameters) {
+    this.state.parameters = Array.isArray(parameters) ? parameters : []
+    this.state.isParametersLoading = false
+    this.state.parametersError = null
+    this.state.areParametersLoaded = true
+    this.commit()
+  }
+
+  setParametersError(error) {
+    this.state.parameters = []
+    this.state.isParametersLoading = false
+    this.state.parametersError = error
+    this.state.areParametersLoaded = false
     this.commit()
   }
 

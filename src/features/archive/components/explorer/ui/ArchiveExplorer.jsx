@@ -8,28 +8,50 @@ import useArchiveExplorer from './useArchiveExplorer'
 import useArchiveHotkeys from './useArchiveHotkeys'
 import useArchiveSidebarResize from './useArchiveSidebarResize'
 import '../../../archive.css'
+import archiveStateIcon from '../../../../../assets/archive/empty-state.png'
+import { useTranslation } from '../../../../../shared/lib/localization'
 
-function confirmDatasetRemoval(dataset) {
+function confirmDatasetRemoval(dataset, t) {
   if (typeof window === 'undefined') {
     return false
   }
 
-  const name = dataset?.name || 'Без названия'
+  const name = dataset?.name || t('archive.sidebar.untitled')
 
   return window.confirm(
-    `Удалить набор данных «${name}» и все его дочерние элементы?`,
+    t('archive.confirmations.removeWithChildren', {
+      name,
+    }),
   )
 }
 
 export default function ArchiveExplorer({ unitId, userId }) {
+  const { t } = useTranslation()
   const pageRef = useRef(null)
+
+  const confirmRemove = useCallback(
+    (dataset) => confirmDatasetRemoval(dataset, t),
+    [t],
+  )
 
   const { state, presenter, archiveManager } = useArchiveExplorer({
     connector: ajwsx,
     unitId,
     userId,
-    confirmRemove: confirmDatasetRemoval,
+    confirmRemove,
   })
+
+  const detailErrorKeys = {
+    detailLoad: 'archive.errors.detailLoad',
+    create: 'archive.errors.create',
+    remove: 'archive.errors.remove',
+    datasetRequired: 'archive.errors.datasetRequired',
+    update: 'archive.errors.update',
+  }
+
+  const detailErrorText =
+    state.detailError?.message ||
+    t(detailErrorKeys[state.detailError?.code] || 'archive.errors.detailLoad')
 
   const handleDatasetChange = useCallback(
     (dataset) => presenter.synchronizeSelectedDataset(dataset),
@@ -56,7 +78,7 @@ export default function ArchiveExplorer({ unitId, userId }) {
       <DatasetDetail
         dataset={state.selectedDataset}
         archiveManager={archiveManager}
-        error={state.detailError}
+        error={state.detailError ? detailErrorText : ''}
         unitId={unitId}
         onBack={() => presenter.closeDetail()}
         onEdit={() => presenter.openProfile()}
@@ -69,7 +91,12 @@ export default function ArchiveExplorer({ unitId, userId }) {
   } else {
     detailContent = (
       <div className="archive-empty-state">
-        <p>{state.detailError || 'Выберите набор данных из списка'}</p>
+        <img src={archiveStateIcon} alt="" />
+        <p>
+          {state.detailError
+            ? detailErrorText
+            : t('archive.emptyState.selectFromList')}
+        </p>
       </div>
     )
   }

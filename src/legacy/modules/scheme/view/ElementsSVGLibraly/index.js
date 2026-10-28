@@ -801,6 +801,336 @@ export default class UIElementsSVGLibraly {
           {type: "path", attr: {class: "main", d: "M 15 8 L 28 8", stroke: "black", 'stroke-width': "2" }},
         ]
       }, 
+      {
+  attr: { id: "boiler-pump-on" },
+  content: [
+    // входной патрубок
+    { type: "line", attr: { class: "main", x1: "6", y1: "22", x2: "16", y2: "22", stroke: "#00A000", "stroke-width": "2" } },
+    // выходной патрубок
+    { type: "line", attr: { class: "main", x1: "44", y1: "22", x2: "54", y2: "22", stroke: "#00A000", "stroke-width": "2" } },
+    // корпус насоса (круг)
+    { type: "path", attr: {
+        class: "main",
+        d: "M 16 22 A 14 14 0 1 0 44 22 A 14 14 0 1 0 16 22 Z",
+        fill: "none",
+        stroke: "#00A000",
+        "stroke-width": "2"
+    } },
+    // стрелка потока внутри круга
+    { type: "line", attr: { class: "main", x1: "22", y1: "22", x2: "32", y2: "22", stroke: "#00A000", "stroke-width": "2", "marker-end": "url(#arrow-fill)" } },
+    // опора-основание (верхняя перекладина)
+    { type: "line", attr: { class: "main", x1: "18", y1: "44", x2: "42", y2: "44", stroke: "#00A000", "stroke-width": "2" } },
+    // опора-основание (нижняя перекладина)
+    { type: "line", attr: { class: "main", x1: "24", y1: "48", x2: "36", y2: "48", stroke: "#00A000", "stroke-width": "2" } },
+    // вертикальная стойка опоры
+    { type: "line", attr: { class: "main", x1: "30", y1: "36", x2: "30", y2: "44", stroke: "#00A000", "stroke-width": "2" } }
+  ]
+},
+{
+  attr: { id: "boiler-pump-off" },
+  content: [
+    { type: "line", attr: { class: "main", x1: "6", y1: "22", x2: "16", y2: "22", stroke: "#808080", "stroke-width": "2" } },
+    { type: "line", attr: { class: "main", x1: "44", y1: "22", x2: "54", y2: "22", stroke: "#808080", "stroke-width": "2" } },
+    { type: "path", attr: {
+        class: "main",
+        d: "M 16 22 A 14 14 0 1 0 44 22 A 14 14 0 1 0 16 22 Z",
+        fill: "none",
+        stroke: "#808080",
+        "stroke-width": "2"
+    } },
+    { type: "line", attr: { class: "main", x1: "22", y1: "22", x2: "32", y2: "22", stroke: "#808080", "stroke-width": "2", "marker-end": "url(#arrow-fill)" } },
+    { type: "line", attr: { class: "main", x1: "18", y1: "44", x2: "42", y2: "44", stroke: "#808080", "stroke-width": "2" } },
+    { type: "line", attr: { class: "main", x1: "24", y1: "48", x2: "36", y2: "48", stroke: "#808080", "stroke-width": "2" } },
+    { type: "line", attr: { class: "main", x1: "30", y1: "36", x2: "30", y2: "44", stroke: "#808080", "stroke-width": "2" } }
+  ]
+},
+{
+  attr: { id: "boiler-pressure-relay-novalve-bottom" },
+  content: [
+    { type: "path", attr: { d: "M 18 15 A 12 12 0 1 0 42 15 A 12 12 0 1 0 18 15 Z", fill: "none", stroke: "black", "stroke-width": "2" } },
+    { type: "text", attr: { x: "30", y: "19", "text-anchor": "middle", "font-family": "Arial", "font-size": "12", fill: "black" }, textContent: "PS" },
+    { type: "line", attr: { x1: "30", y1: "27", x2: "30", y2: "52", stroke: "black", "stroke-width": "2" } },
+    { type: "rect", attr: { x: "25", y: "52", width: "10", height: "4", fill: "black", stroke: "black" } }
+  ]
+},
+{
+  attr: { id: "boiler-pressure-relay-novalve-right" },
+  content: [
+    { type: "path", attr: { d: "M 5 30 A 12 12 0 1 0 29 30 A 12 12 0 1 0 5 30 Z", fill: "none", stroke: "black", "stroke-width": "2" } },
+    { type: "text", attr: { x: "17", y: "34", "text-anchor": "middle", "font-family": "Arial", "font-size": "12", fill: "black" }, textContent: "PS" },
+    { type: "line", attr: { x1: "29", y1: "30", x2: "46", y2: "30", stroke: "black", "stroke-width": "2" } },
+    { type: "rect", attr: { x: "46", y: "26", width: "4", height: "10", fill: "black", stroke: "black" } }
+  ]
+},
+{
+  attr: { id: "boiler-pressure-relay-valve-bottom" },
+  content: [
+    { type: "path", attr: { d: "M 18 15 A 12 12 0 1 0 42 15 A 12 12 0 1 0 18 15 Z", fill: "none", stroke: "black", "stroke-width": "2" } },
+    { type: "text", attr: { x: "30", y: "19", "text-anchor": "middle", "font-family": "Arial", "font-size": "12", fill: "black" }, textContent: "PS" },
+    { type: "line", attr: { x1: "30", y1: "27", x2: "30", y2: "30", stroke: "black", "stroke-width": "2" } },
+    { type: "path", attr: { d: "M 27 30 L 33 30 L 30 38 Z", fill: "none", stroke: "black", "stroke-width": "1.5" } },
+    { type: "path", attr: { d: "M 27 46 L 33 46 L 30 38 Z", fill: "none", stroke: "black", "stroke-width": "1.5" } },
+    { type: "path", attr: { d: "M 40 34 L 40 42 L 30 38 Z", fill: "none", stroke: "black", "stroke-width": "1.5" } },
+    { type: "path", attr: { d: "M 28 38 A 2 2 0 1 0 32 38 A 2 2 0 1 0 28 38 Z", fill: "black", stroke: "none" } },
+    { type: "line", attr: { x1: "30", y1: "46", x2: "30", y2: "49", stroke: "black", "stroke-width": "2" } },
+    { type: "rect", attr: { x: "25", y: "49", width: "10", height: "4", fill: "black", stroke: "black" } }
+  ]
+},
+{
+  attr: { id: "boiler-pressure-relay-valve-right" },
+  content: [
+    { type: "path", attr: { d: "M 5 30 A 12 12 0 1 0 29 30 A 12 12 0 1 0 5 30 Z", fill: "none", stroke: "black", "stroke-width": "2" } },
+    { type: "text", attr: { x: "17", y: "34", "text-anchor": "middle", "font-family": "Arial", "font-size": "12", fill: "black" }, textContent: "PS" },
+    { type: "line", attr: { x1: "29", y1: "30", x2: "31", y2: "30", stroke: "black", "stroke-width": "2" } },
+    { type: "path", attr: { d: "M 31 27 L 31 33 L 39 30 Z", fill: "none", stroke: "black", "stroke-width": "1.5" } },
+    { type: "path", attr: { d: "M 47 27 L 47 33 L 39 30 Z", fill: "none", stroke: "black", "stroke-width": "1.5" } },
+    { type: "path", attr: { d: "M 34 38 L 44 38 L 39 30 Z", fill: "none", stroke: "black", "stroke-width": "1.5" } },
+    { type: "path", attr: { d: "M 37 30 A 2 2 0 1 0 41 30 A 2 2 0 1 0 37 30 Z", fill: "black", stroke: "none" } },
+    { type: "line", attr: { x1: "47", y1: "30", x2: "50", y2: "30", stroke: "black", "stroke-width": "2" } },
+    { type: "rect", attr: { x: "50", y: "26", width: "4", height: "10", fill: "black", stroke: "black" } }
+  ]
+},
+{
+  attr: { id: "boiler-pressure-sensor-novalve-bottom" },
+  content: [
+    { type: "path", attr: { d: "M 18 15 A 12 12 0 1 0 42 15 A 12 12 0 1 0 18 15 Z", fill: "none", stroke: "black", "stroke-width": "2" } },
+    { type: "text", attr: { x: "30", y: "19", "text-anchor": "middle", "font-family": "Arial", "font-size": "12", fill: "black" }, textContent: "PE" },
+    { type: "line", attr: { x1: "30", y1: "27", x2: "30", y2: "52", stroke: "black", "stroke-width": "2" } },
+    { type: "rect", attr: { x: "25", y: "52", width: "10", height: "4", fill: "black", stroke: "black" } }
+  ]
+},
+{
+  attr: { id: "boiler-pressure-sensor-novalve-right" },
+  content: [
+    { type: "path", attr: { d: "M 5 30 A 12 12 0 1 0 29 30 A 12 12 0 1 0 5 30 Z", fill: "none", stroke: "black", "stroke-width": "2" } },
+    { type: "text", attr: { x: "17", y: "34", "text-anchor": "middle", "font-family": "Arial", "font-size": "12", fill: "black" }, textContent: "PE" },
+    { type: "line", attr: { x1: "29", y1: "30", x2: "46", y2: "30", stroke: "black", "stroke-width": "2" } },
+    { type: "rect", attr: { x: "46", y: "26", width: "4", height: "10", fill: "black", stroke: "black" } }
+  ]
+},
+{
+  attr: { id: "boiler-pressure-sensor-valve-bottom" },
+  content: [
+    { type: "path", attr: { d: "M 18 15 A 12 12 0 1 0 42 15 A 12 12 0 1 0 18 15 Z", fill: "none", stroke: "black", "stroke-width": "2" } },
+    { type: "text", attr: { x: "30", y: "19", "text-anchor": "middle", "font-family": "Arial", "font-size": "12", fill: "black" }, textContent: "PE" },
+    { type: "line", attr: { x1: "30", y1: "27", x2: "30", y2: "30", stroke: "black", "stroke-width": "2" } },
+    { type: "path", attr: { d: "M 27 30 L 33 30 L 30 38 Z", fill: "none", stroke: "black", "stroke-width": "1.5" } },
+    { type: "path", attr: { d: "M 27 46 L 33 46 L 30 38 Z", fill: "none", stroke: "black", "stroke-width": "1.5" } },
+    { type: "path", attr: { d: "M 40 34 L 40 42 L 30 38 Z", fill: "none", stroke: "black", "stroke-width": "1.5" } },
+    { type: "path", attr: { d: "M 28 38 A 2 2 0 1 0 32 38 A 2 2 0 1 0 28 38 Z", fill: "black", stroke: "none" } },
+    { type: "line", attr: { x1: "30", y1: "46", x2: "30", y2: "49", stroke: "black", "stroke-width": "2" } },
+    { type: "rect", attr: { x: "25", y: "49", width: "10", height: "4", fill: "black", stroke: "black" } }
+  ]
+},
+{
+  attr: { id: "boiler-pressure-sensor-valve-right" },
+  content: [
+    { type: "path", attr: { d: "M 5 30 A 12 12 0 1 0 29 30 A 12 12 0 1 0 5 30 Z", fill: "none", stroke: "black", "stroke-width": "2" } },
+    { type: "text", attr: { x: "17", y: "34", "text-anchor": "middle", "font-family": "Arial", "font-size": "12", fill: "black" }, textContent: "PE" },
+    { type: "line", attr: { x1: "29", y1: "30", x2: "31", y2: "30", stroke: "black", "stroke-width": "2" } },
+    { type: "path", attr: { d: "M 31 27 L 31 33 L 39 30 Z", fill: "none", stroke: "black", "stroke-width": "1.5" } },
+    { type: "path", attr: { d: "M 47 27 L 47 33 L 39 30 Z", fill: "none", stroke: "black", "stroke-width": "1.5" } },
+    { type: "path", attr: { d: "M 34 38 L 44 38 L 39 30 Z", fill: "none", stroke: "black", "stroke-width": "1.5" } },
+    { type: "path", attr: { d: "M 37 30 A 2 2 0 1 0 41 30 A 2 2 0 1 0 37 30 Z", fill: "black", stroke: "none" } },
+    { type: "line", attr: { x1: "47", y1: "30", x2: "50", y2: "30", stroke: "black", "stroke-width": "2" } },
+    { type: "rect", attr: { x: "50", y: "26", width: "4", height: "10", fill: "black", stroke: "black" } }
+  ]
+},
+{
+  attr: { id: "boiler-temperature-sensor-bottom" },
+  content: [
+    { type: "path", attr: { d: "M 18 15 A 12 12 0 1 0 42 15 A 12 12 0 1 0 18 15 Z", fill: "none", stroke: "black", "stroke-width": "2" } },
+    { type: "text", attr: { x: "30", y: "19", "text-anchor": "middle", "font-family": "Arial", "font-size": "12", fill: "black" }, textContent: "TE" },
+    { type: "line", attr: { x1: "30", y1: "27", x2: "30", y2: "52", stroke: "black", "stroke-width": "2" } },
+    { type: "rect", attr: { x: "25", y: "52", width: "10", height: "4", fill: "black", stroke: "black" } }
+  ]
+},
+{
+  attr: { id: "boiler-temperature-sensor-right" },
+  content: [
+    { type: "path", attr: { d: "M 5 30 A 12 12 0 1 0 29 30 A 12 12 0 1 0 5 30 Z", fill: "none", stroke: "black", "stroke-width": "2" } },
+    { type: "text", attr: { x: "17", y: "34", "text-anchor": "middle", "font-family": "Arial", "font-size": "12", fill: "black" }, textContent: "TE" },
+    { type: "line", attr: { x1: "29", y1: "30", x2: "46", y2: "30", stroke: "black", "stroke-width": "2" } },
+    { type: "rect", attr: { x: "46", y: "26", width: "4", height: "10", fill: "black", stroke: "black" } }
+  ]
+},
+{
+  attr: { id: "boiler-manometer-bottom" },
+  content: [
+    { type: "path", attr: { d: "M 18 15 A 12 12 0 1 0 42 15 A 12 12 0 1 0 18 15 Z", fill: "none", stroke: "black", "stroke-width": "2" } },
+    { type: "text", attr: { x: "30", y: "19", "text-anchor": "middle", "font-family": "Arial", "font-size": "12", fill: "black" }, textContent: "PI" },
+    { type: "line", attr: { x1: "30", y1: "27", x2: "30", y2: "30", stroke: "black", "stroke-width": "2" } },
+    { type: "path", attr: { d: "M 27 30 L 33 30 L 30 38 Z", fill: "none", stroke: "black", "stroke-width": "1.5" } },
+    { type: "path", attr: { d: "M 27 46 L 33 46 L 30 38 Z", fill: "none", stroke: "black", "stroke-width": "1.5" } },
+    { type: "path", attr: { d: "M 40 34 L 40 42 L 30 38 Z", fill: "none", stroke: "black", "stroke-width": "1.5" } },
+    { type: "path", attr: { d: "M 28 38 A 2 2 0 1 0 32 38 A 2 2 0 1 0 28 38 Z", fill: "black", stroke: "none" } },
+    { type: "line", attr: { x1: "30", y1: "46", x2: "30", y2: "49", stroke: "black", "stroke-width": "2" } },
+    { type: "rect", attr: { x: "25", y: "49", width: "10", height: "4", fill: "black", stroke: "black" } }
+  ]
+},
+{
+  attr: { id: "boiler-manometer-right" },
+  content: [
+    { type: "path", attr: { d: "M 18 15 A 12 12 0 1 0 42 15 A 12 12 0 1 0 18 15 Z", fill: "none", stroke: "black", "stroke-width": "2" } },
+    { type: "text", attr: { x: "30", y: "19", "text-anchor": "middle", "font-family": "Arial", "font-size": "12", fill: "black" }, textContent: "PI" },
+    { type: "line", attr: { x1: "30", y1: "27", x2: "30", y2: "30", stroke: "black", "stroke-width": "2" } },
+    { type: "path", attr: { d: "M 27 30 L 33 30 L 30 38 Z", fill: "none", stroke: "black", "stroke-width": "1.5" } },
+    { type: "path", attr: { d: "M 27 46 L 33 46 L 30 38 Z", fill: "none", stroke: "black", "stroke-width": "1.5" } },
+    { type: "path", attr: { d: "M 40 34 L 40 42 L 30 38 Z", fill: "none", stroke: "black", "stroke-width": "1.5" } },
+    { type: "path", attr: { d: "M 28 38 A 2 2 0 1 0 32 38 A 2 2 0 1 0 28 38 Z", fill: "black", stroke: "none" } },
+    { type: "line", attr: { x1: "30", y1: "46", x2: "30", y2: "52", stroke: "black", "stroke-width": "2" } },
+    { type: "line", attr: { x1: "30", y1: "52", x2: "56", y2: "52", stroke: "black", "stroke-width": "2" } },
+    { type: "rect", attr: { x: "56", y: "47", width: "4", height: "10", fill: "black", stroke: "black" } }
+  ]
+},
+{
+  attr: { id: "boiler-manometer-left" },
+  content: [
+    { type: "path", attr: { d: "M 18 15 A 12 12 0 1 0 42 15 A 12 12 0 1 0 18 15 Z", fill: "none", stroke: "black", "stroke-width": "2" } },
+    { type: "text", attr: { x: "30", y: "19", "text-anchor": "middle", "font-family": "Arial", "font-size": "12", fill: "black" }, textContent: "PI" },
+    { type: "line", attr: { x1: "30", y1: "27", x2: "30", y2: "30", stroke: "black", "stroke-width": "2" } },
+    { type: "path", attr: { d: "M 27 30 L 33 30 L 30 38 Z", fill: "none", stroke: "black", "stroke-width": "1.5" } },
+    { type: "path", attr: { d: "M 27 46 L 33 46 L 30 38 Z", fill: "none", stroke: "black", "stroke-width": "1.5" } },
+    { type: "path", attr: { d: "M 20 34 L 20 42 L 30 38 Z", fill: "none", stroke: "black", "stroke-width": "1.5" } },
+    { type: "path", attr: { d: "M 28 38 A 2 2 0 1 0 32 38 A 2 2 0 1 0 28 38 Z", fill: "black", stroke: "none" } },
+    { type: "line", attr: { x1: "30", y1: "46", x2: "30", y2: "52", stroke: "black", "stroke-width": "2" } },
+    { type: "line", attr: { x1: "30", y1: "52", x2: "4", y2: "52", stroke: "black", "stroke-width": "2" } },
+    { type: "rect", attr: { x: "0", y: "47", width: "4", height: "10", fill: "black", stroke: "black" } }
+  ]
+},
+{
+  attr: { id: "boiler-thermometer-bottom" },
+  content: [
+    { type: "path", attr: { d: "M 18 15 A 12 12 0 1 0 42 15 A 12 12 0 1 0 18 15 Z", fill: "none", stroke: "black", "stroke-width": "2" } },
+    { type: "text", attr: { x: "30", y: "19", "text-anchor": "middle", "font-family": "Arial", "font-size": "12", fill: "black" }, textContent: "TI" },
+    { type: "line", attr: { x1: "30", y1: "27", x2: "30", y2: "49", stroke: "black", "stroke-width": "2" } },
+    { type: "rect", attr: { x: "25", y: "49", width: "10", height: "4", fill: "black", stroke: "black" } }
+  ]
+},
+{
+  attr: { id: "boiler-thermometer-right" },
+  content: [
+    { type: "path", attr: { d: "M 5 30 A 12 12 0 1 0 29 30 A 12 12 0 1 0 5 30 Z", fill: "none", stroke: "black", "stroke-width": "2" } },
+    { type: "text", attr: { x: "17", y: "34", "text-anchor": "middle", "font-family": "Arial", "font-size": "12", fill: "black" }, textContent: "TI" },
+    { type: "line", attr: { x1: "29", y1: "30", x2: "46", y2: "30", stroke: "black", "stroke-width": "2" } },
+    { type: "rect", attr: { x: "46", y: "26", width: "4", height: "10", fill: "black", stroke: "black" } }
+  ]
+},
+{
+  attr: { id: "boiler-thermometer-left" },
+  content: [
+    { type: "path", attr: { d: "M 31 30 A 12 12 0 1 0 55 30 A 12 12 0 1 0 31 30 Z", fill: "none", stroke: "black", "stroke-width": "2" } },
+    { type: "text", attr: { x: "43", y: "34", "text-anchor": "middle", "font-family": "Arial", "font-size": "12", fill: "black" }, textContent: "TI" },
+    { type: "line", attr: { x1: "31", y1: "30", x2: "14", y2: "30", stroke: "black", "stroke-width": "2" } },
+    { type: "rect", attr: { x: "10", y: "26", width: "4", height: "10", fill: "black", stroke: "black" } }
+  ]
+},
+{
+  attr: { id: "boiler-manometer-relay" },
+  content: [
+    // круг PI (сдвинут влево на 10)
+    { type: "path", attr: { d: "M 8 15 A 12 12 0 1 0 32 15 A 12 12 0 1 0 8 15 Z", fill: "none", stroke: "black", "stroke-width": "2" } },
+    { type: "text", attr: { x: "20", y: "19", "text-anchor": "middle", "font-family": "Arial", "font-size": "12", fill: "black" }, textContent: "PI" },
+    // линия до крана
+    { type: "line", attr: { x1: "20", y1: "27", x2: "20", y2: "30", stroke: "black", "stroke-width": "2" } },
+    // кран
+    { type: "path", attr: { d: "M 17 30 L 23 30 L 20 38 Z", fill: "none", stroke: "black", "stroke-width": "1.5" } },
+    { type: "path", attr: { d: "M 17 46 L 23 46 L 20 38 Z", fill: "none", stroke: "black", "stroke-width": "1.5" } },
+    { type: "path", attr: { d: "M 30 34 L 30 42 L 20 38 Z", fill: "none", stroke: "black", "stroke-width": "1.5" } },
+    { type: "path", attr: { d: "M 18 38 A 2 2 0 1 0 22 38 A 2 2 0 1 0 18 38 Z", fill: "black", stroke: "none" } },
+    // линия после крана + штуцер до границы
+    { type: "line", attr: { x1: "20", y1: "46", x2: "20", y2: "56", stroke: "black", "stroke-width": "2" } },
+    { type: "rect", attr: { x: "15", y: "56", width: "10", height: "4", fill: "black", stroke: "black" } },
+    // вывод от центра основания правого треугольника
+    { type: "line", attr: { x1: "30", y1: "38", x2: "45", y2: "38", stroke: "black", "stroke-width": "2" } },
+    { type: "line", attr: { x1: "45", y1: "38", x2: "45", y2: "27", stroke: "black", "stroke-width": "2" } },
+    // круг PS
+    { type: "path", attr: { d: "M 33 15 A 12 12 0 1 0 57 15 A 12 12 0 1 0 33 15 Z", fill: "none", stroke: "black", "stroke-width": "2" } },
+    { type: "text", attr: { x: "45", y: "19", "text-anchor": "middle", "font-family": "Arial", "font-size": "12", fill: "black" }, textContent: "PS" }
+  ]
+},
+{
+  attr: { id: "boiler-pds" },
+  content: [
+    { type: "path", attr: { d: "M 5 15 A 10 10 0 1 0 25 15 A 10 10 0 1 0 5 15 Z", fill: "none", stroke: "black", "stroke-width": "2" } },
+    { type: "text", attr: { x: "15", y: "18", "text-anchor": "middle", "font-family": "Arial", "font-size": "9", fill: "black" }, textContent: "PDS" }
+  ]
+},
+{
+  attr: { id: "boiler-burner" },
+  content: [
+    { type: "path", attr: {
+        d: "M 30 20 A 30 30 0 1 0 59 41 L 90 41 L 90 20 Z",
+        fill: "none",
+        stroke: "black",
+        "stroke-width": "2"
+    } }
+  ]
+},
+{
+  attr: { id: "boiler-shutter" },
+  content: [
+    // окружность электропривода
+    { type: "path", attr: { d: "M 20 15 A 10 10 0 1 0 40 15 A 10 10 0 1 0 20 15 Z", fill: "none", stroke: "black", "stroke-width": "2" } },
+    // тильда ~ внутри окружности
+    { type: "path", attr: { d: "M 25 15 Q 27.5 12 30 15 Q 32.5 18 35 15", fill: "none", stroke: "black", "stroke-width": "1.5" } },
+    // шток
+    { type: "line", attr: { x1: "30", y1: "25", x2: "30", y2: "40", stroke: "black", "stroke-width": "2" } },
+    // левый треугольник (вершина вправо)
+    { type: "path", attr: { d: "M 20 35 L 20 45 L 30 40 Z", fill: "none", stroke: "black", "stroke-width": "2" } },
+    // правый треугольник (вершина влево)
+    { type: "path", attr: { d: "M 40 35 L 40 45 L 30 40 Z", fill: "none", stroke: "black", "stroke-width": "2" } }
+  ]
+},
+{
+  attr: { id: "boiler-threeway-valve" },
+  content: [
+    // окружность электропривода
+    { type: "path", attr: { d: "M 20 15 A 10 10 0 1 0 40 15 A 10 10 0 1 0 20 15 Z", fill: "none", stroke: "black", "stroke-width": "2" } },
+    // тильда ~ внутри окружности
+    { type: "path", attr: { d: "M 25 15 Q 27.5 12 30 15 Q 32.5 18 35 15", fill: "none", stroke: "black", "stroke-width": "1.5" } },
+    // шток
+    { type: "line", attr: { x1: "30", y1: "25", x2: "30", y2: "38", stroke: "black", "stroke-width": "2" } },
+    // левый треугольник
+    { type: "path", attr: { d: "M 20 33 L 20 43 L 30 38 Z", fill: "none", stroke: "black", "stroke-width": "2" } },
+    // правый треугольник
+    { type: "path", attr: { d: "M 40 33 L 40 43 L 30 38 Z", fill: "none", stroke: "black", "stroke-width": "2" } },
+    // нижний треугольник
+    { type: "path", attr: { d: "M 25 48 L 35 48 L 30 38 Z", fill: "none", stroke: "black", "stroke-width": "2" } },
+    // штрих у основания левого треугольника
+    { type: "line", attr: { x1: "17", y1: "31", x2: "17", y2: "45", stroke: "black", "stroke-width": "1" } },
+    // штрих у основания правого треугольника
+    { type: "line", attr: { x1: "43", y1: "31", x2: "43", y2: "45", stroke: "black", "stroke-width": "1" } },
+    // штрих у основания нижнего треугольника
+    { type: "line", attr: { x1: "23", y1: "51", x2: "37", y2: "51", stroke: "black", "stroke-width": "1" } }
+  ]
+},
+{
+  attr: { id: "boiler-solenoid-valve" },
+  content: [
+    // прямоугольник соленоида
+    { type: "rect", attr: { x: "20", y: "7", width: "20", height: "16", fill: "none", stroke: "black", "stroke-width": "2" } },
+    // буква S внутри
+    { type: "text", attr: { x: "30", y: "19", "text-anchor": "middle", "font-family": "Arial", "font-size": "12", fill: "black" }, textContent: "S" },
+    // шток
+    { type: "line", attr: { x1: "30", y1: "23", x2: "30", y2: "38", stroke: "black", "stroke-width": "2" } },
+    // левый треугольник
+    { type: "path", attr: { d: "M 20 33 L 20 43 L 30 38 Z", fill: "none", stroke: "black", "stroke-width": "2" } },
+    // правый треугольник
+    { type: "path", attr: { d: "M 40 33 L 40 43 L 30 38 Z", fill: "none", stroke: "black", "stroke-width": "2" } }
+  ]
+},
+{
+  attr: { id: "boiler-flow-meter" },
+  content: [
+    // корпус — окружность
+    { type: "path", attr: { d: "M 5 15 A 10 10 0 1 0 25 15 A 10 10 0 1 0 5 15 Z", fill: "none", stroke: "black", "stroke-width": "2" } },
+    // верхний луч «галочки»
+    { type: "line", attr: { x1: "5", y1: "15", x2: "22", y2: "8", stroke: "black", "stroke-width": "1" } },
+    // нижний луч «галочки»
+    { type: "line", attr: { x1: "5", y1: "15", x2: "22", y2: "22", stroke: "black", "stroke-width": "1" } }
+  ]
+},
     ]
 
     markers.forEach(it => {

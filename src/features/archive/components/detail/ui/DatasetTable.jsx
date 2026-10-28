@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import addIcon from 'Legacy/assets/img/general/icon-plus2.png'
 import DatasetParameterMenu from './DatasetParameterMenu.jsx'
+import { useTranslation } from '../../../../../shared/lib/localization'
 
 function parseRowDate(value) {
   const date = new Date(value)
@@ -8,12 +9,12 @@ function parseRowDate(value) {
   return Number.isNaN(date.getTime()) ? null : date
 }
 
-function formatTime(value) {
+function formatTime(value, intlLocale) {
   const date = parseRowDate(value)
 
   if (!date) return value || '—'
 
-  return date.toLocaleTimeString('ru-RU', {
+  return date.toLocaleTimeString(intlLocale, {
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit',
@@ -21,12 +22,12 @@ function formatTime(value) {
   })
 }
 
-function formatFullDate(value) {
+function formatFullDate(value, intlLocale) {
   const date = parseRowDate(value)
 
   if (!date) return value || ''
 
-  return date.toLocaleString('ru-RU', {
+  return date.toLocaleString(intlLocale, {
     day: '2-digit',
     month: '2-digit',
     year: '2-digit',
@@ -44,6 +45,7 @@ export default function DatasetTable({
   onReplaceParameter,
   onRemoveParameter,
 }) {
+  const { intlLocale, t } = useTranslation()
   const [menu, setMenu] = useState(null)
   const ids = proxy?.ids || []
   const names = proxy?.names || []
@@ -73,15 +75,22 @@ export default function DatasetTable({
   }
 
   return (
-    <div className="dataset-table">
+    <div
+      className="dataset-table"
+      style={{
+        '--dataset-columns': `110px${ids.map(() => ' 160px').join('')}`,
+      }}
+    >
       <div className="dataset-table__row dataset-table__header">
         <span className="dataset-table__header-cell">
-          <span className="dataset-table__header-caption">Время</span>
+          <span className="dataset-table__header-caption">
+            {t('archive.table.time')}
+          </span>
 
           <button
             className="dataset-table__add-column"
             type="button"
-            title="Добавить параметр"
+            title={t('archive.table.addParameter')}
             onClick={() => onInsertParameter(0)}
           >
             <img src={addIcon} alt="" />
@@ -93,16 +102,16 @@ export default function DatasetTable({
             <button
               className="dataset-table__header-caption"
               type="button"
-              title="Действия с параметром"
+              title={t('archive.table.parameterActions')}
               onClick={(event) => openMenu(event, index)}
             >
-              {names[index] || `Параметр ${id}`}
+              {names[index] || t('archive.parameters.defaultName', { id })}
             </button>
 
             <button
               className="dataset-table__add-column"
               type="button"
-              title="Добавить параметр"
+              title={t('archive.table.addParameter')}
               onClick={() => onInsertParameter(index + 1)}
             >
               <img src={addIcon} alt="" />
@@ -112,13 +121,13 @@ export default function DatasetTable({
       </div>
 
       {!ids.length && (
-        <p className="dataset-table__empty">Параметры не добавлены</p>
+        <p className="dataset-table__empty">
+          {t('archive.table.noParameters')}
+        </p>
       )}
 
       {!!ids.length && !rows.length && (
-        <p className="dataset-table__empty">
-          За выбранный период данные отсутствуют
-        </p>
+        <p className="dataset-table__empty">{t('archive.table.noData')}</p>
       )}
 
       {rows.map((row, rowIndex) => (
@@ -126,7 +135,9 @@ export default function DatasetTable({
           className="dataset-table__row"
           key={`${row.time || 'row'}-${rowIndex}`}
         >
-          <span title={formatFullDate(row.time)}>{formatTime(row.time)}</span>
+          <span title={formatFullDate(row.time, intlLocale)}>
+            {formatTime(row.time, intlLocale)}
+          </span>
 
           {ids.map((id, index) => (
             <span key={`${id}-${index}`}>{row[id] ?? '—'}</span>

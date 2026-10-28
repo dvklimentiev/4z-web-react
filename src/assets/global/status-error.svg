@@ -1,0 +1,94 @@
+<svg
+  width="96"
+  height="96"
+  viewBox="0 0 96 96"
+  fill="none"
+  xmlns="http://www.w3.org/2000/svg"
+  role="img"
+  aria-label="Error"
+>
+  <style>
+    .error-ring {
+      transform-origin: 48px 48px;
+      animation: error-pop 520ms cubic-bezier(.2,.9,.2,1.15) both;
+    }
+
+    .error-line-1,
+    .error-line-2 {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+
+    .error-line-1 {
+      animation: error-draw 220ms cubic-bezier(.4,0,.2,1) 300ms forwards;
+    }
+
+    .error-line-2 {
+      animation: error-draw 220ms cubic-bezier(.4,0,.2,1) 420ms forwards;
+    }
+
+    @keyframes error-pop {
+      0% {
+        opacity: 0;
+        transform: scale(.72);
+      }
+      58% {
+        opacity: 1;
+        transform: scale(1.07);
+      }
+      78% {
+        transform: scale(.98);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes error-draw {
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .error-ring,
+      .error-line-1,
+      .error-line-2 {
+        animation: none;
+      }
+
+      .error-line-1,
+      .error-line-2 {
+        stroke-dashoffset: 0;
+      }
+    }
+  </style>
+
+  <circle
+    class="error-ring"
+    cx="48"
+    cy="48"
+    r="35"
+    stroke="#FF3B30"
+    stroke-width="6"
+  />
+
+  <path
+    class="error-line-1"
+    pathLength="1"
+    d="M35.5 35.5L60.5 60.5"
+    stroke="#FF3B30"
+    stroke-width="7"
+    stroke-linecap="round"
+  />
+
+  <path
+    class="error-line-2"
+    pathLength="1"
+    d="M60.5 35.5L35.5 60.5"
+    stroke="#FF3B30"
+    stroke-width="7"
+    stroke-linecap="round"
+  />
+</svg>

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
-import Preferences from 'Lib/preferences/index.js'
 import UIArchiveDetailViewTopMenu from 'Modules/archive/view/UIArchiveDetailViewTopMenu.js'
 import 'UIKit/TopHeaderView/main.scss'
+import { useTranslation } from '../../../../../shared/lib/localization'
 
 export default function DatasetTopBar({
   dataset,
@@ -9,6 +9,7 @@ export default function DatasetTopBar({
   onToggleInfo,
   onEdit,
 }) {
+  const { locale } = useTranslation()
   const hostRef = useRef(null)
   const menuRef = useRef(null)
   const callbacksRef = useRef({ onBack, onToggleInfo, onEdit })
@@ -19,7 +20,6 @@ export default function DatasetTopBar({
 
   useEffect(() => {
     const host = hostRef.current
-    Preferences.G_LOC = 'ru'
 
     const menu = new UIArchiveDetailViewTopMenu()
 
@@ -38,7 +38,7 @@ export default function DatasetTopBar({
       host.replaceChildren()
       menuRef.current = null
     }
-  }, [])
+  }, [locale])
 
   useEffect(() => {
     menuRef.current?.setName(dataset.name || '')
