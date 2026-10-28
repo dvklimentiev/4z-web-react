@@ -1,7 +1,7 @@
 import Plotly from 'plotly.js-dist-min'
 
-function createTraces(chartState) {
-  const traces = chartState.series.map((item) => ({
+function createTraces(chartState, colors) {
+  const traces = chartState.series.map((item, index) => ({
     x: chartState.times,
     y: item.values,
     name: item.name,
@@ -10,6 +10,8 @@ function createTraces(chartState) {
     connectgaps: false,
     line: {
       shape: 'linear',
+      color: colors[index % colors.length],
+      width: 2,
     },
   }))
 
@@ -29,56 +31,65 @@ function createTraces(chartState) {
   return [...traces, ...gapTraces]
 }
 
-function createLayout({ chartState, textColor, gridColor }) {
+function createLayout({ textColor, gridColor, axisLabels }) {
   return {
     autosize: true,
+    dragmode: 'zoom',
 
     margin: {
-      l: 75,
-      r: 50,
-      t: 50,
-      b: 75,
+      l: 70,
+      r: 25,
+      t: 20,
+      b: 85,
     },
 
     paper_bgcolor: 'transparent',
     plot_bgcolor: 'transparent',
 
     font: {
+      family: 'Gilroy, Arial, sans-serif',
       color: textColor,
+      size: 12,
     },
 
     xaxis: {
-      title: 't',
+      title: {
+        text: axisLabels.time,
+        standoff: 14,
+      },
       type: 'date',
-      tickformat: '%M:%S',
+      tickformat: '%H:%M:%S\n%d.%m.%Y',
+      hoverformat: '%d.%m.%Y %H:%M:%S',
+      nticks: 6,
+      automargin: true,
       showgrid: true,
       gridcolor: gridColor,
       showline: true,
       linecolor: gridColor,
       ticks: 'outside',
-      tickcolor: gridColor,
+      tickcolor: textColor,
       zeroline: false,
+      fixedrange: false,
     },
 
     yaxis: {
-      title: 'f(t)',
-      range: [chartState.minimum - 1, chartState.maximum + 1],
-      fixedrange: true,
+      title: {
+        text: axisLabels.value,
+        standoff: 12,
+      },
+      autorange: true,
+      automargin: true,
       showgrid: true,
       gridcolor: gridColor,
       showline: true,
       linecolor: gridColor,
       ticks: 'outside',
-      tickcolor: gridColor,
-      zeroline: true,
-      zerolinecolor: gridColor,
+      tickcolor: textColor,
+      zeroline: false,
+      fixedrange: false,
     },
 
-    showlegend: true,
-
-    legend: {
-      orientation: 'h',
-    },
+    showlegend: false,
   }
 }
 
@@ -97,7 +108,20 @@ export default class DatasetPlotlyAdapter {
     this.handleLegendClick = this.handleLegendClick.bind(this)
   }
 
-  async render({ chartState, textColor, gridColor, onLegendClick = null }) {
+  async render({
+    chartState,
+    textColor,
+    gridColor,
+    axisLabels,
+    onLegendClick = null,
+  }) {
+    const styles = getComputedStyle(document.documentElement)
+
+    const colors = Array.from({ length: 6 }, (_, index) =>
+      styles.getPropertyValue(`--color-chart-${index + 1}`).trim(),
+    )
+
+    const chartGridColor = styles.getPropertyValue('--color-chart-grid').trim()
     this.traceCount = chartState.series.length
 
     this.settings = chartState.series.map(() => ({
@@ -110,15 +134,18 @@ export default class DatasetPlotlyAdapter {
 
     await Plotly.react(
       this.element,
-      createTraces(chartState),
+      createTraces(chartState, colors),
       createLayout({
-        chartState,
         textColor,
-        gridColor,
+        gridColor: chartGridColor || gridColor,
+        axisLabels,
       }),
       {
         responsive: true,
         displaylogo: false,
+        displayModeBar: false,
+        scrollZoom: true,
+        doubleClick: 'autosize',
       },
     )
 
@@ -186,6 +213,25 @@ export default class DatasetPlotlyAdapter {
     }
 
     return false
+  }
+
+  async control(action) {
+    if (this.isDestroyed) return
+
+    if (action === false || action === 'zoom' || action === 'pan') {
+      await Plotly.relayout(this.element, {
+        dragmode: action,
+      })
+
+      return
+    }
+
+    if (action === 'reset') {
+      await Plotly.relayout(this.element, {
+        'xaxis.autorange': true,
+        'yaxis.autorange': true,
+      })
+    }
   }
 
   destroy() {

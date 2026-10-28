@@ -15,6 +15,11 @@ import {
   getAdminAuthData,
 } from '../../features/auth/model/authStorage'
 import { isConnectionAuthenticated } from '../../features/auth/model/authConnection'
+import {
+  getAuthUserId,
+  getAuthUnitId,
+} from '../../features/auth/model/authSelectors'
+import AccessDirectoriesProvider from '../../features/access/ui/AccessDirectoriesProvider'
 
 import './sessionGuard.css'
 
@@ -33,6 +38,7 @@ export default function SessionGuard({ mode }) {
   const [status, setStatus] = useState('checking')
   const [hasSession, setHasSession] = useState(false)
   const [retryIndex, setRetryIndex] = useState(0)
+  const [directoriesSessionKey, setDirectoriesSessionKey] = useState(null)
   const config = SESSION_CONFIG[mode]
 
   useEffect(() => {
@@ -81,6 +87,17 @@ export default function SessionGuard({ mode }) {
         }
 
         if (restored && isReady()) {
+          const authData = config.read()
+
+          setDirectoriesSessionKey(
+            JSON.stringify([
+              mode,
+              authData.login,
+              String(getAuthUserId(authData) ?? ''),
+              String(getAuthUnitId(authData) ?? ''),
+            ]),
+          )
+
           setHasSession(true)
           setStatus('authenticated')
         } else {
@@ -146,7 +163,11 @@ export default function SessionGuard({ mode }) {
 
   return (
     <>
-      {hasSession && <Outlet />}
+      {hasSession && directoriesSessionKey !== null && (
+        <AccessDirectoriesProvider key={directoriesSessionKey}>
+          <Outlet />
+        </AccessDirectoriesProvider>
+      )}
 
       {status !== 'authenticated' && (
         <div

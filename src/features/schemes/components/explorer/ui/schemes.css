@@ -1675,3 +1675,18 @@
   max-width: 100%;
   line-height: 1.25;
 }
+
+.scheme-info-panel .scheme-info-panel__name-text {
+  padding: 4px 6px;
+  font-weight: 500;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.scheme-info-panel
+  .scheme-info-panel__description-text
+  .grv_watch__info-container
+  > span:last-child {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

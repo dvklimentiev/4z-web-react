@@ -20,9 +20,11 @@ import {
   getApplicationSettings,
   saveApplicationSettings,
 } from '../../features/settings/model/settingsStorage'
+import useAccessDirectories from '../../features/access/viewmodel/useAccessDirectories'
 
 export default function AppLayout() {
   const navigate = useNavigate()
+  const directories = useAccessDirectories()
   const [activeModal, setActiveModal] = useState(null)
   const [authData, setAuthData] = useState(() => getAuthData())
   const [startupModal, setStartupModal] = useState(() => {
@@ -62,6 +64,7 @@ export default function AppLayout() {
 
     saveAuthData(nextAuthData)
     setAuthData(nextAuthData)
+    Promise.allSettled([directories.reload('users')])
 
     const localAccount = getLocalAccounts().find(
       (account) => account.login === authData?.login,

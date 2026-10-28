@@ -6,6 +6,7 @@ export default function SchemesExplorerOverlays({
   state,
   presenter,
   schemeWidget,
+  permissions,
 }) {
   const { t } = useTranslation()
   async function handleContextAction(action, item) {
@@ -37,7 +38,7 @@ export default function SchemesExplorerOverlays({
 
   return (
     <>
-      {state.isProfileOpen && state.selectedScheme && (
+      {permissions.canUpdate && state.isProfileOpen && state.selectedScheme && (
         <SchemeProfileModal
           key={state.selectedScheme.id}
           scheme={state.selectedScheme}
@@ -46,7 +47,7 @@ export default function SchemesExplorerOverlays({
         />
       )}
 
-      {state.isCreateOpen && (
+      {permissions.canCreate && state.isCreateOpen && (
         <SchemeProfileModal
           scheme={{
             name: '',
@@ -67,6 +68,7 @@ export default function SchemesExplorerOverlays({
       {state.contextMenu && (
         <SchemeContextMenu
           menu={state.contextMenu}
+          permissions={permissions}
           isWidgetAvailable={Boolean(schemeWidget?.isAvailable)}
           isInWidget={Boolean(
             state.contextMenu.item &&

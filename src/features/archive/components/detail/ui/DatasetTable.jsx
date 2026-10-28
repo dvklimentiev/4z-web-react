@@ -75,7 +75,12 @@ export default function DatasetTable({
   }
 
   return (
-    <div className="dataset-table">
+    <div
+      className="dataset-table"
+      style={{
+        '--dataset-columns': `110px${ids.map(() => ' 160px').join('')}`,
+      }}
+    >
       <div className="dataset-table__row dataset-table__header">
         <span className="dataset-table__header-cell">
           <span className="dataset-table__header-caption">

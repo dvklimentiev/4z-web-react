@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { useTranslation } from '../../../../../shared/lib/localization'
 import UISchemeDetailTopMenu from 'Modules/schemaDetail/view/UISchemeDetailTopMenu.js'
 import 'UIKit/TopHeaderView/main.scss'
@@ -18,6 +18,7 @@ function getCurrentPage(scheme) {
 }
 
 export default function SchemeTopBar({
+  canUpdate = false,
   scheme,
   onBack,
   onToggleInfo,
@@ -30,7 +31,9 @@ export default function SchemeTopBar({
   const { locale, t } = useTranslation()
   const hostRef = useRef(null)
   const menuRef = useRef(null)
+
   const callbacksRef = useRef({
+    canUpdate,
     onBack,
     onToggleInfo,
     onEdit,
@@ -38,25 +41,35 @@ export default function SchemeTopBar({
     onZoomOut,
   })
 
-  useEffect(() => {
-    callbacksRef.current = { onBack, onToggleInfo, onEdit, onZoomIn, onZoomOut }
-  }, [onBack, onToggleInfo, onEdit, onZoomIn, onZoomOut])
+  useLayoutEffect(() => {
+    callbacksRef.current = {
+      canUpdate,
+      onBack,
+      onToggleInfo,
+      onEdit,
+      onZoomIn,
+      onZoomOut,
+    }
+  }, [canUpdate, onBack, onToggleInfo, onEdit, onZoomIn, onZoomOut])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const host = hostRef.current
-
     const menu = new UISchemeDetailTopMenu()
+
+    menu.setEditable(false)
 
     menu.on('popto', () => callbacksRef.current.onBack?.())
     menu.on('toggle', () => callbacksRef.current.onToggleInfo?.())
 
     menu.on('select', (event) => {
-      if (event?.type === 'edit') {
+      if (event?.type === 'edit' && callbacksRef.current.canUpdate === true) {
         callbacksRef.current.onEdit?.()
       }
+
       if (event?.type === 'zoomIn') {
         callbacksRef.current.onZoomIn?.()
       }
+
       if (event?.type === 'zoomOut') {
         callbacksRef.current.onZoomOut?.()
       }
@@ -71,14 +84,15 @@ export default function SchemeTopBar({
     }
   }, [locale])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const menu = menuRef.current
     const page = getCurrentPage(scheme)
 
+    menu?.setEditable(canUpdate === true)
     menu?.setName(scheme.name || '')
     menu?.setOnline(scheme.netstate)
     menu?.setCurrentPage(page.url, page.title)
-  }, [scheme])
+  }, [scheme, locale, canUpdate])
 
   return (
     <div className="scheme-top-bar">

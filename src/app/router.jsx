@@ -25,6 +25,8 @@ import AdminSettingsPage from '../pages/AdminSettingsPage'
 import AdminSecurityLogPage from '../pages/AdminSecurityLogPage'
 import AdminOrganizationsPage from '../pages/AdminOrganizationsPage'
 import AdminSensorsPage from '../pages/AdminSensorsPage'
+import AdminRolesPage from '../pages/AdminRolesPage'
+import AdminRoleDetailsPage from '../pages/AdminRoleDetailsPage'
 
 import NotFoundPage from '../pages/NotFoundPage'
 
@@ -72,6 +74,14 @@ export const router = createBrowserRouter([
             element: <AdminUsersPage />,
           },
           {
+            path: 'roles',
+            element: <AdminRolesPage />,
+          },
+          {
+            path: 'roles/:roleId',
+            element: <AdminRoleDetailsPage />,
+          },
+          {
             path: 'equipment',
             element: <AdminEquipmentPage />,
           },
@@ -93,6 +103,10 @@ export const router = createBrowserRouter([
           },
           {
             path: 'sensors',
+            element: <AdminSensorsPage />,
+          },
+          {
+            path: 'sensors/:sensorId',
             element: <AdminSensorsPage />,
           },
         ],
