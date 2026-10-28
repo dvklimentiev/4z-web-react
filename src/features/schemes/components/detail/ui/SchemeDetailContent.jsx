@@ -4,6 +4,7 @@ import SchemeEmptyState from './SchemeEmptyState'
 import { useTranslation } from '../../../../../shared/lib/localization'
 
 export default function SchemeDetailContent({
+  canUpdate = false,
   scheme,
   schemesManager,
   isLoading,
@@ -42,6 +43,7 @@ export default function SchemeDetailContent({
   return (
     <div className="scheme-detail-wrap">
       <SchemeDetail
+        canUpdate={canUpdate}
         scheme={scheme}
         schemesManager={schemesManager}
         onBack={onBack}

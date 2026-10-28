@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import Modal from '../shared/ui/modal/Modal'
 import { ProfileResultModal } from '../features/profile'
@@ -15,6 +15,19 @@ import { findAdminOrganizations } from '../features/admin-organizations/api/admi
 import eyeIcon from '../assets/global/eye.svg'
 import eyeClosedIcon from '../assets/global/eye-closed.svg'
 import { useTranslation } from '../shared/lib/localization'
+
+import { ajwsx } from '../legacy/core/networkLayer/wss'
+import {
+  RolesApi,
+  PermissionsApi,
+  UserRolesField,
+  UserRolesSelector,
+  useCreateUserRolesViewModel,
+} from '../features/access'
+
+import useAccessDirectories from '../features/access/viewmodel/useAccessDirectories'
+
+import createAdminUserWithRoles from '../features/admin-users/model/service/createAdminUserWithRoles'
 
 function isUserBlocked(user) {
   if (user?.enabled != null) {
@@ -63,10 +76,6 @@ function hasAdminRole(user) {
   )
 }
 
-function makeRolesValue(isAdmin) {
-  return isAdmin ? 'admin' : 'customer'
-}
-
 function getRoleLabelKey(user) {
   if (isSuperAdmin(user)) {
     return 'adminUsers.roles.superAdmin'
@@ -94,7 +103,6 @@ function createForm(user = {}) {
     email: user.email || '',
     company: user.company || '',
     phone: formatPhoneInput(user.phone),
-    admin: hasAdminRole(user),
     unit: getUserUnitId(user) || '',
   }
 }
@@ -106,7 +114,6 @@ function createNewUserForm() {
     phone: '',
     password: '',
     repeatedPassword: '',
-    admin: false,
     unit: '',
   }
 }
@@ -298,6 +305,10 @@ const ADMIN_USERS_LOAD_ERROR_KEYS = {
 
 export default function AdminUsersPage() {
   const { t } = useTranslation()
+  const directories = useAccessDirectories()
+  const rolesApi = useMemo(() => new RolesApi(ajwsx), [])
+  const permissionsApi = useMemo(() => new PermissionsApi(ajwsx), [])
+  const [isRolesSaving, setIsRolesSaving] = useState(false)
   const { authData, setAuthData } = useOutletContext()
   const currentUserId = getUserId(authData?.user)
   const unitId =
@@ -328,6 +339,37 @@ export default function AdminUsersPage() {
     createNewUserForm(),
   )
   const [isCreating, setIsCreating] = useState(false)
+
+  const createUserSavingRef = useRef(false)
+
+  const directoryRefreshActiveRef = useRef(false)
+
+  useEffect(() => {
+    directoryRefreshActiveRef.current = true
+
+    return () => {
+      directoryRefreshActiveRef.current = false
+    }
+  }, [])
+
+  function refreshUsersDirectory() {
+    if (!directoryRefreshActiveRef.current) return
+
+    return Promise.allSettled([directories.reload('users')])
+  }
+
+  const createRoles = useCreateUserRolesViewModel({
+    rolesApi,
+    permissionsApi,
+    enabled: isCreateOpen,
+    targetUnitId: Number(isCurrentSuperAdmin ? createFormData.unit : unitId),
+    sessionUnitId: Number(unitId),
+    disabled: isCreating,
+  })
+
+  const hasPendingUserUnitChange =
+    Boolean(selectedUser) &&
+    Number(form.unit) !== Number(getUserUnitId(selectedUser))
 
   const loadErrorText = loadError
     ? loadError.message ||
@@ -437,6 +479,8 @@ export default function AdminUsersPage() {
   }
 
   function closeUser() {
+    if (isRolesSaving) return
+
     setSelectedUser(null)
   }
 
@@ -496,6 +540,8 @@ export default function AdminUsersPage() {
   async function handleSubmit(event) {
     event.preventDefault()
 
+    if (isSaving || isRolesSaving) return
+
     const userId = getUserId(selectedUser)
 
     if (!userId) {
@@ -541,13 +587,6 @@ export default function AdminUsersPage() {
       attr.phone = nextPhone
     }
 
-    if (
-      Number(getUserId(selectedUser)) !== Number(currentUserId) &&
-      form.admin !== savedForm.admin
-    ) {
-      attr.roles = makeRolesValue(form.admin)
-    }
-
     if (!Object.keys(attr).length) {
       setResult({ type: 'success' })
       return
@@ -570,11 +609,14 @@ export default function AdminUsersPage() {
       setResult(createAdminUserRequestErrorResult(error, 'adminUserSave'))
     } finally {
       setIsSaving(false)
+      refreshUsersDirectory()
     }
   }
 
   async function handlePasswordSubmit(event) {
     event.preventDefault()
+
+    if (isRolesSaving) return
 
     const userId = getUserId(selectedUser)
 
@@ -609,6 +651,8 @@ export default function AdminUsersPage() {
   }
 
   async function handleToggleUserStatus() {
+    if (isRolesSaving) return
+
     const userId = getUserId(selectedUser)
 
     if (!userId || Number(userId) === Number(currentUserId)) {
@@ -640,10 +684,12 @@ export default function AdminUsersPage() {
       setResult(createAdminUserRequestErrorResult(error, 'adminUserStatus'))
     } finally {
       setIsStatusSaving(false)
+      refreshUsersDirectory()
     }
   }
 
   function openCreateUser() {
+    createRoles.reset()
     setCreateFormData({
       ...createNewUserForm(),
       unit:
@@ -659,10 +705,13 @@ export default function AdminUsersPage() {
   }
 
   function closeCreateUser() {
+    if (createUserSavingRef.current) return
+
     setIsCreateOpen(false)
   }
 
   function handleCreateChange(event) {
+    if (createUserSavingRef.current) return
     const { name, value, type, checked } = event.target
 
     if (name === 'unit') {
@@ -686,9 +735,15 @@ export default function AdminUsersPage() {
   async function handleCreateSubmit(event) {
     event.preventDefault()
 
-    const selectedUnitId = isCurrentSuperAdmin ? createFormData.unit : unitId
+    if (createUserSavingRef.current || createRoles.isLoading) {
+      return
+    }
 
-    if (!selectedUnitId) {
+    const selectedUnitId = Number(
+      isCurrentSuperAdmin ? createFormData.unit : unitId,
+    )
+
+    if (!Number.isSafeInteger(selectedUnitId) || selectedUnitId <= 0) {
       setResult(createAdminUserErrorResult('adminUserOrganizationRequired'))
       return
     }
@@ -722,115 +777,179 @@ export default function AdminUsersPage() {
       return
     }
 
+    createUserSavingRef.current = true
     setIsCreating(true)
 
     try {
-      const response = await createAdminUser({
-        ...createFormData,
-        unit: selectedUnitId,
-        name: fullName,
-        email,
-        phone,
-      })
-
-      if (response.state === false) {
-        setResult(createAdminUserErrorResult('adminUserCreateNotPersisted'))
-        return
-      }
-
-      const userId = response.insertId ?? response.responseData?.insertId
-
-      setUsers((current) => [
-        {
-          uId: userId,
+      const outcome = await createAdminUserWithRoles({
+        createUser: createAdminUser,
+        rolesApi,
+        data: {
           unit: selectedUnitId,
-          company: getOrganizationName(
-            organizations,
-            selectedUnitId,
-            authData?.unit?.name || '',
-          ),
           name: fullName,
           email,
           phone,
-          roles: createFormData.admin ? 'admin' : 'customer',
-          admin: createFormData.admin ? 1 : 0,
+          password: createFormData.password,
         },
-        ...current,
-      ])
+        roleIds: createRoles.selectedRoleIds,
+        canAssign: createRoles.canAssign,
+      })
 
-      closeCreateUser()
-      setResult({ type: 'success' })
+      setIsCreateOpen(false)
+      setCreateFormData(createNewUserForm())
+
+      if (!outcome.userId) {
+        try {
+          const items = await findAdminUsers({
+            page: 0,
+            unit: isCurrentSuperAdmin
+              ? organizationFilter === 'all'
+                ? null
+                : organizationFilter
+              : unitId,
+          })
+
+          setUsers(items)
+        } catch {
+          // Ответ на создание получен; автоматически повторять его нельзя.
+        }
+
+        setResult(
+          createAdminUserErrorResult(
+            'adminUserAction',
+            t('accessUserRoles.createdWithoutId'),
+          ),
+        )
+        return
+      }
+
+      const createdUser = {
+        uId: outcome.userId,
+        unit: selectedUnitId,
+        company: getOrganizationName(
+          organizations,
+          selectedUnitId,
+          authData?.unit?.name || '',
+        ),
+        name: fullName,
+        email,
+        phone,
+        roles: 'customer',
+        admin: 0,
+      }
+
+      setUsers((current) => [createdUser, ...current])
+
+      if (outcome.rolesError) {
+        openUser(createdUser)
+
+        setResult(
+          createAdminUserErrorResult(
+            'adminUserAction',
+            t('accessUserRoles.createdWithRoleError'),
+          ),
+        )
+      } else {
+        setResult({ type: 'success' })
+      }
     } catch (error) {
       setResult(createAdminUserRequestErrorResult(error, 'adminUserCreate'))
     } finally {
+      createUserSavingRef.current = false
       setIsCreating(false)
+      refreshUsersDirectory()
     }
   }
 
   return (
     <section className="admin-users-page">
       <header className="admin-users-page__header">
-        {loadErrorText && (
-          <div className="admin-users-table__empty">{loadErrorText}</div>
-        )}
-        <div>
-          <h1>{t('adminUsers.title')}</h1>
-          <p>
-            {t('adminUsers.total', {
-              count: users.length,
-            })}
-          </p>
-        </div>
-
-        <div className="admin-users-page__tools">
-          {isCurrentSuperAdmin && (
-            <select
-              className="admin-users-page__select"
-              value={organizationFilter}
-              onChange={(event) => setOrganizationFilter(event.target.value)}
-            >
-              <option value="all">
-                {t('adminUsers.filters.allOrganizations')}
-              </option>
-              {organizations.map((unit) => (
-                <option
-                  key={getOrganizationId(unit)}
-                  value={getOrganizationId(unit)}
-                >
-                  {unit.name ||
-                    t('adminUsers.organizationWithId', {
-                      id: getOrganizationId(unit),
-                    })}
-                </option>
-              ))}
-            </select>
-          )}
-
-          <select
-            className="admin-users-page__select admin-users-page__select--status"
-            value={statusFilter}
-            onChange={(event) => setStatusFilter(event.target.value)}
-          >
-            <option value="all">{t('adminUsers.filters.allStatuses')}</option>
-            <option value="active">{t('adminUsers.filters.active')}</option>
-            <option value="blocked">{t('adminUsers.filters.blocked')}</option>
-          </select>
-
-          <input
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder={t('adminUsers.searchPlaceholder')}
-            className="admin-users-page__search"
-          />
+        <div className="admin-users-page__title-row">
+          <div>
+            <h1>{t('adminUsers.title')}</h1>
+            <p>{t('adminUsers.total', { count: users.length })}</p>
+          </div>
 
           <button
             type="button"
             className="admin-users-page__create"
             onClick={openCreateUser}
           >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+
             {t('adminUsers.actions.add')}
           </button>
         </div>
+
+        <div className="admin-users-page__tools">
+          <label className="admin-users-page__filter admin-users-page__filter--search">
+            <span>{t('adminUsers.searchPlaceholder')}</span>
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder={t('adminUsers.searchPlaceholder')}
+              className="admin-users-page__search"
+            />
+          </label>
+
+          {isCurrentSuperAdmin && (
+            <label className="admin-users-page__filter">
+              <span>{t('adminUsers.fields.organization')}</span>
+              <select
+                className="admin-users-page__select"
+                value={organizationFilter}
+                onChange={(event) => setOrganizationFilter(event.target.value)}
+              >
+                <option value="all">
+                  {t('adminUsers.filters.allOrganizations')}
+                </option>
+
+                {organizations.map((unit) => (
+                  <option
+                    key={getOrganizationId(unit)}
+                    value={getOrganizationId(unit)}
+                  >
+                    {unit.name ||
+                      t('adminUsers.organizationWithId', {
+                        id: getOrganizationId(unit),
+                      })}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+
+          <label className="admin-users-page__filter">
+            <span>{t('adminUsers.filters.status')}</span>
+            <select
+              className="admin-users-page__select admin-users-page__select--status"
+              value={statusFilter}
+              onChange={(event) => setStatusFilter(event.target.value)}
+            >
+              <option value="all">{t('adminUsers.filters.allStatuses')}</option>
+              <option value="active">{t('adminUsers.filters.active')}</option>
+              <option value="blocked">{t('adminUsers.filters.blocked')}</option>
+            </select>
+          </label>
+        </div>
+
+        {loadErrorText && (
+          <div role="alert" className="admin-users-page__error">
+            {loadErrorText}
+          </div>
+        )}
       </header>
 
       <div className="admin-users-table">
@@ -893,7 +1012,12 @@ export default function AdminUsersPage() {
       </div>
 
       {selectedUser && (
-        <Modal isOpen title={t('adminUsers.modals.profile')} size="lg">
+        <Modal
+          isOpen
+          title={t('adminUsers.modals.profile')}
+          size="lg"
+          overlayClassName="admin-user-editor"
+        >
           <form className="admin-user-form" onSubmit={handleSubmit}>
             <div className="admin-user-form__fields">
               <label>
@@ -919,7 +1043,12 @@ export default function AdminUsersPage() {
               {isCurrentSuperAdmin && (
                 <label>
                   {t('adminUsers.fields.organization')}
-                  <select name="unit" value={form.unit} onChange={handleChange}>
+                  <select
+                    name="unit"
+                    value={form.unit}
+                    onChange={handleChange}
+                    disabled={isRolesSaving}
+                  >
                     <option value="">
                       {t('adminUsers.options.organizationNotSelected')}
                     </option>
@@ -950,22 +1079,33 @@ export default function AdminUsersPage() {
                 />
               </label>
 
-              <label className="admin-user-form__checkbox">
-                <input
-                  type="checkbox"
-                  name="admin"
-                  checked={form.admin}
-                  disabled={
-                    Number(getUserId(selectedUser)) === Number(currentUserId)
-                  }
-                  onChange={handleChange}
-                />
-                {t('adminUsers.fields.admin')}
-              </label>
+              <UserRolesField
+                key={getUserId(selectedUser)}
+                rolesApi={rolesApi}
+                permissionsApi={permissionsApi}
+                userId={Number(getUserId(selectedUser))}
+                userUnitId={Number(getUserUnitId(selectedUser))}
+                sessionUnitId={Number(unitId)}
+                readOnly={
+                  Number(getUserId(selectedUser)) === Number(currentUserId)
+                }
+                disabled={
+                  isSaving ||
+                  isStatusSaving ||
+                  isPasswordSaving ||
+                  hasPendingUserUnitChange
+                }
+                disabledReasonKey={
+                  hasPendingUserUnitChange
+                    ? 'accessUserRoles.saveOrganization'
+                    : undefined
+                }
+                onSavingChange={setIsRolesSaving}
+              />
             </div>
 
             <div className="admin-user-form__actions">
-              <button type="submit" disabled={isSaving}>
+              <button type="submit" disabled={isSaving || isRolesSaving}>
                 {isSaving
                   ? t('common.status.saving')
                   : t('common.actions.save')}
@@ -979,7 +1119,7 @@ export default function AdminUsersPage() {
                       ? 'admin-user-form__unblock'
                       : 'admin-user-form__block'
                   }
-                  disabled={isStatusSaving}
+                  disabled={isStatusSaving || isRolesSaving}
                   onClick={handleToggleUserStatus}
                 >
                   {isStatusSaving
@@ -990,7 +1130,11 @@ export default function AdminUsersPage() {
                 </button>
               )}
 
-              <button type="button" onClick={closeUser}>
+              <button
+                type="button"
+                onClick={closeUser}
+                disabled={isRolesSaving}
+              >
                 {t('common.actions.close')}
               </button>
             </div>
@@ -1068,7 +1212,7 @@ export default function AdminUsersPage() {
               </button>
             </div>
 
-            <button type="submit" disabled={isPasswordSaving}>
+            <button type="submit" disabled={isPasswordSaving || isRolesSaving}>
               {isPasswordSaving
                 ? t('common.status.saving')
                 : t('adminUsers.actions.changePassword')}
@@ -1078,9 +1222,14 @@ export default function AdminUsersPage() {
       )}
 
       {isCreateOpen && (
-        <Modal isOpen title={t('adminUsers.modals.newUser')} size="lg">
+        <Modal
+          isOpen
+          title={t('adminUsers.modals.newUser')}
+          size="lg"
+          overlayClassName="admin-user-editor admin-user-creator"
+        >
           <form className="admin-user-form" onSubmit={handleCreateSubmit}>
-            <div className="admin-user-form__fields">
+            <fieldset className="admin-user-form__fields" disabled={isCreating}>
               <label>
                 {t('adminUsers.fields.fullName')}
                 <input
@@ -1122,6 +1271,7 @@ export default function AdminUsersPage() {
                     name="unit"
                     value={createFormData.unit}
                     onChange={handleCreateChange}
+                    disabled={isCreating}
                   >
                     <option value="">
                       {t('adminUsers.options.selectOrganization')}
@@ -1141,103 +1291,108 @@ export default function AdminUsersPage() {
                 </label>
               )}
 
-              <label className="admin-user-form__create-password">
-                {t('adminUsers.fields.password')}
-                <div className="admin-user-form__password-control">
-                  <input
-                    type={isCreatePasswordShown ? 'text' : 'password'}
-                    name="password"
-                    value={createFormData.password}
-                    onChange={handleCreateChange}
-                  />
-
-                  <button
-                    type="button"
-                    className="admin-user-form__password-toggle"
-                    onMouseDown={(event) => event.preventDefault()}
-                    onClick={() => setIsCreatePasswordShown((value) => !value)}
-                    aria-label={
-                      isCreatePasswordShown
-                        ? t('adminUsers.passwordVisibility.hide')
-                        : t('adminUsers.passwordVisibility.show')
-                    }
-                    aria-pressed={isCreatePasswordShown}
-                    title={
-                      isCreatePasswordShown
-                        ? t('adminUsers.passwordVisibility.hide')
-                        : t('adminUsers.passwordVisibility.show')
-                    }
-                  >
-                    <img
-                      src={isCreatePasswordShown ? eyeIcon : eyeClosedIcon}
-                      alt=""
-                      width="20"
-                      height="20"
+              <div className="admin-user-form__create-passwords">
+                <label className="admin-user-form__create-password">
+                  {t('adminUsers.fields.password')}
+                  <div className="admin-user-form__password-control">
+                    <input
+                      type={isCreatePasswordShown ? 'text' : 'password'}
+                      name="password"
+                      value={createFormData.password}
+                      onChange={handleCreateChange}
                     />
-                  </button>
-                </div>
-              </label>
 
-              <label className="admin-user-form__create-password-repeat">
-                {t('adminUsers.fields.repeatPassword')}
-                <div className="admin-user-form__password-control">
-                  <input
-                    type={isCreateRepeatedPasswordShown ? 'text' : 'password'}
-                    name="repeatedPassword"
-                    value={createFormData.repeatedPassword}
-                    onChange={handleCreateChange}
-                  />
-
-                  <button
-                    type="button"
-                    className="admin-user-form__password-toggle"
-                    onMouseDown={(event) => event.preventDefault()}
-                    onClick={() =>
-                      setIsCreateRepeatedPasswordShown((value) => !value)
-                    }
-                    aria-label={
-                      isCreateRepeatedPasswordShown
-                        ? t('adminUsers.passwordVisibility.hide')
-                        : t('adminUsers.passwordVisibility.show')
-                    }
-                    aria-pressed={isCreateRepeatedPasswordShown}
-                    title={
-                      isCreateRepeatedPasswordShown
-                        ? t('adminUsers.passwordVisibility.hide')
-                        : t('adminUsers.passwordVisibility.show')
-                    }
-                  >
-                    <img
-                      src={
-                        isCreateRepeatedPasswordShown ? eyeIcon : eyeClosedIcon
+                    <button
+                      type="button"
+                      disabled={isCreating}
+                      className="admin-user-form__password-toggle"
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() =>
+                        setIsCreatePasswordShown((value) => !value)
                       }
-                      alt=""
-                      width="20"
-                      height="20"
+                      aria-label={
+                        isCreatePasswordShown
+                          ? t('adminUsers.passwordVisibility.hide')
+                          : t('adminUsers.passwordVisibility.show')
+                      }
+                      aria-pressed={isCreatePasswordShown}
+                      title={
+                        isCreatePasswordShown
+                          ? t('adminUsers.passwordVisibility.hide')
+                          : t('adminUsers.passwordVisibility.show')
+                      }
+                    >
+                      <img
+                        src={isCreatePasswordShown ? eyeIcon : eyeClosedIcon}
+                        alt=""
+                        width="20"
+                        height="20"
+                      />
+                    </button>
+                  </div>
+                </label>
+
+                <label className="admin-user-form__create-password-repeat">
+                  {t('adminUsers.fields.repeatPassword')}
+                  <div className="admin-user-form__password-control">
+                    <input
+                      type={isCreateRepeatedPasswordShown ? 'text' : 'password'}
+                      name="repeatedPassword"
+                      value={createFormData.repeatedPassword}
+                      onChange={handleCreateChange}
                     />
-                  </button>
-                </div>
-              </label>
 
-              <label className="admin-user-form__checkbox">
-                <input
-                  type="checkbox"
-                  name="admin"
-                  checked={createFormData.admin}
-                  onChange={handleCreateChange}
-                />
-                {t('adminUsers.fields.admin')}
-              </label>
-            </div>
+                    <button
+                      type="button"
+                      className="admin-user-form__password-toggle"
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() =>
+                        setIsCreateRepeatedPasswordShown((value) => !value)
+                      }
+                      aria-label={
+                        isCreateRepeatedPasswordShown
+                          ? t('adminUsers.passwordVisibility.hide')
+                          : t('adminUsers.passwordVisibility.show')
+                      }
+                      aria-pressed={isCreateRepeatedPasswordShown}
+                      title={
+                        isCreateRepeatedPasswordShown
+                          ? t('adminUsers.passwordVisibility.hide')
+                          : t('adminUsers.passwordVisibility.show')
+                      }
+                    >
+                      <img
+                        src={
+                          isCreateRepeatedPasswordShown
+                            ? eyeIcon
+                            : eyeClosedIcon
+                        }
+                        alt=""
+                        width="20"
+                        height="20"
+                      />
+                    </button>
+                  </div>
+                </label>
+              </div>
 
+              <UserRolesSelector viewModel={createRoles} />
+            </fieldset>
             <div className="admin-user-form__actions">
-              <button type="submit" disabled={isCreating}>
+              <button
+                type="submit"
+                disabled={isCreating || createRoles.isLoading}
+              >
                 {isCreating
                   ? t('adminUsers.actions.creating')
                   : t('adminUsers.actions.create')}
               </button>
 
-              <button type="button" onClick={closeCreateUser}>
+              <button
+                type="button"
+                onClick={closeCreateUser}
+                disabled={isCreating}
+              >
                 {t('common.actions.close')}
               </button>
             </div>

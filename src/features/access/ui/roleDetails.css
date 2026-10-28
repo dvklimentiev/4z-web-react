@@ -1,0 +1,362 @@
+.access-role-page {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  min-width: 0;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding: 32px;
+  color: var(--color-text);
+}
+
+.access-role-page__breadcrumbs {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.access-role-page__breadcrumbs ol {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  white-space: nowrap;
+}
+
+.access-role-page__breadcrumbs li {
+  flex: 0 0 auto;
+}
+
+.access-role-page__breadcrumbs a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.access-role-page__breadcrumbs a:hover {
+  color: var(--color-primary);
+}
+
+.access-role-page__breadcrumbs a:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+.access-role-page__breadcrumbs [aria-current='page'] {
+  color: var(--color-text);
+}
+
+.access-role-page__title {
+  min-width: 0;
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.access-role-page__card {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-width: 0;
+  padding: 28px;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 16px;
+  background: var(--color-surface);
+}
+
+.access-role-page__tabs {
+  width: min(100%, 420px);
+}
+
+.access-role-page__tabs .access-tab {
+  flex: 1;
+}
+
+.access-role-page__card > [role='tabpanel'] {
+  min-width: 0;
+}
+
+.access-role-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.access-role-preview__hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.access-role-preview__list {
+  overflow: hidden;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 10px;
+}
+
+.access-role-preview__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--color-border-soft);
+  cursor: pointer;
+}
+
+.access-role-preview__row:last-child {
+  border-bottom: 0;
+}
+
+.access-role-preview__row:hover {
+  background: var(--color-surface-hover);
+}
+
+.access-role-preview__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.access-role-preview__copy .access-code {
+  color: var(--color-text-muted);
+}
+
+.access-role-preview__switch {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 26px;
+}
+
+.access-role-preview__switch input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.access-role-preview__switch > span {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface-muted);
+}
+
+.access-role-preview__switch > span::before {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-text-muted);
+  content: '';
+}
+
+.access-role-preview__switch input:checked + span {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+}
+
+.access-role-preview__switch input:checked + span::before {
+  transform: translateX(18px);
+  background: var(--color-on-primary);
+}
+
+.access-role-preview__switch input:focus-visible + span {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.access-role-page,
+.access-role-page__card {
+  animation: access-page-enter 220ms ease-out;
+}
+
+.access-role-page__card > [role='tabpanel']:not([hidden]) {
+  animation: access-panel-enter 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.access-role-preview__switch > span::before {
+  transition:
+    transform 180ms ease,
+    background-color 180ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .access-role-page,
+  .access-role-page__card,
+  .access-role-page__card > [role='tabpanel'] {
+    animation: none;
+  }
+
+  .access-role-preview__switch > span::before {
+    transition: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .access-role-page {
+    padding: 24px;
+  }
+
+  .access-role-page__card {
+    padding: 20px;
+  }
+}
+
+.access-role-rules__hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.access-role-rules__caption {
+  padding: 12px 18px;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  text-align: left;
+}
+
+.access-role-rules__name {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.access-role-rules__level--allow {
+  background: color-mix(in srgb, var(--color-success) 12%, transparent);
+  color: var(--color-success);
+}
+
+.access-role-rules__level--deny {
+  background: color-mix(in srgb, var(--color-action-danger) 12%, transparent);
+  color: var(--color-action-danger);
+}
+
+.access-rule-create {
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+}
+
+.access-rule-create__fields {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.access-rule-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.access-rule-actions .access-button {
+  min-height: 34px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+.access-button.access-rule-actions__remove {
+  border-color: var(--color-action-danger);
+  color: var(--color-action-danger);
+}
+
+.access-button.access-rule-actions__remove:hover:not(:disabled) {
+  background: color-mix(
+    in srgb,
+    var(--color-action-danger) 8%,
+    var(--color-surface)
+  );
+}
+
+.access-role-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.access-role-edit__fields {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.access-role-information-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.access-role-information-actions .access-role-edit {
+  margin-top: 0;
+}
+
+.access-role-remove {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.access-button.access-role-remove__button {
+  border-color: var(--color-action-danger);
+  background: var(--color-surface);
+  color: var(--color-action-danger);
+}
+
+.access-button.access-role-remove__button:hover:not(:disabled) {
+  background: color-mix(
+    in srgb,
+    var(--color-action-danger) 8%,
+    var(--color-surface)
+  );
+}
+
+.access-role-users {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--color-border-soft);
+}
+
+.access-role-users > .access-field {
+  width: min(100%, 380px);
+}
+
+.access-role-users__missing {
+  display: block;
+  margin-top: 4px;
+  color: var(--color-text-muted);
+  font-size: 12px;
+}

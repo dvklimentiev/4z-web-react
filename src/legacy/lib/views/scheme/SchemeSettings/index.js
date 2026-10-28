@@ -14,10 +14,10 @@ import mailImg from '@/assets/img/general/icon-mail.png'
 import leadImg from '@/assets/img/general/icon-lead.png'
 import starImg from '@/assets/img/general/icon-star.png'
 
-
-export default class UISchemeSettings extends UIView{
-  constructor(data) {
+export default class UISchemeSettings extends UIView {
+  constructor(data, { editable = true } = {}) {
     super()
+    const canEdit = editable === true
     let bundle = this
     bundle.element = new ElementForm()
     bundle.onchange = function (data) {
@@ -54,15 +54,21 @@ export default class UISchemeSettings extends UIView{
 
       vFormContainer.appendChild(fSetReduce)
 
-      let vFormHead = new UISchemeSettingsHeader()
+      let vFormHead = new UISchemeSettingsHeader(undefined, {
+        editable: canEdit,
+      })
 
       let infoDescription = new UIField({
         name: 'description',
-        type: 'textarea',
+        type: canEdit ? 'textarea' : 'info',
         icon: commentImg,
         caption: GRes.Fields.comment.caption[Preferences.G_LOC],
         placeholder: GRes.Fields.comment.placeholder[Preferences.G_LOC],
       })
+
+      if (!canEdit) {
+        infoDescription.addStyle('scheme-info-panel__description-text')
+      }
 
       let infoCreate = new UIField({
         name: 'create',
@@ -125,32 +131,40 @@ export default class UISchemeSettings extends UIView{
         innerData = data
         vFormHead.setData(data)
 
-        if (typeof data.description == 'string') infoDescription.setValue(data.description)
+        if (typeof data.description == 'string')
+          infoDescription.setValue(data.description)
         else infoDescription.setValue('')
 
-        if (data.create) infoCreate.setValue(GDate.formatDateTime(new Date(data.create)))
+        if (data.create)
+          infoCreate.setValue(GDate.formatDateTime(new Date(data.create)))
         else infoCreate.setValue('')
-        if (data.update) infoUpdate.setValue(GDate.formatDateTime(new Date(data.update)))
+        if (data.update)
+          infoUpdate.setValue(GDate.formatDateTime(new Date(data.update)))
         else infoUpdate.setValue('')
 
-        if (typeof data.author_name == 'string') infoAuthorName.setValue(data.author_name)
+        if (typeof data.author_name == 'string')
+          infoAuthorName.setValue(data.author_name)
         else infoAuthorName.setValue('')
-        if (typeof data.author_email == 'string') infoAuthorEmail.setValue(data.author_email)
+        if (typeof data.author_email == 'string')
+          infoAuthorEmail.setValue(data.author_email)
         else infoAuthorEmail.setValue('')
-        if (typeof data.author_job == 'string') infoAuthorJob.setValue(data.author_job)
+        if (typeof data.author_job == 'string')
+          infoAuthorJob.setValue(data.author_job)
         else infoAuthorJob.setValue('')
       }
 
       element.configureReduce = function (data) {
         if (data) {
-          infoLicenseReduce.setValue(GRes.Visitor.license.reduce_value[Preferences.G_LOC])
+          infoLicenseReduce.setValue(
+            GRes.Visitor.license.reduce_value[Preferences.G_LOC],
+          )
         } else {
           //
         }
       }
 
       element.onchange = function (e) {
-        if (!innerData) return false
+        if (!canEdit || !innerData) return false
         let key = e.target.getAttribute('name')
         let val = e.target.value
         let _data = { target: this, attr: new Object() }
@@ -174,7 +188,8 @@ export default class UISchemeSettings extends UIView{
         element.classList.add('__unvisible')
       }
       element.show = function () {
-        if (element.classList.contains('__unvisible')) element.classList.remove('__unvisible')
+        if (element.classList.contains('__unvisible'))
+          element.classList.remove('__unvisible')
       }
       return element
     }

@@ -9,16 +9,7 @@ import { formatHotkey } from '../../../shared/lib/hotkeys'
 import { APP_RELEASE } from '../../../shared/config/appRelease'
 import { useTranslation } from '../../../shared/lib/localization'
 
-const switches = [
-  ['currentinterrupt', 'settings.switches.currentInterrupt'],
-  ['dialogclear', 'settings.switches.dialogClear'],
-  ['visitorclear', 'settings.switches.visitorClear'],
-  ['togreet', 'settings.switches.hideGreeting'],
-  ['noticesound', 'settings.switches.noticeSound'],
-  ['messagesound', 'settings.switches.messageSound'],
-  ['notice', 'settings.switches.systemNotice'],
-  ['noticeaccept', 'settings.switches.noticeAccept'],
-]
+const switches = [['togreet', 'settings.switches.hideGreeting']]
 
 const schemeHotkeys = [
   ['hotKeySchemeCreate', 'settings.hotkeys.scheme.create'],
@@ -123,7 +114,7 @@ export default function ApplicationSettingsModal({ onClose }) {
             </select>
           </label>
 
-          {switches.slice(0, 4).map(([name, labelKey]) => (
+          {switches.map(([name, labelKey]) => (
             <label className="application-settings__switch" key={name}>
               <input
                 type="checkbox"
@@ -153,22 +144,6 @@ export default function ApplicationSettingsModal({ onClose }) {
               })}
             </span>
           </label>
-        </fieldset>
-
-        <fieldset>
-          <legend>{t('settings.sections.notifications')}</legend>
-
-          {switches.slice(4).map(([name, labelKey]) => (
-            <label className="application-settings__switch" key={name}>
-              <input
-                type="checkbox"
-                checked={Boolean(settings[name])}
-                onChange={(event) => updateSetting(name, event.target.checked)}
-              />
-
-              <span>{t(labelKey)}</span>
-            </label>
-          ))}
         </fieldset>
 
         <fieldset className="application-settings__fieldset">

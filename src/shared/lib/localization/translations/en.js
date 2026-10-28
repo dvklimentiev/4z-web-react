@@ -697,6 +697,7 @@ export default {
     },
 
     filters: {
+      sourceLabel: 'Data source',
       period: {
         label: 'Period:',
         placeholder: 'Select period',
@@ -705,7 +706,7 @@ export default {
       },
 
       actions: {
-        refresh: 'Refresh',
+        refresh: 'Show data',
         previous: 'Back',
         next: 'Next',
       },
@@ -727,6 +728,19 @@ export default {
     chart: {
       noParameters: 'No parameters added',
       noData: 'No chart data is available for the selected period',
+
+      axes: {
+        time: 'Date and time',
+        value: 'Value',
+      },
+
+      toolbar: {
+        title: 'Chart',
+        zoom: 'Zoom to area',
+        pan: 'Pan',
+        reset: 'Reset zoom',
+        hint: 'Drag to zoom into an area. Use the mouse wheel to zoom and double-click to reset.',
+      },
 
       menu: {
         hide: 'Hide',
@@ -804,9 +818,9 @@ export default {
       },
 
       levels: {
-        current: 'Current data',
-        history: 'History',
-        longHistory: 'Long-term history',
+        current: 'Recent data',
+        history: 'Archive',
+        longHistory: 'Long-term archive',
         unknown: 'Level {{level}}',
       },
 
@@ -1251,6 +1265,12 @@ export default {
 
   profile: {
     title: 'User profile',
+    page: {
+      breadcrumbs: 'Breadcrumbs',
+      admin: 'Admin panel',
+      description:
+        'Personal details, contact information and account security.',
+    },
     tabs: {
       ariaLabel: 'Profile section',
       user: 'User',
@@ -1538,6 +1558,7 @@ export default {
       allStatuses: 'All statuses',
       active: 'Active',
       blocked: 'Blocked',
+      status: 'Status',
     },
 
     roles: {
@@ -1667,6 +1688,7 @@ export default {
       confirmRemove: 'Delete equipment “{{name}}”?',
       create: 'Create',
       creating: 'Creating...',
+      generateUin: 'Generate',
     },
 
     states: {
@@ -1846,9 +1868,492 @@ export default {
       organizationNotFound: 'Organization not found.',
       equipmentOrganizationNotFound:
         'The equipment organization was not found.',
-      serialNumberRequired: 'Enter a serial number.',
+      serialNumberRequired: 'Generate a UIN.',
       modelRequired: 'Select a model.',
       manufactureDateRequired: 'Specify the manufacture date.',
+    },
+  },
+
+  accessRules: {
+    createForm: {
+      add: 'Create rule',
+      title: 'New access rule',
+      hint: 'Choose a feature or group and a recipient. The organization comes from the current session.',
+      choose: 'Select an item',
+      created:
+        'Rule #{{id}} created. If it is not visible in the table, check the current filters.',
+      unverified:
+        'The server returned rule ID #{{id}}, but its contents could not be confirmed. Close this dialog and refresh the list. Do not save this form again.',
+      unconfirmed:
+        'The creation result is unknown. Close this dialog, clear the filters, refresh the full list and review it before creating another rule.',
+      reviewed:
+        'The full list has been refreshed. Check whether the rule exists before creating it again.',
+      invalid:
+        'Choose a feature or group, a role or user, a level and an integer priority from 0 to 255.',
+      duplicate: 'This rule already exists. Check the rules table.',
+      denied: 'You do not have permission to create rules.',
+      optionsError:
+        'Could not load the selected directories. Close this dialog and refresh the list.',
+      ambiguousRole:
+        'The selected role changed or its name is ambiguous. Refresh the list. Duplicate role names require clarification from the backend.',
+      targetChanged:
+        'The selected feature or group changed or was deleted. Refresh the list and select it again.',
+      failed: 'Could not create the rule.',
+      permissionError:
+        'Could not check rule creation permission. Refresh the list.',
+    },
+    manage: {
+      actions: 'Actions',
+      edit: 'Edit',
+      remove: 'Delete rule',
+      editHint:
+        'You can change the level and priority. The target, recipient and organization stay the same.',
+      confirmRemove:
+        'Delete rule #{{id}}? This may change access for a role or user.',
+      saved:
+        'The rule change is confirmed. Refreshing the list with the current filters.',
+      removed: 'Rule deletion is confirmed. Refreshing the list.',
+      conflict:
+        'The rule has changed or was deleted. Refreshing the list. Open the rule again.',
+      notApplied:
+        'The change was not confirmed. Refreshing the list from the server.',
+      unconfirmed:
+        'Could not verify the operation. Close this dialog and refresh the list before making further changes.',
+      reloaded: 'The list has been refreshed. Open the rule again.',
+      denied: 'You do not have permission for this operation.',
+      invalid: 'Choose a level and enter an integer priority from 0 to 255.',
+      failed: 'Could not complete the operation.',
+      permissionError:
+        'Could not check edit or delete permissions. Refresh the list.',
+    },
+    title: 'Access rules',
+    hint: 'Rules for the current session’s organization. The user filter shows only personal rules, excluding rules assigned through roles.',
+    feature: 'Feature',
+    role: 'Role',
+    user: 'User',
+    level: 'Level',
+    priority: 'Priority',
+    target: 'Feature / group',
+    subject: 'Role / user',
+    unit: 'Organization',
+    unitValue: 'Organization #{{id}}',
+    systemRole: 'System role',
+    all: 'All',
+    allow: 'Allow',
+    deny: 'Deny',
+    entityFallback: '#{{id}}',
+    count: 'Rules found: {{count}}',
+    empty: 'No rules match the selected filters.',
+    denied: 'You do not have permission to view access rules.',
+    loadError: 'Could not load access rules. Try refreshing the list.',
+    directoriesLoading: 'Loading feature, group, role and user names…',
+    directoryError:
+      'Some directories are unavailable. Entries without names are shown by ID.',
+    types: {
+      feature: 'Feature',
+      group: 'Feature group',
+      role: 'Role',
+      user: 'User',
+    },
+  },
+
+  accessPlayground: {
+    title: 'Permission playground',
+    hint: 'Checks use the current session’s organization. The server evaluates roles, personal rules and priorities.',
+    mode: 'Whose permissions to check',
+    self: 'My permissions',
+    other: 'Selected user',
+    check: 'Check',
+    reloadPermission: 'Refresh check permission',
+    allowed: 'Allowed',
+    denied: 'Denied',
+    permissionError:
+      'Could not check access to this tool. Refresh check permission.',
+    noPermission: 'You do not have permission for this type of check.',
+    optionsError:
+      'Could not load the required directories. Refresh the list above the table.',
+    requestDenied:
+      'The server denied the check request itself. This is not the selected feature’s permission result.',
+    requestError: 'Could not perform the check. Try again.',
+    reasons: {
+      allow: 'An allow rule matched',
+      deny: 'A deny rule matched',
+      default: 'Default decision',
+    },
+    sources: {
+      role: 'Role',
+      user: 'Personal user rule',
+    },
+    fields: {
+      reason: 'Reason',
+      priority: 'Priority',
+      ruleId: 'Matched rule ID',
+      source: 'Source',
+      subject: 'Role or user ID',
+    },
+  },
+
+  accessFeatureGroupEdit: {
+    button: 'Group members',
+    title: 'Feature group members',
+    hint: 'Select the features that should belong to this group. Clearing a checkbox only removes the group membership. Reloading discards unsaved selections.',
+    addDenied: 'You cannot add features to this group.',
+    removeDenied: 'You cannot remove features from this group.',
+    optionsError:
+      'Could not load all features or check permissions. Some choices may be unavailable.',
+    changes: 'Add: {{add}}. Remove: {{remove}}.',
+    saved: 'Group members saved.',
+    partial:
+      'Some changes were not applied. Review the remaining selection and save again to retry.',
+    unconfirmed:
+      'Could not verify the saved members. Click “Reload members” to load the current members before making further changes.',
+    denied: 'The server denied this operation. Check your permissions.',
+    failed: 'Could not update group members.',
+    reload: 'Reload members',
+  },
+
+  accessFeatureGroupForm: {
+    create: 'Create group',
+    title: 'Create action group',
+    hint: 'The machine name must be unique. It cannot be changed after creation.',
+    actions: 'Group actions',
+    actionsHint:
+      'Select actions from the complete directory. You can create an empty group.',
+    clear: 'Clear action selection',
+    selected: 'Selected actions: {{count}}',
+    permissionError: 'Unable to check group creation permission.',
+    created: 'Group created. Lists are refreshing with the current filters.',
+    invalid: 'Check the form data.',
+    rejected:
+      'The server did not create the group. The machine name may already be in use.',
+    denied: 'You cannot create groups.',
+    exists: 'A group with this machine name already exists.',
+    unconfirmed:
+      'Unable to confirm group creation. Close the dialog, refresh the list and check for the group before retrying.',
+    failed: 'Unable to create the group.',
+    addDenied: 'You cannot add actions. You can create an empty group.',
+    optionsError:
+      'The action directory is unavailable. You can create an empty group or clear the action selection.',
+    nameRequired: 'Enter a group machine name.',
+    nameLength: 'The machine name must not exceed 255 characters.',
+    fullNameLength: 'The title must not exceed 255 characters.',
+    result:
+      'Group created, ID: {{id}}. Confirmed actions: {{confirmed}} of {{total}}.',
+    assigning: 'Adding selected actions…',
+    partial:
+      'The group already exists. Some links are unconfirmed. Retry only adds the remaining actions.',
+    retry: 'Retry adding actions',
+    resume: 'View group creation result',
+  },
+
+  accessFeatureEdit: {
+    edit: 'Edit',
+    actions: 'Actions',
+    open: 'Edit action “{{name}}”',
+    title: 'Edit action',
+    nameHint:
+      'The machine name cannot be changed. You can edit the title and description.',
+    saved: 'Changes saved. The list is refreshing with the current filters.',
+    conflict:
+      'The action has changed on the server. The list is refreshing; reopen the form after loading.',
+    notApplied: 'Changes were not confirmed. Loading the actual server data.',
+    unconfirmed:
+      'Unable to confirm the save result. Close the dialog and refresh the list before retrying.',
+    denied: 'Insufficient permissions to edit the action.',
+    notFound: 'The action no longer exists on the server.',
+    failed: 'Unable to edit the action.',
+    permissionError: 'Unable to check action editing permission.',
+  },
+
+  accessFeatureForm: {
+    groups: {
+      title: 'Action groups',
+      hint: 'Select multiple groups or create the action without a group.',
+      search: 'Search groups',
+      clear: 'Clear group selection',
+      selected: 'Selected groups: {{count}}',
+      empty: 'No matching groups found.',
+      loadError:
+        'Unable to load groups or check assignment permission. You can create the action without groups.',
+      denied:
+        'You cannot assign actions to groups. You can create the action without groups.',
+      unavailable:
+        'The selected groups are unavailable. Refresh the group list or clear the selection.',
+      result:
+        'Action created, ID: {{id}}. Confirmed assignments: {{confirmed}} of {{total}}.',
+      assigning: 'Assigning the action to the selected groups…',
+      partial:
+        'Some assignments are unconfirmed. The action already exists. Retry only assigns it to the remaining groups.',
+      retry: 'Retry assignments',
+      resume: 'View assignment result',
+    },
+    create: 'Create action',
+    title: 'Create action',
+    nameHint:
+      'The machine name must be unique. It cannot be changed after creation.',
+    created: 'Action created. The list is refreshing with the current filters.',
+    permissionError: 'Unable to check action creation permission.',
+    invalid: 'The server rejected the form data. Check the entered values.',
+    rejected:
+      'The server did not create the action. The machine name may already be in use.',
+    denied: 'Insufficient permissions to create an action.',
+    exists: 'An action with this machine name already exists.',
+    unconfirmed:
+      'Unable to confirm creation. Close this dialog, refresh the list and check for the action before trying again.',
+    failed: 'Unable to create the action.',
+    validation: {
+      nameRequired: 'Enter a machine name.',
+      nameLength: 'The machine name must not exceed 255 characters.',
+      fullNameLength: 'The title must not exceed 255 characters.',
+    },
+  },
+
+  accessFeatureSelect: {
+    loading: 'Loading group memberships. The flat action list is available.',
+    fallback:
+      'Unable to load groups. The flat action list is available. Close and reopen the form to retry.',
+  },
+
+  accessFeatures: {
+    grouping: {
+      toggle: 'Group by action groups',
+      ungrouped: 'No group',
+      count: 'Actions: {{count}}',
+      hint: 'An action can belong to multiple groups. The overall count includes unique actions.',
+      loadError:
+        'Unable to load all group memberships. Refresh the list or turn off grouping.',
+    },
+    group: 'Action group',
+    allGroups: 'All groups',
+    reset: 'Reset',
+    groupsLoadError:
+      'Unable to load action groups. Click “Refresh list” to retry.',
+    groupUnavailable: 'The selected group is unavailable. Reset the filters.',
+    title: 'System actions',
+    search: 'Search by title or machine name',
+    find: 'Search',
+    refresh: 'Refresh list',
+    empty: 'No actions found',
+    count: 'Found: {{count}}',
+    name: 'Machine name',
+    fullName: 'Title',
+    description: 'Description',
+    errors: {
+      denied: 'You do not have permission to view system actions',
+      load: 'Unable to load system actions',
+    },
+  },
+
+  accessUserRoles: {
+    title: 'Access roles',
+    choose: 'Choose roles',
+    selected: 'Selected: {{count}}',
+    none: 'No roles assigned',
+    empty: 'No roles available',
+    apply: 'Apply roles',
+    refresh: 'Refresh roles',
+    saved: 'Roles saved',
+    self: 'You can only view your own roles.',
+    scope:
+      'Role changes are available for users in the current session organization.',
+    readOnly: 'You do not have permission to change assignments.',
+    saveOrganization: 'Save the organization change first.',
+    chooseOrganization: 'Select an organization first.',
+    onCreate: 'Selected roles will be assigned to the new user.',
+    createdWithRoleError:
+      'The user was created, but not all selected roles were assigned. Check the assignments in the opened user card.',
+    createdWithoutId:
+      'The server did not return the new user ID. Check the user list before trying again.',
+
+    errors: {
+      load: 'Unable to load roles.',
+      denied: 'Insufficient permissions to manage roles.',
+      invalidUser: 'Invalid user ID.',
+      partial:
+        'Not all changes were applied. The actual server roles are shown.',
+      refreshRequired:
+        'Unable to confirm the save result. Click “Refresh roles”.',
+    },
+  },
+
+  accessRoleRules: {
+    title: 'Role rules',
+    refresh: 'Refresh rules',
+    hint: 'Rules for this role in the current session organization. A user’s effective access also depends on their other roles and personal rules.',
+    empty: 'No rules are defined for this role in the current organization.',
+    action: 'Action / action group',
+    level: 'Rule',
+    priority: 'Priority',
+    allow: 'Allow',
+    deny: 'Deny',
+    group: 'Action group #{{id}}',
+    unknownAction: 'Action #{{id}}',
+    denied: 'Insufficient permissions to load rules or the action catalog.',
+    loadError: 'Unable to load role rules.',
+    manage: {
+      actions: 'Actions',
+      edit: 'Edit',
+      remove: 'Delete rule',
+      confirmRemove:
+        'Delete rule #{{id}}? This may change access for users with this role.',
+      saved: 'The server confirmed the rule changes.',
+      removed: 'The server confirmed the rule deletion.',
+      conflict:
+        'The rule has changed or was deleted. Current data is shown. Reopen the editor.',
+      notApplied:
+        'The changes were not confirmed. Actual server rules are shown.',
+      unconfirmed:
+        'Unable to verify the result. Close this dialog and click “Refresh rules” before retrying.',
+      denied: 'Insufficient permissions for this operation.',
+      failed: 'Unable to perform the rule operation.',
+      permissionError:
+        'Unable to check edit or delete permissions. Refresh the rules.',
+    },
+    createForm: {
+      add: 'Add rule',
+      choose: 'Select an action',
+      denied: 'You do not have permission to create rules.',
+      permissionError:
+        'Unable to check permission to create rules. Refresh the settings tab.',
+      saveError: 'Unable to create the rule.',
+      ambiguousRole:
+        'The role name is ambiguous or the role has changed. The API creates rules by role name, not ID. Ask the backend team how to select the role.',
+      unconfirmed:
+        'The creation result is unconfirmed. Click “Refresh rules” and check the table before adding the rule again.',
+    },
+  },
+
+  accessRoleSetup: {
+    title: 'Role permissions',
+    hint: 'Choose direct action rules. “Not set” creates no rule. New rules have priority 0; change it later in role settings.',
+    search: 'Search actions',
+    selected: 'Selected rules: {{count}}',
+    none: 'Not set',
+    clear: 'Clear selection',
+    empty: 'No actions found.',
+    denied:
+      'You cannot create rules. You can create the role without permissions.',
+    loadError:
+      'Unable to load actions or check rule creation permission. Retry or create the role without rules.',
+    reload: 'Retry loading',
+    partial:
+      'Role created. Confirmed rules: {{count}} of {{total}}. Check the remaining rules in role settings.',
+    unverified:
+      'Role created, but saved rules could not be verified. Open the role and go to Settings.',
+    open: 'Open role',
+    ambiguous:
+      'A role with permissions needs a unique name among available roles: the API creates rules by name, not ID.',
+    unconfirmed:
+      'The server did not confirm role creation. Close this form and check the list before retrying.',
+    unavailable:
+      'Selected actions or rule creation permission are unavailable. Reload the permissions.',
+  },
+
+  accessRoleUsers: {
+    title: 'Role users',
+    refresh: 'Refresh list',
+    search: 'Search users',
+    searchPlaceholder: 'Name, email or ID',
+    name: 'Name',
+    email: 'Email',
+    count: 'Showing {{shown}} of {{total}}',
+    empty: 'This role has not been assigned to any users.',
+    notFound: 'No users match your search.',
+    denied: 'Insufficient permissions to view role users.',
+    loadError: 'Unable to load role users. Try refreshing the list.',
+    directoryError:
+      'Unable to load user names. Assignment IDs are shown. Try refreshing the list.',
+    fallbackName: 'User #{{id}}',
+    detailsUnavailable: 'User details are unavailable in the directory.',
+  },
+
+  accessRoleRemove: {
+    remove: 'Delete role',
+    removing: 'Deleting…',
+    title: 'Delete role',
+    confirm: 'Delete role “{{name}}”?',
+    consequences:
+      'All rules for this role and its group links will be deleted. The role will be removed from all users. The users themselves will remain.',
+    denied: 'Insufficient permissions to delete the role.',
+    failed: 'Unable to delete the role.',
+    notRemoved:
+      'The role still exists on the server. Deletion was not confirmed.',
+    conflict:
+      'The role has changed. Current information is shown. Review it and reopen the confirmation.',
+    unconfirmed:
+      'Unable to confirm deletion. Close this dialog and refresh the role before retrying.',
+    permissionError: 'Unable to check deletion permission. Refresh the role.',
+  },
+
+  accessRoleEdit: {
+    edit: 'Edit',
+    title: 'Edit role',
+    saved: 'The server confirmed the role changes.',
+    conflict: 'The role has changed. Current data is shown. Reopen the editor.',
+    notApplied: 'The changes were not confirmed. Actual role data is shown.',
+    denied: 'Insufficient permissions to edit the role.',
+    failed: 'Unable to update the role.',
+    unconfirmed:
+      'Unable to verify the result. Close this dialog and refresh the role before retrying.',
+    permissionError: 'Unable to check editing permission. Refresh the role.',
+  },
+
+  accessRoles: {
+    grouping: {
+      system: 'System roles',
+      count: 'Roles: {{count}}',
+    },
+    tabs: {
+      label: 'Role management sections',
+      roles: 'Role list',
+    },
+    breadcrumbs: 'Breadcrumbs',
+    pageTitle: 'Role',
+    title: 'Roles',
+    search: 'Search by name',
+    find: 'Search',
+    refresh: 'Refresh list',
+    empty: 'No roles found',
+    name: 'Name',
+    description: 'Description',
+    scope: 'Scope',
+    system: 'System role',
+    tenant: 'Organization #{{unit}}',
+    create: 'Create role',
+    form: {
+      createTitle: 'New role',
+      validation: {
+        nameRequired: 'Enter a role name',
+        nameTooLong: 'The name must not exceed 255 characters',
+      },
+      errors: {
+        denied: 'You do not have permission to create roles',
+        save: 'Unable to create the role',
+      },
+    },
+    details: {
+      title: 'Role “{{name}}”',
+      open: 'Open role “{{name}}”',
+      back: '← Back to roles',
+      refresh: 'Refresh',
+      tabsLabel: 'Role sections',
+      information: 'Information',
+      settings: 'Settings',
+
+      preview: {
+        title: 'Scheme permissions',
+        hint: 'Interface preview. The switches do not reflect the current role permissions, do not change access, and reset when you leave this page.',
+        view: 'View scheme list',
+        create: 'Create schemes',
+        update: 'Edit schemes',
+        remove: 'Delete schemes',
+      },
+
+      errors: {
+        invalidId: 'Invalid role ID',
+        notFound: 'Role not found',
+        load: 'Unable to load role',
+      },
     },
   },
 }

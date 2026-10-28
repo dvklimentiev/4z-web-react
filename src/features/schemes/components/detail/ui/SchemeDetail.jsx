@@ -8,6 +8,7 @@ import useSchemeDetailResize from './useSchemeDetailResize'
 import { useTranslation } from '../../../../../shared/lib/localization'
 
 export default function SchemeDetail({
+  canUpdate = false,
   scheme,
   schemesManager,
   onBack,
@@ -72,6 +73,7 @@ export default function SchemeDetail({
     >
       <section className="scheme-detail__main">
         <SchemeTopBar
+          canUpdate={canUpdate}
           scheme={scheme}
           onBack={onBack}
           onToggleInfo={() => presenter.toggleInfo()}
@@ -95,6 +97,7 @@ export default function SchemeDetail({
       </section>
 
       <SchemeInfoPanel
+        canUpdate={canUpdate}
         scheme={scheme}
         onUpdate={onUpdate}
         onResizeStart={(event) => {

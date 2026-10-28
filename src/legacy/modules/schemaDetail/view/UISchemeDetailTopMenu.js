@@ -3,8 +3,7 @@ import GRes from 'GRes'
 import UIOptionsMenuView from 'UIKit/OptionsMenuView'
 import EventEmitter from '@/lib/dispatcher/EventEmitter.js'
 import Preferences from 'Lib/preferences/index.js'
-import UIButton from "UIKit/Button"
-
+import UIButton from 'UIKit/Button'
 
 export default function UISchemeDetailTopMenu() {
   let bundle = this
@@ -35,9 +34,13 @@ export default function UISchemeDetailTopMenu() {
     bundle.setOnline = function (s) {
       bundle.element.setOnline(s)
     }
+    bundle.setEditable = function (value) {
+      bundle.element.setEditable(value)
+    }
   }
 
   function ElementMenu() {
+    let canEdit = true
     let _cPage = { url: 'javascript:void(0);', title: '-' }
     let menuOptons = new UIOptionsMenuView()
 
@@ -137,6 +140,8 @@ export default function UISchemeDetailTopMenu() {
 
     btnEdit.onclick = function (e) {
       e.preventDefault()
+      if (!canEdit) return
+
       UI_Events.emit('select', { target: this, type: 'edit' })
     }
     btnZoomIn.onclick = function (e) {
@@ -157,7 +162,11 @@ export default function UISchemeDetailTopMenu() {
     }
     btnLink.onclick = function (e) {
       e.preventDefault()
-      UI_Events.emit('pageopen', { target: this, url: _cPage.url, title: _cPage.title })
+      UI_Events.emit('pageopen', {
+        target: this,
+        url: _cPage.url,
+        title: _cPage.title,
+      })
     }
     btnHeaderBack.onclick = function (e) {
       e.preventDefault()
@@ -168,10 +177,23 @@ export default function UISchemeDetailTopMenu() {
     menuOptons.add(btnZoomIn)
     menuOptons.add(btnZoomOut)
 
+    UI_Element_Bound.setEditable = function (value) {
+      canEdit = value === true
+
+      if (canEdit) {
+        if (btnEdit.parentNode !== menuOptons.element) {
+          menuOptons.element.insertBefore(btnEdit, btnZoomIn)
+        }
+      } else {
+        btnEdit.remove()
+      }
+    }
+
     UI_Element_Bound.setCurrentPage = function (url, title) {
       _cPage.url = url ? url : 'javascript:void(0);'
       _cPage.title = title ? title : '-'
-      vHistoryLink.innerHTML = title.length > 29 ? title.substr(0, 28) + '...' : title
+      vHistoryLink.innerHTML =
+        title.length > 29 ? title.substr(0, 28) + '...' : title
     }
     UI_Element_Bound.setOnline = function (online) {
       if (Number(online) === 1) {

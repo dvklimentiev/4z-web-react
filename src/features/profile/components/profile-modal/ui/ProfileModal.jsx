@@ -12,6 +12,7 @@ export default function ProfileModal({
   onClose,
   onUserChange,
   onUnitChange,
+  variant = 'modal',
 }) {
   const { t } = useTranslation()
   const { state, presenter } = useProfileModal({
@@ -22,67 +23,75 @@ export default function ProfileModal({
     presenter.showResult(result)
   }
 
+  const content = (
+    <div className="profile-modal-view">
+      {state.isAdmin && (
+        <div
+          className="profile-modal-view__tabs"
+          role="tablist"
+          aria-label={t('profile.tabs.ariaLabel')}
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={state.activeTab === 'user'}
+            className={state.activeTab === 'user' ? 'is-active' : ''}
+            onClick={() => presenter.selectUserTab()}
+          >
+            {t('profile.tabs.user')}
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={state.activeTab === 'company'}
+            className={state.activeTab === 'company' ? 'is-active' : ''}
+            onClick={() => presenter.selectCompanyTab()}
+          >
+            {t('profile.tabs.company')}
+          </button>
+        </div>
+      )}
+
+      {state.activeTab === 'user' && (
+        <div role="tabpanel">
+          <UserProfileForm
+            user={user}
+            onUserChange={onUserChange}
+            onResult={handleResult}
+            onClose={onClose}
+          />
+        </div>
+      )}
+
+      {state.isAdmin && state.activeTab === 'company' && (
+        <div role="tabpanel">
+          <CompanyProfileForm
+            unit={unit}
+            onUnitChange={onUnitChange}
+            onResult={handleResult}
+            onClose={onClose}
+          />
+        </div>
+      )}
+    </div>
+  )
+
   return (
     <>
-      <Modal
-        isOpen
-        title={t('profile.title')}
-        size="lg"
-        onClose={onClose}
-        showDefaultAction={false}
-      >
-        <div className="profile-modal-view">
-          {state.isAdmin && (
-            <div
-              className="profile-modal-view__tabs"
-              role="tablist"
-              aria-label={t('profile.tabs.ariaLabel')}
-            >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={state.activeTab === 'user'}
-                className={state.activeTab === 'user' ? 'is-active' : ''}
-                onClick={() => presenter.selectUserTab()}
-              >
-                {t('profile.tabs.user')}
-              </button>
-
-              <button
-                type="button"
-                role="tab"
-                aria-selected={state.activeTab === 'company'}
-                className={state.activeTab === 'company' ? 'is-active' : ''}
-                onClick={() => presenter.selectCompanyTab()}
-              >
-                {t('profile.tabs.company')}
-              </button>
-            </div>
-          )}
-
-          {state.activeTab === 'user' && (
-            <div role="tabpanel">
-              <UserProfileForm
-                user={user}
-                onUserChange={onUserChange}
-                onResult={handleResult}
-                onClose={onClose}
-              />
-            </div>
-          )}
-
-          {state.isAdmin && state.activeTab === 'company' && (
-            <div role="tabpanel">
-              <CompanyProfileForm
-                unit={unit}
-                onUnitChange={onUnitChange}
-                onResult={handleResult}
-                onClose={onClose}
-              />
-            </div>
-          )}
-        </div>
-      </Modal>
+      {variant === 'page' ? (
+        content
+      ) : (
+        <Modal
+          isOpen
+          title={t('profile.title')}
+          size="lg"
+          onClose={onClose}
+          showDefaultAction={false}
+        >
+          {content}
+        </Modal>
+      )}
 
       <ProfileResultModal
         result={state.result}

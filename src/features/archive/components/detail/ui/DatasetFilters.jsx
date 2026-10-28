@@ -1,5 +1,5 @@
 import { useTranslation } from '../../../../../shared/lib/localization'
-import DatasetPeriodPicker from './DatasetPeriodPicker'
+import DatasetDatePicker from './DatasetDatePicker'
 import DatasetTimePicker from './DatasetTimePicker'
 
 export default function DatasetFilters({
@@ -21,53 +21,74 @@ export default function DatasetFilters({
 
   return (
     <div className="dataset-filters">
-      <select
-        value={level}
-        onChange={(event) => onLevelChange(event.target.value)}
-      >
-        <option value={0}>{t('archive.report.levels.current')}</option>
-        <option value={1}>{t('archive.report.levels.history')}</option>
-        <option value={2}>{t('archive.report.levels.longHistory')}</option>
-      </select>
+      <label className="dataset-filters__source">
+        <span>{t('archive.filters.sourceLabel')}</span>
+        <select
+          value={level}
+          onChange={(event) => onLevelChange(event.target.value)}
+        >
+          <option value={0}>{t('archive.report.levels.current')}</option>
+          <option value={1}>{t('archive.report.levels.history')}</option>
+          <option value={2}>{t('archive.report.levels.longHistory')}</option>
+        </select>
+      </label>
 
       <div className="dataset-filters__period">
-        <span>{t('archive.filters.period.label')}</span>
+        <div className="dataset-filters__boundary">
+          <label htmlFor="dataset-date-start">
+            {t('archive.filters.period.from')}
+          </label>
 
-        <DatasetPeriodPicker
-          startValue={start.date}
-          startTimeValue={start.time}
-          finishValue={finish.date}
-          finishTimeValue={finish.time}
-          minValue={dateMin}
-          maxValue={dateMax}
-          locale={locale}
-          placeholder={t('archive.filters.period.placeholder')}
-          onChange={(startDate, startTime, finishDate, finishTime) => {
-            onStartChange('date', startDate)
-            onStartChange('time', startTime)
-            onFinishChange('date', finishDate)
-            onFinishChange('time', finishTime)
-          }}
-        />
-        <span>{t('archive.filters.period.from')}</span>
+          <div className="dataset-filters__datetime">
+            <DatasetDatePicker
+              id="dataset-date-start"
+              value={start.date}
+              minValue={dateMin}
+              maxValue={finish.date || dateMax}
+              locale={locale}
+              onChange={(value) => {
+                onStartChange('date', value)
+                onStartChange('time', start.time || '00:00:00')
+              }}
+            />
 
-        <DatasetTimePicker
-          value={start.time}
-          locale={locale}
-          timeCaption={t('archive.filters.period.from')}
-          ariaLabel={t('archive.filters.period.from')}
-          onChange={(value) => onStartChange('time', value)}
-        />
+            <DatasetTimePicker
+              value={start.time}
+              locale={locale}
+              timeCaption={t('archive.filters.period.from')}
+              ariaLabel={t('archive.filters.period.from')}
+              onChange={(value) => onStartChange('time', value)}
+            />
+          </div>
+        </div>
 
-        <span>{t('archive.filters.period.to')}</span>
+        <div className="dataset-filters__boundary">
+          <label htmlFor="dataset-date-finish">
+            {t('archive.filters.period.to')}
+          </label>
 
-        <DatasetTimePicker
-          value={finish.time}
-          locale={locale}
-          timeCaption={t('archive.filters.period.to')}
-          ariaLabel={t('archive.filters.period.to')}
-          onChange={(value) => onFinishChange('time', value)}
-        />
+          <div className="dataset-filters__datetime">
+            <DatasetDatePicker
+              id="dataset-date-finish"
+              value={finish.date}
+              minValue={start.date || dateMin}
+              maxValue={dateMax}
+              locale={locale}
+              onChange={(value) => {
+                onFinishChange('date', value)
+                onFinishChange('time', finish.time || '23:59:59')
+              }}
+            />
+
+            <DatasetTimePicker
+              value={finish.time}
+              locale={locale}
+              timeCaption={t('archive.filters.period.to')}
+              ariaLabel={t('archive.filters.period.to')}
+              onChange={(value) => onFinishChange('time', value)}
+            />
+          </div>
+        </div>
       </div>
 
       <button type="button" onClick={onApply}>

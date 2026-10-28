@@ -24,8 +24,13 @@ export default function useSchemesHotkeys({
   selectedId,
   selectedScheme,
   presenter,
+  permissions,
 }) {
   const { t } = useTranslation()
+
+  const canCreate = permissions?.canCreate === true
+  const canUpdate = permissions?.canUpdate === true
+  const canRemove = permissions?.canRemove === true
 
   useEffect(() => {
     function handleKeyDown(event) {
@@ -57,21 +62,25 @@ export default function useSchemesHotkeys({
       }
 
       if (isCtrlHotkey(event, settings.hotKeySchemeCreate)) {
+        if (!canCreate) return
         presenter.openCreate(selectedScheme ?? null)
         return
       }
 
       if (isCtrlHotkey(event, settings.hotKeySchemeEdit)) {
+        if (!canUpdate) return
         presenter.openEditor()
         return
       }
 
       if (isCtrlHotkey(event, settings.hotKeySchemeRename)) {
+        if (!canUpdate) return
         presenter.openProfile()
         return
       }
 
       if (isCtrlHotkey(event, settings.hotKeySchemeRemove)) {
+        if (!canRemove) return
         if (!selectedScheme) {
           return
         }
@@ -109,5 +118,15 @@ export default function useSchemesHotkeys({
     return () => {
       window.removeEventListener('keydown', handleKeyDown, true)
     }
-  }, [items, search, selectedId, selectedScheme, presenter, t])
+  }, [
+    items,
+    search,
+    selectedId,
+    selectedScheme,
+    presenter,
+    t,
+    canCreate,
+    canUpdate,
+    canRemove,
+  ])
 }

@@ -42,6 +42,10 @@ const menuItems = [
     to: '/admin/users',
   },
   {
+    labelKey: 'accessRoles.title',
+    to: '/admin/roles',
+  },
+  {
     labelKey: 'navigation.admin.organizations',
     to: '/admin/organizations',
     superOnly: true,

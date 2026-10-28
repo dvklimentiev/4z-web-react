@@ -31,6 +31,37 @@ export default class SchemesExplorerPresenter {
 
     this.isInitialized = false
     this.detailRequestId = 0
+    this.permissions = {
+      canCreate: false,
+      canUpdate: false,
+      canRemove: false,
+    }
+  }
+
+  setPermissions({
+    canCreate = false,
+    canUpdate = false,
+    canRemove = false,
+  } = {}) {
+    this.permissions = {
+      canCreate: canCreate === true,
+      canUpdate: canUpdate === true,
+      canRemove: canRemove === true,
+    }
+
+    const state = this.manager.getState()
+
+    if (!this.permissions.canCreate && state.isCreateOpen) {
+      this.closeCreate()
+    }
+
+    if (!this.permissions.canUpdate && state.isProfileOpen) {
+      this.closeProfile()
+    }
+
+    if (!this.permissions.canUpdate && state.editorScheme) {
+      this.closeEditor()
+    }
   }
 
   async initialize(initialSchemeId = null) {
@@ -173,11 +204,19 @@ export default class SchemesExplorerPresenter {
   async handleContextAction(action, item = null) {
     this.closeContextMenu()
 
-    if (!item) {
-      if (action === 'create') {
-        this.openCreate(null)
-      }
+    const permission = {
+      create: 'canCreate',
+      edit: 'canUpdate',
+      rename: 'canUpdate',
+      remove: 'canRemove',
+    }[action]
 
+    if (!permission || !this.permissions[permission]) {
+      return null
+    }
+
+    if (!item) {
+      if (action === 'create') this.openCreate(null)
       return null
     }
 
@@ -190,26 +229,19 @@ export default class SchemesExplorerPresenter {
       scheme = await this.selectScheme(item)
     }
 
-    if (!scheme) {
+    if (!scheme || !this.permissions[permission]) {
       return null
     }
 
-    if (action === 'create') {
-      this.openCreate(scheme)
-    }
-
-    if (action === 'rename') {
-      this.openProfile()
-    }
-
-    if (action === 'edit') {
-      this.openEditor(scheme)
-    }
+    if (action === 'create') this.openCreate(scheme)
+    if (action === 'rename') this.openProfile()
+    if (action === 'edit') this.openEditor(scheme)
 
     return scheme
   }
 
   openCreate(parent = null) {
+    if (!this.permissions.canCreate) return null
     this.manager.openCreate(parent)
   }
 
@@ -218,6 +250,7 @@ export default class SchemesExplorerPresenter {
   }
 
   openProfile() {
+    if (!this.permissions.canUpdate) return null
     const { selectedScheme } = this.manager.getState()
 
     if (!selectedScheme) {
@@ -232,6 +265,7 @@ export default class SchemesExplorerPresenter {
   }
 
   openEditor(scheme = null) {
+    if (!this.permissions.canUpdate) return null
     const editorScheme = scheme ?? this.manager.getState().selectedScheme
 
     if (!editorScheme) {
@@ -274,6 +308,7 @@ export default class SchemesExplorerPresenter {
   }
 
   async updateProfile(profile) {
+    if (!this.permissions.canUpdate) return null
     const currentScheme = this.manager.getState().selectedScheme
 
     if (!currentScheme) {
@@ -309,6 +344,7 @@ export default class SchemesExplorerPresenter {
   }
 
   async createScheme(profile) {
+    if (!this.permissions.canCreate) return null
     const state = this.manager.getState()
     const scheme = new Scheme()
 
@@ -339,6 +375,7 @@ export default class SchemesExplorerPresenter {
   }
 
   updateEditorProxy(proxy) {
+    if (!this.permissions.canUpdate) return null
     const currentScheme = this.manager.getState().editorScheme
 
     if (!currentScheme) {
@@ -355,6 +392,7 @@ export default class SchemesExplorerPresenter {
   }
 
   async saveModel(model) {
+    if (!this.permissions.canUpdate) return null
     const state = this.manager.getState()
     const currentScheme = state.editorScheme
 
@@ -389,6 +427,7 @@ export default class SchemesExplorerPresenter {
   }
 
   async removeScheme(schemeOrId = null) {
+    if (!this.permissions.canRemove) return null
     const state = this.manager.getState()
     const target = schemeOrId ?? state.selectedScheme
     const id = target && typeof target === 'object' ? target.id : target

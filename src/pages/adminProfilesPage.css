@@ -1,0 +1,80 @@
+.admin-profile-page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding: 32px;
+}
+
+.admin-profile-page__header {
+  margin-bottom: 24px;
+}
+
+.admin-profile-page__header h1 {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.admin-profile-page__header p {
+  margin: 8px 0 0;
+  color: var(--color-text-muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.admin-profile-page__card {
+  padding: 28px;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 16px;
+  background: var(--color-surface);
+}
+
+.admin-profile-page .profile-modal-view__tabs {
+  align-self: flex-start;
+  width: min(100%, 420px);
+}
+
+.admin-profile-page .user-profile-form__content {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  align-items: start;
+  gap: 32px;
+}
+
+.admin-profile-page .user-profile-form__avatar-section {
+  align-self: start;
+}
+
+.admin-profile-page .user-profile-form__actions,
+.admin-profile-page .company-profile-editor__actions {
+  padding-top: 20px;
+  border-top: 1px solid var(--color-border-soft);
+}
+
+.admin-profile-page .company-profile-editor {
+  max-height: none;
+  overflow: visible;
+  padding: 0;
+}
+
+@media (max-width: 900px) {
+  .admin-profile-page {
+    padding: 24px;
+  }
+
+  .admin-profile-page__card {
+    padding: 20px;
+  }
+
+  .admin-profile-page .user-profile-form__content {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .admin-profile-page .user-profile-form__avatar-section {
+    justify-self: start;
+  }
+}
