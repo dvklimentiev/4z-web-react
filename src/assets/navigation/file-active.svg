@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="26" viewBox="0 0 20 26" fill="none">
+  <!-- Document protruding from behind the folder, like the reference. -->
+  <g opacity="1" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M2.6 14.9V2.45C2.6 1.30 3.53 0.36 4.68 0.36H11.44C12.02 0.36 12.49 0.56 12.90 0.97L16.88 4.95C17.28 5.35 17.47 5.84 17.47 6.4V15.35" stroke-width="1.55"/>
+    <path d="M12.15 0.60V4.00C12.15 4.91 12.89 5.65 13.80 5.65H17.22" stroke-width="1.45"/>
+    <path d="M5.35 6.15H10.35M5.35 8.75H13.05M5.35 11.35H10.35" stroke-width="1.48"/>
+  </g>
+  <!-- Front panel completely overlays the bottom of the paper. -->
+  <path opacity="1" fill="#FFFFFF" d="M2.30 13.12H7.31C7.91 13.12 8.48 13.37 8.90 13.80L9.80 14.72C10.04 14.97 10.38 15.11 10.72 15.11H17.70C18.97 15.11 20 16.14 20 17.41V23.32C20 24.80 18.80 26 17.32 26H2.68C1.20 26 0 24.80 0 23.32V15.42C0 14.15 1.03 13.12 2.30 13.12Z"/>
+</svg>

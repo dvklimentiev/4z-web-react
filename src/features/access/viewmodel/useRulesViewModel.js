@@ -78,6 +78,7 @@ export default function useRulesViewModel({
 
   const playground = usePermissionPlaygroundViewModel({
     permissionsApi,
+    featuresApi: featuresViewModel.featuresApi,
     features,
     featuresLoading: featuresQuery.isLoading,
     featuresError: featuresQuery.error,

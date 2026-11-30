@@ -10,6 +10,7 @@ import adminIcon from '../../../assets/global/admin.svg'
 import backIcon from '../../../assets/global/back.svg'
 import RecoveryPasswordForm from './RecoveryPasswordForm'
 import RegistrationForm from './RegistrationForm'
+import AuthConnectionNotice from './AuthConnectionNotice'
 
 import { useTranslation } from '../../../shared/lib/localization'
 import { toggleTheme } from '../../../shared/lib/theme'
@@ -557,6 +558,7 @@ export default function LoginForm() {
           </>
         )}
       </div>
+      <AuthConnectionNotice />
       <Modal
         isOpen={Boolean(modalMessageKey)}
         title={modalMessageKey ? t(modalMessageKey) : ''}

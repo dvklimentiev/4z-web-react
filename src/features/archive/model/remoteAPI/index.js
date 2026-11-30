@@ -10,8 +10,23 @@ function query(connector, type, data, options = {}) {
         return
       }
 
+      if (response === null) {
+        const error = new Error(
+          'Сервер не ответил за 15 секунд. Попробуйте уменьшить период.',
+        )
+        error.code = 'REQUEST_TIMEOUT'
+        reject(error)
+        return
+      }
+
       if (!response || response.error) {
-        reject(new Error(response?.error?.message || ''))
+        const serverError = response?.error
+        const error = new Error(
+          serverError?.message ||
+            `Ошибка загрузки аналитики: ${serverError?.code ?? 'неизвестный ответ'}`,
+        )
+        error.code = serverError?.code ?? 'INVALID_RESPONSE'
+        reject(error)
         return
       }
 

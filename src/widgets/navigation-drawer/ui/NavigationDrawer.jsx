@@ -1,14 +1,25 @@
 import './navigationDrawer.css'
-import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react'
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useSyncExternalStore,
+} from 'react'
 import { useNavigate } from 'react-router-dom'
 import { navigationDrawerManager, navigationDrawerRemoteAPI } from '../model'
 import { NavigationDrawerPresenter } from '../model/NavigationDrawerPresenter'
 import { useTranslation } from '../../../shared/lib/localization'
 
-export default function NavigationDrawer({ onAction }) {
+export default function NavigationDrawer({
+  onAction,
+  variant = 'drawer',
+  anchorRef,
+}) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const drawerRef = useRef(null)
+  const isEmbedded = variant === 'embedded'
 
   const isOpen = useSyncExternalStore(
     (listener) => navigationDrawerManager.subscribe(listener),
@@ -26,85 +37,114 @@ export default function NavigationDrawer({ onAction }) {
     [navigate, onAction],
   )
 
-  useEffect(() => {
-    if (!isOpen) {
-      return undefined
+  useLayoutEffect(() => {
+    if (variant !== 'footer' || !isOpen) return undefined
+
+    function updatePosition() {
+      const anchor = anchorRef?.current
+      const menu = drawerRef.current
+
+      if (!anchor || !menu) return
+
+      const rect = anchor.getBoundingClientRect()
+
+      menu.style.setProperty(
+        '--footer-menu-bottom',
+        `${Math.max(12, window.innerHeight - rect.bottom)}px`,
+      )
+
+      menu.style.setProperty(
+        '--footer-menu-max-height',
+        `${Math.max(0, rect.bottom - 12)}px`,
+      )
     }
 
+    updatePosition()
+    window.addEventListener('resize', updatePosition)
+
+    return () => {
+      window.removeEventListener('resize', updatePosition)
+    }
+  }, [variant, isOpen, anchorRef])
+
+  useEffect(() => {
+    if (!isOpen) return undefined
+
+    const openingButton = document.activeElement
+
     function handleDocumentClick(event) {
-      if (drawerRef.current?.contains(event.target)) {
+      if (isEmbedded || drawerRef.current?.contains(event.target)) {
         return
       }
 
       presenter.close()
     }
 
+    function handleKeyDown(event) {
+      if (event.key !== 'Escape' || event.defaultPrevented) return
+
+      event.preventDefault()
+      presenter.close()
+      if (openingButton instanceof HTMLElement && openingButton.isConnected) {
+        openingButton.focus()
+      }
+    }
+
     const timerId = window.setTimeout(() => {
       document.addEventListener('click', handleDocumentClick)
     }, 0)
 
+    document.addEventListener('keydown', handleKeyDown)
+
     return () => {
       window.clearTimeout(timerId)
       document.removeEventListener('click', handleDocumentClick)
+      document.removeEventListener('keydown', handleKeyDown)
     }
-  }, [isOpen, presenter])
+  }, [isOpen, isEmbedded, presenter])
 
   const drawerItems = presenter.getDrawerItems()
 
-  const { userName, userEmail, userAvatar, userInitial } =
-    presenter.getAccountViewModel()
+  function handleItemClick(item) {
+    if (isEmbedded && item.path) {
+      navigate(item.path)
+      return
+    }
 
-  const displayUserName =
-    userName?.trim() || t('navigation.drawer.defaultUserName')
+    presenter.handleItemClick(item)
+  }
 
-  const displayUserInitial =
-    userInitial || displayUserName.charAt(0).toUpperCase()
+  const className = [
+    'navigation-drawer',
+    `navigation-drawer--${variant}`,
+    isOpen ? 'navigation-drawer--visible' : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
 
   return (
     <>
-      {isOpen && (
+      {isOpen && !isEmbedded && (
         <button
           type="button"
           className="navigation-drawer__backdrop"
           aria-label={t('navigation.actions.closeMenu')}
-          title={t('navigation.actions.closeMenu')}
           onClick={() => presenter.close()}
         />
       )}
 
       <aside
+        id="application-navigation-menu"
         ref={drawerRef}
-        className={
-          isOpen
-            ? 'navigation-drawer navigation-drawer--visible'
-            : 'navigation-drawer'
-        }
+        className={className}
+        inert={!isOpen}
+        aria-label={t('navigation.actions.openMenu')}
       >
         <div className="navigation-drawer__container">
-          <div className="navigation-drawer__account">
-            <div className="navigation-drawer__account-body">
-              <div className="navigation-drawer__avatar">
-                {userAvatar ? (
-                  <img src={userAvatar} alt="" />
-                ) : (
-                  displayUserInitial
-                )}
-              </div>
-
-              <div className="navigation-drawer__account-name">
-                <a href="#">{displayUserName}</a>
-                <a href="#">{userEmail}</a>
-              </div>
-            </div>
-          </div>
-
           <ul className="navigation-drawer__menu">
             {drawerItems.map((item) => (
               <li key={item.action} className="navigation-drawer__menu-item">
-                <button
-                  type="button"
-                  onClick={() => presenter.handleItemClick(item)}
-                >
+                <button type="button" onClick={() => handleItemClick(item)}>
                   {t(item.labelKey)}
                 </button>
               </li>

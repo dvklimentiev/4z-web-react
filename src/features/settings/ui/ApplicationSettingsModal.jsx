@@ -8,6 +8,7 @@ import './settings.css'
 import { formatHotkey } from '../../../shared/lib/hotkeys'
 import { APP_RELEASE } from '../../../shared/config/appRelease'
 import { useTranslation } from '../../../shared/lib/localization'
+import { NAVIGATION_UI } from '../../../shared/config/navigation'
 
 const switches = [['togreet', 'settings.switches.hideGreeting']]
 
@@ -91,6 +92,31 @@ export default function ApplicationSettingsModal({ onClose }) {
               <option value="en">{t('language.en')}</option>
             </select>
           </label>
+          {NAVIGATION_UI === 'legacy' && (
+            <label className="application-settings__select">
+              {t('settings.navigation.label')}
+
+              <select
+                value={settings.navigationMode}
+                onChange={(event) =>
+                  updateSetting('navigationMode', event.target.value)
+                }
+              >
+                <option value="expanding">
+                  {t('settings.navigation.expanding')}
+                </option>
+                <option value="drawer">
+                  {t('settings.navigation.drawer')}
+                </option>
+                <option value="popover">
+                  {t('settings.navigation.popover')}
+                </option>
+                <option value="footer">
+                  {t('settings.navigation.footer')}
+                </option>
+              </select>
+            </label>
+          )}
 
           <label className="application-settings__select">
             {t('settings.timezone')}

@@ -12,7 +12,7 @@ import '../main.scss'
 import './editor.scss'
 
 export default class UIChartNodeSettingForm extends UIUserFormView {
-  constructor(data, locale) {
+  constructor(data, locale, onPickImage) {
     super()
     let bundle = this
 
@@ -67,11 +67,21 @@ export default class UIChartNodeSettingForm extends UIUserFormView {
       let inpMaintain = UISwitch.Switcher({ name: 'maintain' })
 
       let fsetSettings = new UIAccordionView()
-      let mGeneral = fsetSettings.addSection({caption: 'General'})
-      let mFrame = fsetSettings.addSection({caption: 'Frame'})
-      let mParameters = fsetSettings.addSection({caption: 'Parameters'})
-      let mExportParameters = fsetSettings.addSection({caption: GChartRes.settingsForm.fieldsets.manifest.fieldsets.incoming.caption[locale]})
-      let mInvocations = fsetSettings.addSection({caption: GChartRes.settingsForm.fieldsets.manifest.fieldsets.outgoing.caption[locale]})
+      let mGeneral = fsetSettings.addSection({ caption: 'General' })
+      let mFrame = fsetSettings.addSection({ caption: 'Frame' })
+      let mParameters = fsetSettings.addSection({ caption: 'Parameters' })
+      let mExportParameters = fsetSettings.addSection({
+        caption:
+          GChartRes.settingsForm.fieldsets.manifest.fieldsets.incoming.caption[
+            locale
+          ],
+      })
+      let mInvocations = fsetSettings.addSection({
+        caption:
+          GChartRes.settingsForm.fieldsets.manifest.fieldsets.outgoing.caption[
+            locale
+          ],
+      })
 
       mGeneral.expand()
       mFrame.expand()
@@ -80,7 +90,7 @@ export default class UIChartNodeSettingForm extends UIUserFormView {
       mInvocations.expand()
 
       formBody.appendChild(fsetSettings.element)
-      
+
       mGeneral.addSubView(wrapNode([lblType, inpType], 'setting-field'))
       mFrame.addSubView(wrapNode([lblX, inpX], 'setting-field'))
       mFrame.addSubView(wrapNode([lblY, inpY], 'setting-field'))
@@ -100,10 +110,14 @@ export default class UIChartNodeSettingForm extends UIUserFormView {
       })
       function _toData(form) {
         let data = UIForm.toObject(form, (key) => ~['type'].indexOf(key))
-        data.frame = UIForm.toObject(form, (key) => ~['x', 'y', 'width', 'height', 'maintain'].indexOf(key))
+        data.frame = UIForm.toObject(
+          form,
+          (key) => ~['x', 'y', 'width', 'height', 'maintain'].indexOf(key),
+        )
         data.parameters = UIForm.toObject(
           form,
-          (key) => !~['type', 'x', 'y', 'width', 'height', 'maintain'].indexOf(key),
+          (key) =>
+            !~['type', 'x', 'y', 'width', 'height', 'maintain'].indexOf(key),
         )
         return data
       }
@@ -111,62 +125,103 @@ export default class UIChartNodeSettingForm extends UIUserFormView {
         if (node instanceof UIChartNode) {
           let parameters = node.parameters
           let invocations = node.invocations
-         
+
           inpType.setText(node.type)
 
-          Object.keys(parameters).forEach((key, index)=>{
+          Object.keys(parameters).forEach((key, index) => {
             let param = parameters[key]
-            let lblFeld = UIText.Label({caption: param.caption[locale]}) 
+            let lblFeld = UIText.Label({ caption: param.caption[locale] })
             let inpFeld = null
-            
-            switch(param.type) {
-              case "boolean":
-                inpFeld = UISwitch.Switcher({name: key})
+
+            switch (param.type) {
+              case 'boolean':
+                inpFeld = UISwitch.Switcher({ name: key })
                 inpFeld.setChecked(param.value)
-              break
-              case "number":
-                inpFeld = UIText.editNumber({name: key, max: 9999})
+                break
+              case 'number':
+                inpFeld = UIText.editNumber({ name: key, max: 9999 })
                 inpFeld.setValue(param.value)
-              break  
-              case "int":
-                inpFeld = UIText.editNumber({name: key, max: param.max || 999, min: param.min || 0})
+                break
+              case 'int':
+                inpFeld = UIText.editNumber({
+                  name: key,
+                  max: param.max || 999,
+                  min: param.min || 0,
+                })
                 inpFeld.setValue(param.value)
-              break 
-              case "float": 
-                inpFeld = UIText.editText({name: key})
+                break
+              case 'float':
+                inpFeld = UIText.editText({ name: key })
                 inpFeld.setText(param.value)
-              break
-              case "string":
+                break
+              case 'string':
               default:
-                inpFeld = UIText.editText({name: key})
+                inpFeld = UIText.editText({ name: key })
                 inpFeld.setText(param.value)
-              break
+                break
             }
 
-            mParameters.addSubView(wrapNode([lblFeld, inpFeld], "setting-field"))
+            const field = wrapNode([lblFeld, inpFeld], 'setting-field')
+
+            if (node.type === 'Image' && key === 'srcImage' && onPickImage) {
+              const button = document.createElement('button')
+              button.type = 'button'
+              button.className = 'scheme-image-picker-button'
+              button.setAttribute('aria-haspopup', 'dialog')
+
+              const imageItem = GChartRes.elementsLib.Standart.find(
+                (item) => item.name === 'Image',
+              )
+
+              if (imageItem?.icon) {
+                const icon = document.createElement('img')
+                icon.src = imageItem.icon
+                icon.alt = ''
+                icon.width = 16
+                icon.height = 16
+                button.appendChild(icon)
+              }
+
+              button.append(
+                locale === 'ru' ? 'Выбрать из галереи' : 'Choose from gallery',
+              )
+              button.addEventListener('click', () => onPickImage())
+              field.appendChild(button)
+            }
+
+            mParameters.addSubView(field)
           })
 
-
-          Object.keys(parameters).forEach((key, index)=>{
+          Object.keys(parameters).forEach((key, index) => {
             let param = parameters[key]
-            let lblInfoName = UIText.Label({caption: param.caption[locale]})
-            let lblInfoKey = UIText.Label({caption: key})
-            let lblInfoType = UIText.Label({caption: param.type})
-            
-            mExportParameters.addSubView(wrapNode([lblInfoName, lblInfoKey, lblInfoType], "manifest-field"))
-          })
-          
-          Object.keys(invocations).forEach(key =>{
-            let it = invocations[key]
-            let lblInfoName = UIText.Label({caption: key})
-            let lblInfoKey = UIText.Label({caption: ""})
-            let lblInfoType = UIText.Label({caption: it.type})
+            let lblInfoName = UIText.Label({ caption: param.caption[locale] })
+            let lblInfoKey = UIText.Label({ caption: key })
+            let lblInfoType = UIText.Label({ caption: param.type })
 
-            mInvocations.addSubView(wrapNode([lblInfoName, lblInfoKey, lblInfoType], "manifest-field"))
+            mExportParameters.addSubView(
+              wrapNode(
+                [lblInfoName, lblInfoKey, lblInfoType],
+                'manifest-field',
+              ),
+            )
+          })
+
+          Object.keys(invocations).forEach((key) => {
+            let it = invocations[key]
+            let lblInfoName = UIText.Label({ caption: key })
+            let lblInfoKey = UIText.Label({ caption: '' })
+            let lblInfoType = UIText.Label({ caption: it.type })
+
+            mInvocations.addSubView(
+              wrapNode(
+                [lblInfoName, lblInfoKey, lblInfoType],
+                'manifest-field',
+              ),
+            )
           })
         }
       }
-      elementBound.setFrame = function(data){
+      elementBound.setFrame = function (data) {
         if (!data) return
         inpX.setText(data.x)
         inpY.setText(data.y)
@@ -185,26 +240,29 @@ export default class UIChartNodeSettingForm extends UIUserFormView {
     }
   }
   get frame() {
-    return GForm.toObject(form, key=>~["x","y","width","height","maintain"].indexOf(key))
+    return GForm.toObject(
+      form,
+      (key) => ~['x', 'y', 'width', 'height', 'maintain'].indexOf(key),
+    )
   }
   set frame(data) {
     let bundle = this
     if (bundle.element) bundle.element.setFrame(data)
   }
-  configure(node){
+  configure(node) {
     let bundle = this
     if (bundle.element) bundle.element.configure(node)
   }
   hide() {
     let bundle = this
     if (bundle.element) {
-      bundle.element.classList.remove("__visible")
+      bundle.element.classList.remove('__visible')
     }
   }
   show() {
     let bundle = this
     if (bundle.element) {
-      bundle.element.classList.add("__visible")
+      bundle.element.classList.add('__visible')
     }
   }
 }

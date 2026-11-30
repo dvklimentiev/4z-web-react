@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ajwsx } from '../../../../../legacy/core/networkLayer/wss'
 import { useTranslation } from '../../../../../shared/lib/localization'
 import MaintenanceRemoteAPI from '../../../model/remoteAPI'
+import MaintenanceStatus from '../../../model/data/MaintenanceStatus'
 import MaintenanceEditor from './MaintenanceEditor'
 import useMaintenanceTypeNames from './useMaintenanceTypeNames'
 import { readDate } from './maintenanceFilters'
@@ -24,6 +25,7 @@ export default function MaintenanceDetails({
   const [revision, setRevision] = useState(0)
   const [editing, setEditing] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [statusUpdating, setStatusUpdating] = useState(false)
   const [mutationError, setMutationError] = useState('')
   const [result, setResult] = useState({
     key: null,
@@ -99,6 +101,49 @@ export default function MaintenanceDetails({
       active = false
     }
   }, [api, recordId, isType, unitId, requestKey, allowed])
+
+  async function changeStatus(status) {
+    if (!item || isType || !allowed || pending.current) return
+
+    if (!Object.values(MaintenanceStatus).includes(status)) return
+
+    if ((item.status ?? MaintenanceStatus.UPCOMING) === status) return
+
+    pending.current = true
+    setStatusUpdating(true)
+    setMutationError('')
+
+    try {
+      await api.update(recordId, { status })
+
+      if (mounted.current) {
+        setResult((current) =>
+          current.key === requestKey && current.item
+            ? {
+                ...current,
+                item: { ...current.item, status },
+              }
+            : current,
+        )
+
+        onChanged?.()
+      }
+    } catch (failure) {
+      if (mounted.current) {
+        setMutationError(
+          Number(failure.code) === 404
+            ? t('maintenance.manage.notFound')
+            : failure.message || t('maintenance.create.failed'),
+        )
+      }
+    } finally {
+      pending.current = false
+
+      if (mounted.current) {
+        setStatusUpdating(false)
+      }
+    }
+  }
 
   async function remove() {
     if (!item || !allowed || pending.current) return
@@ -188,7 +233,7 @@ export default function MaintenanceDetails({
         <button
           type="button"
           className="maintenance-control"
-          disabled={deleting}
+          disabled={deleting || statusUpdating}
           onClick={onBack}
         >
           {t(
@@ -205,7 +250,7 @@ export default function MaintenanceDetails({
             <button
               type="button"
               className="maintenance-control"
-              disabled={deleting}
+              disabled={deleting || statusUpdating}
               onClick={() => {
                 setMutationError('')
                 setEditing(true)
@@ -217,7 +262,7 @@ export default function MaintenanceDetails({
             <button
               type="button"
               className="maintenance-control maintenance-control--danger"
-              disabled={deleting}
+              disabled={deleting || statusUpdating}
               onClick={remove}
             >
               {t(
@@ -255,7 +300,9 @@ export default function MaintenanceDetails({
         <div className="maintenance-list__notice">
           <p role="alert">
             {t(
-              error.code === 'notFound' || Number(error.code) === 302
+              error.code === 'notFound' ||
+                Number(error.code) === 404 ||
+                (isType && Number(error.code) === 302)
                 ? 'maintenance.manage.notFound'
                 : 'maintenance.manage.loadFailed',
             )}
@@ -302,9 +349,48 @@ export default function MaintenanceDetails({
                     <dt>{t('maintenance.create.date')}</dt>
                     <dd>{formatDate(item.date)}</dd>
                   </div>
+
+                  <div>
+                    <dt>{t('maintenance.fields.status')}</dt>
+                    <dd>
+                      {item.status
+                        ? t(`maintenance.statuses.${item.status}`)
+                        : '—'}
+                    </dd>
+                  </div>
                 </>
               )}
             </dl>
+
+            {!isType && (
+              <div
+                className="maintenance-details__status-actions"
+                role="group"
+                aria-label={t('maintenance.fields.status')}
+                aria-busy={statusUpdating}
+              >
+                {Object.values(MaintenanceStatus).map((status) => {
+                  const isCurrent =
+                    (item.status ?? MaintenanceStatus.UPCOMING) === status
+
+                  return (
+                    <button
+                      key={status}
+                      type="button"
+                      className="maintenance-control maintenance-status-action"
+                      data-status={status}
+                      aria-pressed={isCurrent}
+                      disabled={deleting || statusUpdating || isCurrent}
+                      onClick={() => {
+                        void changeStatus(status)
+                      }}
+                    >
+                      {t(`maintenance.statuses.${status}`)}
+                    </button>
+                  )
+                })}
+              </div>
+            )}
 
             <h3>{t('maintenance.create.description')}</h3>
 

@@ -26,18 +26,18 @@ const SENSOR_TABS = [
     id: 'overview',
     labelKey: 'equipment.detail.tabs.sensor.overview',
   },
-  {
-    id: 'options',
-    labelKey: 'equipment.detail.tabs.sensor.options',
-  },
+  // {
+  //   id: 'options',
+  //   labelKey: 'equipment.detail.tabs.sensor.options',
+  // },
   {
     id: 'parameters',
     labelKey: 'equipment.detail.tabs.sensor.parameters',
   },
-  {
-    id: 'events',
-    labelKey: 'equipment.detail.tabs.sensor.events',
-  },
+  // {
+  //   id: 'events',
+  //   labelKey: 'equipment.detail.tabs.sensor.events',
+  // },
   {
     id: 'maintenance',
     labelKey: 'equipment.detail.tabs.sensor.maintenance',
@@ -153,10 +153,6 @@ export default class EquipmentDetailPresenter {
     if (tabId === 'options') {
       return [
         {
-          labelKey: 'equipment.detail.fields.name',
-          value: this.data.name,
-        },
-        {
           labelKey: 'equipment.detail.fields.organization',
           value: this.data.unitName,
         },
@@ -193,14 +189,18 @@ export default class EquipmentDetailPresenter {
           labelKey: 'equipment.detail.fields.id',
           value: this.data.id,
         },
-        {
-          labelKey: 'equipment.detail.fields.number',
-          value: this.data.number,
-        },
-        {
-          labelKey: 'equipment.detail.fields.macAddress',
-          value: this.data.address,
-        },
+        // {
+        //   labelKey: 'equipment.detail.fields.name',
+        //   value: this.data.name,
+        // },
+        // {
+        //   labelKey: 'equipment.detail.fields.number',
+        //   value: this.data.number,
+        // },
+        // {
+        //   labelKey: 'equipment.detail.fields.macAddress',
+        //   value: this.data.address,
+        // },
         {
           labelKey: 'equipment.detail.fields.manufacturer',
           value: this.data.manufacturer,
@@ -223,18 +223,18 @@ export default class EquipmentDetailPresenter {
           labelKey: 'equipment.detail.fields.name',
           value: this.data.name,
         },
-        {
-          labelKey: 'equipment.detail.fields.equipment',
-          value: this.data.equipmentId,
-        },
-        {
-          labelKey: 'equipment.detail.fields.uin',
-          value: this.data.uin,
-        },
-        {
-          labelKey: 'equipment.detail.fields.errors',
-          value: this.data.errors,
-        },
+        // {
+        //   labelKey: 'equipment.detail.fields.equipment',
+        //   value: this.data.equipmentId,
+        // },
+        // {
+        //   labelKey: 'equipment.detail.fields.uin',
+        //   value: this.data.uin,
+        // },
+        // {
+        //   labelKey: 'equipment.detail.fields.errors',
+        //   value: this.data.errors,
+        // },
       ]
     }
 

@@ -1,14 +1,19 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Outlet, useNavigate } from 'react-router-dom'
 import ActivityBar from '../../widgets/activity-bar/ActivityBar'
 import NavigationDrawer from '../../widgets/navigation-drawer'
-import { navigationDrawerManager } from '../../widgets/navigation-drawer/model'
+import {
+  navigationDrawerManager,
+  navigationDrawerRemoteAPI,
+} from '../../widgets/navigation-drawer/model'
+import { NavigationDrawerPresenter } from '../../widgets/navigation-drawer/model/NavigationDrawerPresenter'
 import MobileNotice from '../../shared/ui/mobile-notice/MobileNotice'
 import { ProfileModal } from '../../features/profile'
 import ApplicationSettingsModal from '../../features/settings/ui/ApplicationSettingsModal'
 import FeedbackCreateModal from '../../features/feedback/components/create-modal/ui/FeedbackCreateModal'
 import { UpdateNoticeModal } from '../../features/update-notice'
 import { APP_RELEASE } from '../../shared/config/appRelease'
+import { useApplicationSettings } from '../../features/settings/model/useApplicationSettings'
 import {
   getAuthData,
   getLocalAccounts,
@@ -21,10 +26,33 @@ import {
   saveApplicationSettings,
 } from '../../features/settings/model/settingsStorage'
 import useAccessDirectories from '../../features/access/viewmodel/useAccessDirectories'
+import { NAVIGATION_UI } from '../../shared/config/navigation'
+import ModernActivityBar from '../../widgets/activity-bar/ModernActivityBar'
 
 export default function AppLayout() {
   const navigate = useNavigate()
   const directories = useAccessDirectories()
+  const menuAnchorRef = useRef(null)
+  const applicationSettings = useApplicationSettings()
+  const [isLoggingOut, setIsLoggingOut] = useState(false)
+
+  const navigationMode = ['expanding', 'drawer', 'popover', 'footer'].includes(
+    applicationSettings.navigationMode,
+  )
+    ? applicationSettings.navigationMode
+    : 'expanding'
+
+  const isMenuOpen = useSyncExternalStore(
+    (listener) => navigationDrawerManager.subscribe(listener),
+    () => navigationDrawerManager.isOpen(),
+  )
+
+  const isExpanded =
+    NAVIGATION_UI === 'legacy' && navigationMode === 'expanding' && isMenuOpen
+
+  useEffect(() => {
+    navigationDrawerManager.close()
+  }, [navigationMode])
   const [activeModal, setActiveModal] = useState(null)
   const [authData, setAuthData] = useState(() => getAuthData())
   const [startupModal, setStartupModal] = useState(() => {
@@ -40,6 +68,27 @@ export default function AppLayout() {
 
     return null
   })
+
+  async function handleLogout() {
+    if (isLoggingOut) return
+
+    setIsLoggingOut(true)
+    navigationDrawerManager.close()
+
+    const presenter = new NavigationDrawerPresenter({
+      manager: navigationDrawerManager,
+      remoteAPI: navigationDrawerRemoteAPI,
+      navigate,
+    })
+
+    try {
+      await presenter.logout()
+    } catch (error) {
+      console.error('Sign out request failed:', error)
+    } finally {
+      setIsLoggingOut(false)
+    }
+  }
 
   function handleDrawerAction(action) {
     setActiveModal(action)
@@ -133,14 +182,59 @@ export default function AppLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--color-bg)] text-[var(--color-text)]">
+    <div
+      className={[
+        'app-layout min-h-screen bg-[var(--color-bg)] text-[var(--color-text)]',
+        isExpanded ? 'app-layout--expanded' : '',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+    >
       <MobileNotice />
 
-      <ActivityBar onToggleDrawer={() => navigationDrawerManager.toggle()} />
+      {NAVIGATION_UI === 'modern' ? (
+        <ModernActivityBar
+          user={authData?.user}
+          onOpenProfile={() => setActiveModal('profile')}
+          onLogout={handleLogout}
+          onAction={handleDrawerAction}
+          isLoggingOut={isLoggingOut}
+        />
+      ) : (
+        <>
+          <ActivityBar
+            user={authData?.user}
+            onLogout={handleLogout}
+            isLoggingOut={isLoggingOut}
+            isExpanded={isExpanded}
+            isMenuOpen={isMenuOpen}
+            navigationMode={navigationMode}
+            menuAnchorRef={menuAnchorRef}
+            onToggleDrawer={() => navigationDrawerManager.toggle()}
+            onOpenProfile={() => {
+              navigationDrawerManager.close()
+              setActiveModal('profile')
+            }}
+          >
+            {isExpanded && (
+              <NavigationDrawer
+                variant="embedded"
+                onAction={handleDrawerAction}
+              />
+            )}
+          </ActivityBar>
 
-      <NavigationDrawer onAction={handleDrawerAction} />
+          {navigationMode !== 'expanding' && (
+            <NavigationDrawer
+              variant={navigationMode}
+              anchorRef={menuAnchorRef}
+              onAction={handleDrawerAction}
+            />
+          )}
+        </>
+      )}
 
-      <main className="min-h-screen pl-[65px]">
+      <main className="app-layout__content min-h-screen">
         <Outlet />
       </main>
 

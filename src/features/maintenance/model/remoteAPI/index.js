@@ -1,3 +1,5 @@
+import MaintenanceStatus from '../data/MaintenanceStatus'
+
 function fail(code) {
   return Object.assign(new Error(''), { code })
 }
@@ -62,7 +64,7 @@ export default class MaintenanceRemoteAPI {
               ? result.map((item) => ({
                   id: item.id,
                   unit: item.unit,
-                  parent: item.parent,
+                  equipment: item.equipment,
                   deleted: item.deleted,
                 }))
               : null,
@@ -184,13 +186,18 @@ export default class MaintenanceRemoteAPI {
   async create(data) {
     const payload = {
       unit: id(data.unit),
-      parent: id(data.parent),
+      equipment: id(data.equipment),
       type: id(data.type),
       name: data.name.trim(),
       description: data.description.trim(),
+      status: data.status ?? MaintenanceStatus.UPCOMING,
     }
 
     if (!payload.name) throw fail('nameRequired')
+
+    if (!Object.values(MaintenanceStatus).includes(payload.status)) {
+      throw fail('invalidStatus')
+    }
 
     if (data.date) {
       const date = new Date(data.date)
@@ -279,15 +286,34 @@ export default class MaintenanceRemoteAPI {
   }
 
   async update(workId, data) {
-    const attr = {
-      name: String(data.name ?? '').trim(),
-      description: String(data.description ?? '').trim(),
-      type: id(data.type),
+    const requestedId = id(workId)
+    const attr = {}
+
+    const has = (field) => Object.prototype.hasOwnProperty.call(data, field)
+
+    if (has('name')) {
+      attr.name = String(data.name ?? '').trim()
+
+      if (!attr.name) throw fail('nameRequired')
     }
 
-    if (!attr.name) throw fail('nameRequired')
+    if (has('description')) {
+      attr.description = String(data.description ?? '').trim()
+    }
 
-    if (Object.prototype.hasOwnProperty.call(data, 'date')) {
+    if (has('type')) {
+      attr.type = id(data.type)
+    }
+
+    if (has('status')) {
+      if (!Object.values(MaintenanceStatus).includes(data.status)) {
+        throw fail('invalidStatus')
+      }
+
+      attr.status = data.status
+    }
+
+    if (has('date')) {
       if (data.date) {
         const date = new Date(data.date)
 
@@ -302,7 +328,7 @@ export default class MaintenanceRemoteAPI {
     }
 
     return this.query('maintenance.update', {
-      id: id(workId),
+      id: requestedId,
       attr,
     })
   }

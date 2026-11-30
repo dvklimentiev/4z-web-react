@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import DatasetDetailFactory from '../model/DatasetDetailFactory'
 import { useTranslation } from '../../../../../shared/lib/localization'
 
@@ -8,14 +8,12 @@ export default function useDatasetDetail({
   onDatasetChange = null,
 }) {
   const { locale } = useTranslation()
-  const detail = useMemo(
-    () =>
-      DatasetDetailFactory.create({
-        dataset,
-        archiveManager,
-        onDatasetChange,
-      }),
-    [dataset, archiveManager, onDatasetChange],
+  const [detail] = useState(() =>
+    DatasetDetailFactory.create({
+      dataset,
+      archiveManager,
+      onDatasetChange,
+    }),
   )
 
   const state = useSyncExternalStore(
@@ -35,6 +33,16 @@ export default function useDatasetDetail({
       detail.presenter.cancelRequests()
     }
   }, [detail.presenter])
+
+  useEffect(() => {
+    if (detail.manager.getDataset() === dataset) {
+      return
+    }
+
+    detail.presenter.cancelRequests()
+    detail.manager.setDataset(dataset)
+    void detail.presenter.initialize()
+  }, [dataset, detail])
   return {
     state,
     presenter: detail.presenter,

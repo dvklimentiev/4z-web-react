@@ -1,0 +1,124 @@
+.file-picker-dialog {
+  position: fixed;
+  inset: 0;
+  width: calc(100vw - 32px);
+  max-width: 1000px;
+  height: min(760px, calc(100dvh - 32px));
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.file-picker-dialog[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.file-picker-dialog::backdrop {
+  background: #00000099;
+}
+
+.file-picker__header,
+.file-picker__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px;
+}
+
+.file-picker__header {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.file-picker__header h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.file-picker__header p {
+  margin: 6px 0 0;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.file-picker__body {
+  min-height: 0;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.file-picker__collection {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.file-picker__collection:disabled {
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.file-picker-dialog .files-list {
+  margin-top: 0;
+}
+
+.file-picker__footer {
+  border-top: 1px solid var(--color-border);
+}
+
+.file-picker__selection {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.file-picker__selection strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-picker__selection > span {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.file-picker__error {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.file-picker__actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+.file-picker-dialog .file-picker__confirm {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.file-picker-dialog .file-picker__confirm:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+
+@media (max-width: 600px) {
+  .file-picker__footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .file-picker__actions {
+    justify-content: flex-end;
+  }
+}

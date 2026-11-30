@@ -2,6 +2,9 @@ import { useState } from 'react'
 import DatePicker from 'react-datepicker'
 import { enUS, ru } from 'date-fns/locale'
 import { useTranslation } from '../../../../../shared/lib/localization'
+import useMaintenanceCalendar from './useMaintenanceCalendar'
+import MaintenanceStatus from '../../../../maintenance/model/data/MaintenanceStatus'
+import { readDate } from '../../../../maintenance/components/list/ui/maintenanceFilters'
 import 'react-datepicker/dist/react-datepicker.css'
 import './maintenanceCalendarWidget.css'
 
@@ -70,12 +73,28 @@ function includesDay(item, day) {
   return item.date <= day && (item.dateEnd || item.date) >= day
 }
 
-export default function MaintenanceCalendarWidget({ items }) {
+export default function MaintenanceCalendarWidget({ unitId }) {
   const { t, locale, intlLocale } = useTranslation()
   const [selectedDate, setSelectedDate] = useState(() => new Date())
-  const [demoItems] = useState(createDemoItems)
+  const { items, isLoading, error } = useMaintenanceCalendar(unitId)
 
-  const tasks = items ?? demoItems
+  const tasks = items.flatMap((item) => {
+    const date = readDate(item.date)
+
+    if (!date) return []
+
+    const dateEnd = readDate(item.dateEnd)
+
+    return [
+      {
+        ...item,
+        date: dateKey(date),
+        dateEnd: dateEnd ? dateKey(dateEnd) : undefined,
+        status: item.status ?? MaintenanceStatus.UPCOMING,
+      },
+    ]
+  })
+
   const selectedKey = dateKey(selectedDate)
   const today = new Date()
   const todayKey = dateKey(today)
@@ -89,7 +108,7 @@ export default function MaintenanceCalendarWidget({ items }) {
   const upcomingItems = tasks
     .filter(
       (item) =>
-        item.status !== 'done' &&
+        item.status !== MaintenanceStatus.COMPLETED &&
         item.date <= weekEndKey &&
         (item.dateEnd || item.date) >= todayKey,
     )
@@ -107,6 +126,28 @@ export default function MaintenanceCalendarWidget({ items }) {
   }
 
   function renderList(list, emptyKey) {
+    if (isLoading) {
+      return (
+        <p className="maintenance-calendar-widget__empty" role="status">
+          {t('maintenance.loading')}
+        </p>
+      )
+    }
+
+    if (error) {
+      const errorKey =
+        error.code === 'scopeRequired'
+          ? 'maintenance.errors.scopeRequired'
+          : error.code === 'invalidResponse'
+            ? 'maintenance.errors.invalidResponse'
+            : 'maintenance.errors.load'
+
+      return (
+        <p className="maintenance-calendar-widget__empty" role="alert">
+          {t(errorKey)}
+        </p>
+      )
+    }
     if (list.length === 0) {
       return <p className="maintenance-calendar-widget__empty">{t(emptyKey)}</p>
     }
@@ -148,12 +189,6 @@ export default function MaintenanceCalendarWidget({ items }) {
       </header>
 
       <div className="maintenance-calendar-widget__content">
-        {items == null && (
-          <p className="maintenance-calendar-widget__notice">
-            {t('dashboard.maintenanceCalendar.demo')}
-          </p>
-        )}
-
         <div className="maintenance-calendar-widget__full">
           <div className="maintenance-calendar-widget__picker">
             <DatePicker

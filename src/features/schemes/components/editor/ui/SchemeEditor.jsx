@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { FilePickerModal, useFilesServices } from '../../../../files'
 import { createPortal } from 'react-dom'
 import 'Legacy/prototypeExtensions.js'
 import UIChartWorkArea from 'Modules/scheme/view/UIChartWorkArea.js'
@@ -31,6 +32,8 @@ export default function SchemeEditor({
 }) {
   const { locale, t } = useTranslation()
   const hostRef = useRef(null)
+  const { filesApi, permissionsApi } = useFilesServices()
+  const [imagePicker, setImagePicker] = useState(null)
   const callbacksRef = useRef({
     onSave,
     onDataSource,
@@ -47,7 +50,11 @@ export default function SchemeEditor({
 
   useEffect(() => {
     const host = hostRef.current
-    const workArea = new UIChartWorkArea(GChartRes)
+    const workArea = new UIChartWorkArea(GChartRes, {
+      onPickImage(apply) {
+        setImagePicker({ apply })
+      },
+    })
 
     workArea.load(parseModel(scheme.data))
 
@@ -67,6 +74,7 @@ export default function SchemeEditor({
 
     return () => {
       host.replaceChildren()
+      setImagePicker(null)
     }
   }, [locale, scheme.data, scheme.id])
 
@@ -96,6 +104,19 @@ export default function SchemeEditor({
         <div className="grv-gwindow__content">
           <div ref={hostRef} className="scheme-editor-host" />
         </div>
+        {imagePicker && (
+          <FilePickerModal
+            filesApi={filesApi}
+            permissionsApi={permissionsApi}
+            category="image"
+            onSelect={(file) => {
+              if (!imagePicker.apply(file.url)) {
+                throw new Error(t('files.picker.applyError'))
+              }
+            }}
+            onClose={() => setImagePicker(null)}
+          />
+        )}
       </div>
     </div>,
     document.body,

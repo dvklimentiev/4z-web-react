@@ -76,6 +76,7 @@ export default function ArchiveExplorer({ unitId, userId }) {
   if (state.selectedDataset) {
     detailContent = (
       <DatasetDetail
+        key={state.selectedDataset.id}
         dataset={state.selectedDataset}
         archiveManager={archiveManager}
         error={state.detailError ? detailErrorText : ''}

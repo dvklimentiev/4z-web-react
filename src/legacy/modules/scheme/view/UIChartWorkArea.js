@@ -3,8 +3,8 @@ import VFrame from '../model/VFrame.js'
 import VPath from '../model/VPath.js'
 import VAlignDirection from '../model/VAlignDirection.js'
 import VDistributeDirection from '../model/VDistributeDirection.js'
-import VCommand from "../model/commands/VCommand.js"
-import VCommandTypes from "../model/commands/VCommandTypes.js"
+import VCommand from '../model/commands/VCommand.js'
+import VCommandTypes from '../model/commands/VCommandTypes.js'
 
 import UIChartElementsListView from './ElementsMenu/UIChartElementsListView.js'
 import UIPictureTools from './PictureTools/UIPictureTools.js'
@@ -17,37 +17,39 @@ import UIElementsSVGLibraly from './ElementsSVGLibraly'
 import UIStatusBar from './EditorStatusBar/UIStatusBar.js'
 import UIStatusBarItem from './EditorStatusBar/UIStatusBarItem.js'
 
-
 export default class UIChartWorkArea extends UIView {
-  constructor(setting) {
+  constructor(setting, { onPickImage } = {}) {
     super()
     let bundle = this
 
     bundle.storage = null
     bundle.isEditorFocus = false
     bundle.element = new ElementForm(setting)
-    
+
     function ElementForm(setting) {
       //Экземпляры классов
       const elementsLibMenu = new UIChartElementsListView(
         setting.elementsLib,
-        Preferences.G_LOC
+        Preferences.G_LOC,
       )
-      const pictureTools = new UIPictureTools(setting.toolsLib, Preferences.G_LOC)
+      const pictureTools = new UIPictureTools(
+        setting.toolsLib,
+        Preferences.G_LOC,
+      )
       const schemesEditor = new UISchemesEditorView(setting.elementsLib)
       const chartConsole = new UIChartConsole()
       const statusBar = new UIStatusBar()
-      
-      let statusBarItemY = statusBar.addSubView(new UIStatusBarItem("y:"))
+
+      let statusBarItemY = statusBar.addSubView(new UIStatusBarItem('y:'))
       statusBarItemY.width = 45
-      let statusBarItemX = statusBar.addSubView(new UIStatusBarItem("x:"))
+      let statusBarItemX = statusBar.addSubView(new UIStatusBarItem('x:'))
       statusBarItemX.width = 45
-      let statusBarItemKey = statusBar.addSubView(new UIStatusBarItem("key:"))
+      let statusBarItemKey = statusBar.addSubView(new UIStatusBarItem('key:'))
       statusBarItemKey.width = 80
-      let statusBarItemCommand = statusBar.addSubView(new UIStatusBarItem("cmd:"))
+      let statusBarItemCommand = statusBar.addSubView(
+        new UIStatusBarItem('cmd:'),
+      )
       statusBarItemCommand.width = 120
-      
-            
 
       let element = document.createElement('div')
       element.classList.add('schematic-space--work-area')
@@ -109,21 +111,19 @@ export default class UIChartWorkArea extends UIView {
           chartConsole.value = 'EVENT: ' + JSON.stringify(e)
         else chartConsole.value += '\nEVENT: ' + JSON.stringify(e)
       })
-      schemesEditor.on('mouseMove', e => {
+      schemesEditor.on('mouseMove', (e) => {
         statusBar.publish(1, e.point.x)
         statusBar.publish(0, e.point.y)
       })
-      schemesEditor.on('mouseLeave', e => {
-        statusBar.publish(1, "")
-        statusBar.publish(0, "")
+      schemesEditor.on('mouseLeave', (e) => {
+        statusBar.publish(1, '')
+        statusBar.publish(0, '')
       })
       chartHolder.addEventListener('mousedown', (e) => {
         if (schemesEditor.element.compareDocumentPosition(e.target) !== 20) {
-          chartHolder
-            .querySelectorAll('.chart-node.select')
-            .forEach((it) => {
-              it.classList.remove('select')
-            })
+          chartHolder.querySelectorAll('.chart-node.select').forEach((it) => {
+            it.classList.remove('select')
+          })
           schemesEditor.currentNode = null
         }
       })
@@ -134,12 +134,12 @@ export default class UIChartWorkArea extends UIView {
         if (sectionName) {
           let item = elementsLib[sectionName][data[1]]
           let node = new item.class(item.name)
-          
-          let command = new VCommand(VCommandTypes.COMMAND_ADD) 
+
+          let command = new VCommand(VCommandTypes.COMMAND_ADD)
           command.begin([node], null)
           command = schemesEditor.exec(command)
 
-          chartConsole.log("command", command.toString(), command.isCommitted)
+          chartConsole.log('command', command.toString(), command.isCommitted)
         }
         ////////////////////////////////////////
       })
@@ -147,233 +147,318 @@ export default class UIChartWorkArea extends UIView {
         switch (true) {
           case e.path.row == 0 && e.path.pos == 0: //save
             save()
-          break
+            break
           // case (e.path.row == 0 && e.path.pos == 1): //open
           //   console.log("LOAD")
           //   load()
           // break
           case e.path.row == 0 && e.path.pos == 1: //clean
             schemesEditor.clear()
-          break
+            break
           case e.path.row == 0 && e.path.pos == 2: //UNDO
-          { 
-            let history = schemesEditor.history
-            console.log(history)
-            let item = history.slip()
-            if(item) schemesEditor.executor.rollback(item) 
-          }
-          break
+            {
+              let history = schemesEditor.history
+              console.log(history)
+              let item = history.slip()
+              if (item) {
+                schemesEditor.executor.rollback(item)
+                syncImageSourceField()
+              }
+            }
+            break
           case e.path.row == 0 && e.path.pos == 3: //REDO
-          {
-            let history = schemesEditor.history
-            console.log(history)
-            let item = history.next()
-            if(item && item.command) schemesEditor.executor.execute(item.command) 
-          }
-          break
+            {
+              let history = schemesEditor.history
+              console.log(history)
+              let item = history.next()
+              if (item?.command) {
+                schemesEditor.executor.execute(item.command)
+                syncImageSourceField()
+              }
+            }
+            break
           case e.path.row == 0 && e.path.pos == 4: //COPY
-            
-            if (schemesEditor.selectedNodes instanceof Array && schemesEditor.selectedNodes.length) schemesEditor.copy(schemesEditor.selectedNodes) 
-            console.log("COPY")
-          break
+            if (
+              schemesEditor.selectedNodes instanceof Array &&
+              schemesEditor.selectedNodes.length
+            )
+              schemesEditor.copy(schemesEditor.selectedNodes)
+            console.log('COPY')
+            break
           case e.path.row == 0 && e.path.pos == 5: //PASTE
-            schemesEditor.paste() 
-            console.log("PASTE")
-          break
+            schemesEditor.paste()
+            console.log('PASTE')
+            break
           case e.path.row == 0 && e.path.pos == 6: //REMOVE
-            if (schemesEditor.selectedNodes instanceof Array && schemesEditor.selectedNodes.length) schemesEditor.removeNodes(schemesEditor.selectedNodes)
-            console.log("REMOVE")
-          break
+            if (
+              schemesEditor.selectedNodes instanceof Array &&
+              schemesEditor.selectedNodes.length
+            )
+              schemesEditor.removeNodes(schemesEditor.selectedNodes)
+            console.log('REMOVE')
+            break
           case e.path.row == 0 && e.path.pos == 7: //console
             consoleArea.classList.toggle('__visible')
-          break
+            break
           case e.path.row == 1 && e.path.pos == 0: //zoom iN
             schemesEditor.zoomIn()
             pictureTools.publish(
               new VPath(1, 1),
-              Math.round(schemesEditor.scale * 100) + '%'
+              Math.round(schemesEditor.scale * 100) + '%',
             )
-          break
+            break
           case e.path.row == 1 && e.path.pos == 2: //zoom Out
             schemesEditor.zoomOut()
             pictureTools.publish(
               new VPath(1, 1),
-              Math.round(schemesEditor.scale * 100) + '%'
+              Math.round(schemesEditor.scale * 100) + '%',
             )
             //itZoom.value = Math.round(schemesEditor.scale * 100) + '%'
-          break
+            break
           case e.path.row == 2 && e.path.pos == 0: //data source
             configDataSource()
-          break
+            break
           case e.path.row == 2 && e.path.pos == 1: //data source
-            { exportData() }
-          break          
+            {
+              exportData()
+            }
+            break
           case e.path.row == 3 && e.path.pos == 0: //align-left //UNDO!
             {
-
-              let command = new VCommand(VCommandTypes.COMMAND_ALIGN) 
-              command.begin(schemesEditor.selectedNodes, VAlignDirection.DIRECTION_LEFT)
+              let command = new VCommand(VCommandTypes.COMMAND_ALIGN)
+              command.begin(
+                schemesEditor.selectedNodes,
+                VAlignDirection.DIRECTION_LEFT,
+              )
               command = schemesEditor.exec(command)
 
-              chartConsole.log("command", command.toString(), command.isCommitted)
+              chartConsole.log(
+                'command',
+                command.toString(),
+                command.isCommitted,
+              )
             }
-          break
+            break
           case e.path.row == 3 && e.path.pos == 1: //align-top
             {
-        
-              let command = new VCommand(VCommandTypes.COMMAND_ALIGN) 
-              command.begin(schemesEditor.selectedNodes, VAlignDirection.DIRECTION_TOP)
+              let command = new VCommand(VCommandTypes.COMMAND_ALIGN)
+              command.begin(
+                schemesEditor.selectedNodes,
+                VAlignDirection.DIRECTION_TOP,
+              )
               command = schemesEditor.exec(command)
 
-              chartConsole.log("command", command.toString(), command.isCommitted)
+              chartConsole.log(
+                'command',
+                command.toString(),
+                command.isCommitted,
+              )
             }
-          break
+            break
           case e.path.row == 3 && e.path.pos == 2: //align-right
             {
-              let command = new VCommand(VCommandTypes.COMMAND_ALIGN) 
-              command.begin(schemesEditor.selectedNodes, VAlignDirection.DIRECTION_RIGHT)
+              let command = new VCommand(VCommandTypes.COMMAND_ALIGN)
+              command.begin(
+                schemesEditor.selectedNodes,
+                VAlignDirection.DIRECTION_RIGHT,
+              )
               command = schemesEditor.exec(command)
 
-              chartConsole.log("command", command.toString(), command.isCommitted)
+              chartConsole.log(
+                'command',
+                command.toString(),
+                command.isCommitted,
+              )
             }
-          break
+            break
           case e.path.row == 3 && e.path.pos == 3: //align-top
             {
-              let command = new VCommand(VCommandTypes.COMMAND_ALIGN) 
-              command.begin(schemesEditor.selectedNodes, VAlignDirection.DIRECTION_BOTTOM)
+              let command = new VCommand(VCommandTypes.COMMAND_ALIGN)
+              command.begin(
+                schemesEditor.selectedNodes,
+                VAlignDirection.DIRECTION_BOTTOM,
+              )
               command = schemesEditor.exec(command)
 
-              chartConsole.log("command", command.toString(), command.isCommitted)
+              chartConsole.log(
+                'command',
+                command.toString(),
+                command.isCommitted,
+              )
             }
-          break
+            break
           case e.path.row == 3 && e.path.pos == 4: //align-vertical
             {
-              let command = new VCommand(VCommandTypes.COMMAND_ALIGN) 
-              command.begin(schemesEditor.selectedNodes, VAlignDirection.DIRECTION_VERTICAL)
+              let command = new VCommand(VCommandTypes.COMMAND_ALIGN)
+              command.begin(
+                schemesEditor.selectedNodes,
+                VAlignDirection.DIRECTION_VERTICAL,
+              )
               command = schemesEditor.exec(command)
 
-              chartConsole.log("command", command.toString(), command.isCommitted)
+              chartConsole.log(
+                'command',
+                command.toString(),
+                command.isCommitted,
+              )
             }
-          break
+            break
           case e.path.row == 3 && e.path.pos == 5: //align-vertical
             {
-              let command = new VCommand(VCommandTypes.COMMAND_ALIGN) 
-              command.begin(schemesEditor.selectedNodes, VAlignDirection.DIRECTION_HORIZONTAL)
+              let command = new VCommand(VCommandTypes.COMMAND_ALIGN)
+              command.begin(
+                schemesEditor.selectedNodes,
+                VAlignDirection.DIRECTION_HORIZONTAL,
+              )
               command = schemesEditor.exec(command)
 
-              chartConsole.log("command", command.toString(), command.isCommitted)
+              chartConsole.log(
+                'command',
+                command.toString(),
+                command.isCommitted,
+              )
             }
-          break
+            break
           case e.path.row == 3 && e.path.pos == 6: //distribute-horizontal
             {
-              let command = new VCommand(VCommandTypes.COMMAND_DISTRIBUTE) 
-              command.begin(schemesEditor.selectedNodes, VDistributeDirection.DIRECTION_HORIZONTAL)
+              let command = new VCommand(VCommandTypes.COMMAND_DISTRIBUTE)
+              command.begin(
+                schemesEditor.selectedNodes,
+                VDistributeDirection.DIRECTION_HORIZONTAL,
+              )
               command = schemesEditor.exec(command)
 
-              chartConsole.log("command", command.toString(), command.isCommitted)
+              chartConsole.log(
+                'command',
+                command.toString(),
+                command.isCommitted,
+              )
             }
-          break
+            break
           case e.path.row == 3 && e.path.pos == 7: //distribute-vertical
             {
-              let command = new VCommand(VCommandTypes.COMMAND_DISTRIBUTE) 
-              command.begin(schemesEditor.selectedNodes, VDistributeDirection.DIRECTION_VERTICAL)
+              let command = new VCommand(VCommandTypes.COMMAND_DISTRIBUTE)
+              command.begin(
+                schemesEditor.selectedNodes,
+                VDistributeDirection.DIRECTION_VERTICAL,
+              )
               command = schemesEditor.exec(command)
 
-              chartConsole.log("command", command.toString(), command.isCommitted)
+              chartConsole.log(
+                'command',
+                command.toString(),
+                command.isCommitted,
+              )
             }
-          break
+            break
           case e.path.row == 4 && e.path.pos == 0: //group
             {
               //schemesEditor.group(schemesEditor.selectedNodes)
-            
-              let command = new VCommand(VCommandTypes.COMMAND_GROUP) 
+
+              let command = new VCommand(VCommandTypes.COMMAND_GROUP)
               command.begin(schemesEditor.selectedNodes, null)
               command = schemesEditor.exec(command)
 
-              chartConsole.log("command", command.toString(), command.isCommitted)
+              chartConsole.log(
+                'command',
+                command.toString(),
+                command.isCommitted,
+              )
             }
-          break
+            break
           case e.path.row == 4 && e.path.pos == 1: //ungroup
             {
               //schemesEditor.ungroup(schemesEditor.selectedNodes)
-              let command = new VCommand(VCommandTypes.COMMAND_UNGROUP) 
+              let command = new VCommand(VCommandTypes.COMMAND_UNGROUP)
               command.begin(schemesEditor.selectedNodes, null)
               command = schemesEditor.exec(command)
 
-              chartConsole.log("command", command.toString(), command.isCommitted)
+              chartConsole.log(
+                'command',
+                command.toString(),
+                command.isCommitted,
+              )
             }
-          break
+            break
         }
       })
-      document.addEventListener("keydown", e => {
+      document.addEventListener('keydown', (e) => {
         if (!bundle.isEditorFocus) return
-        switch(e.code) {
+        switch (e.code) {
           case 'Escape':
             statusBar.publish(2, 'Esc', 500)
             schemesEditor.unselectAll()
-            e.preventDefault()  
-          break
-          case 'Delete': 
+            e.preventDefault()
+            break
+          case 'Delete':
             //UIToast.showShortCenter('Delete')
             statusBar.publish(2, 'Del', 500)
-            if (schemesEditor.selectedNodes instanceof Array && schemesEditor.selectedNodes.length) schemesEditor.removeNodes(schemesEditor.selectedNodes) 
+            if (
+              schemesEditor.selectedNodes instanceof Array &&
+              schemesEditor.selectedNodes.length
+            )
+              schemesEditor.removeNodes(schemesEditor.selectedNodes)
             e.preventDefault()
-          break
+            break
           case 'KeyC':
             if (e.ctrlKey) {
               statusBar.publish(2, 'Ctrl+C', 500)
-              if (schemesEditor.selectedNodes instanceof Array && schemesEditor.selectedNodes.length) schemesEditor.copy(schemesEditor.selectedNodes) 
+              if (
+                schemesEditor.selectedNodes instanceof Array &&
+                schemesEditor.selectedNodes.length
+              )
+                schemesEditor.copy(schemesEditor.selectedNodes)
               e.preventDefault()
             }
-          break
+            break
           case 'KeyV':
             if (e.ctrlKey) {
-              statusBar.publish(2, 'Ctrl+V', 500) 
+              statusBar.publish(2, 'Ctrl+V', 500)
               schemesEditor.paste()
               e.preventDefault()
             }
-          break
+            break
           case 'KeyX':
             if (e.ctrlKey) {
               statusBar.publish(2, 'Ctrl+X', 500)
               e.preventDefault()
             }
-          break
+            break
           case 'KeyB':
             if (e.ctrlKey) {
               statusBar.publish(2, 'Ctrl+B', 500)
               e.preventDefault()
             }
-          break
+            break
           case 'KeyX':
             if (e.ctrlKey) {
               statusBar.publish(2, 'Ctrl+X', 500)
               e.preventDefault()
             }
-          break
+            break
           case 'KeyI':
             if (e.ctrlKey) {
               statusBar.publish(2, 'Ctrl+I', 500)
             }
-          break
+            break
           case 'ArrowUp':
             statusBar.publish(2, 'Up', 500)
             e.preventDefault()
-          break
+            break
           case 'ArrowDown':
             statusBar.publish(2, 'Down', 500)
             e.preventDefault()
-          break
+            break
           case 'ArrowLeft':
             statusBar.publish(2, 'Left', 500)
             e.preventDefault()
-          break
+            break
           case 'ArrowRight':
             statusBar.publish(2, 'Right', 500)
             e.preventDefault()
-          break	
+            break
           default:
-          break
+            break
         }
       })
       chartConsole.on('enter', (node) => {
@@ -398,8 +483,8 @@ export default class UIChartWorkArea extends UIView {
                 data.inQuotes() && data.inQuotes()[0]
                   ? data.inQuotes()[0]
                   : arr[3]
-                  ? arr[3]
-                  : null
+                    ? arr[3]
+                    : null
               publish(arr[1], arr[2], _val)
               state = true
               break
@@ -454,17 +539,54 @@ export default class UIChartWorkArea extends UIView {
       function handlerBeforRemoveChartNode(node) {
         hideSettingForm()
       }
+      function syncImageSourceField() {
+        const node = schemesEditor.selectedNodes[0]
+        const input = rightAreaEditor.querySelector('input[name="srcImage"]')
+
+        if (node?.type === 'Image' && input) {
+          input.value = node.getParameter('srcImage')
+        }
+      }
       function handlerSelectChartNode(nodes) {
-        if (!(nodes instanceof Array)) throw new Error("Invalid type of parameter 'nodes'")
-        if (!(nodes[0] instanceof UIChartNode)) throw new Error("Invalid type of element nodes Array")
+        if (!(nodes instanceof Array))
+          throw new Error("Invalid type of parameter 'nodes'")
+        if (!(nodes[0] instanceof UIChartNode))
+          throw new Error('Invalid type of element nodes Array')
 
         let node = nodes[0]
         hideSettingForm()
-        const settingsForm = new UIChartNodeSettingForm(null, Preferences.G_LOC)
+        const settingsForm = new UIChartNodeSettingForm(
+          null,
+          Preferences.G_LOC,
+          onPickImage ? requestImage : undefined,
+        )
+
+        function requestImage() {
+          onPickImage((url) => {
+            if (
+              !settingsForm.element.isConnected ||
+              !node.element.isConnected ||
+              schemesEditor.selectedNodes[0] !== node
+            ) {
+              return false
+            }
+
+            if (node.getParameter('srcImage') === url) return true
+
+            const command = new VCommand(VCommandTypes.COMMAND_PARAMETER_SET)
+            command.begin([node], { srcImage: url })
+
+            const result = schemesEditor.exec(command)
+            if (!result.isCommitted) return false
+
+            settingsForm.element.elements.namedItem('srcImage').value = url
+            return true
+          })
+        }
         rightAreaEditor.appendChild(settingsForm.element)
 
         let nodeFrame = VFrame.from(node.frame)
-        
+
         settingsForm.configure(node)
         settingsForm.frame = nodeFrame
         settingsForm.show()
@@ -482,18 +604,18 @@ export default class UIChartWorkArea extends UIView {
             try {
               //node.text = data.text
             } catch (e) {}
-              //node.name = data.name
+            //node.name = data.name
             if (data && data.frame) {
-              let command = new VCommand(VCommandTypes.COMMAND_FRAME_SET) 
+              let command = new VCommand(VCommandTypes.COMMAND_FRAME_SET)
               command.begin([node], data.frame)
               command = schemesEditor.exec(command)
             }
 
             if (data && data.parameters) {
-              let command = new VCommand(VCommandTypes.COMMAND_PARAMETER_SET) 
+              let command = new VCommand(VCommandTypes.COMMAND_PARAMETER_SET)
               command.begin([node], data.parameters)
               console.log('COMMAND_PARAMETER_SET=', command, data.parameters)
-              
+
               command = schemesEditor.exec(command)
             }
           }
@@ -536,23 +658,23 @@ export default class UIChartWorkArea extends UIView {
       }
       function blur() {
         bundle.isEditorFocus = false
-      } 
+      }
       element.onclick = (e) => {
         if (
-          schemesEditor.element !== e.target 
-          && schemesEditor.element.compareDocumentPosition(e.target) !== 0 
-          && schemesEditor.element.compareDocumentPosition(e.target) !== 20
+          schemesEditor.element !== e.target &&
+          schemesEditor.element.compareDocumentPosition(e.target) !== 0 &&
+          schemesEditor.element.compareDocumentPosition(e.target) !== 20
         ) {
           blur()
         } else {
           focus()
-        } 
+        }
       }
       element.clear = () => {
         schemesEditor.clear()
       }
       element.loadModel = (chartModel) => {
-        schemesEditor.model = chartModel        
+        schemesEditor.model = chartModel
       }
       element.getModel = () => {
         return schemesEditor.model
@@ -566,7 +688,7 @@ export default class UIChartWorkArea extends UIView {
   }
   load(model) {
     let bundle = this
-    bundle.clear()  
+    bundle.clear()
     if (model != null) bundle.element.loadModel(model)
   }
   get model() {

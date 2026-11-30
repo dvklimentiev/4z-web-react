@@ -12,8 +12,14 @@ import { enUS, ru } from 'date-fns/locale'
 import 'react-datepicker/dist/react-datepicker.css'
 import '../../../../malfunctions/components/create-form/ui/malfunctionDatePicker.css'
 import MaintenanceTypes from './MaintenanceTypes'
+import MaintenanceBoard from './MaintenanceBoard'
+import MaintenanceStatus from '../../../model/data/MaintenanceStatus'
 
-export default function MaintenanceList({ unitId, parentId, isAdmin = false }) {
+export default function MaintenanceList({
+  unitId,
+  equipmentId,
+  isAdmin = false,
+}) {
   const { intlLocale, t } = useTranslation()
   const [view, setView] = useState('cards')
   const [isCreating, setIsCreating] = useState(false)
@@ -25,6 +31,7 @@ export default function MaintenanceList({ unitId, parentId, isAdmin = false }) {
   const [filters, setFilters] = useState({
     search: '',
     type: '',
+    status: '',
     from: '',
     to: '',
   })
@@ -34,9 +41,20 @@ export default function MaintenanceList({ unitId, parentId, isAdmin = false }) {
     return new Date(now.getFullYear(), now.getMonth(), 1)
   })
 
-  const { items, isLoading, error, reload } = useMaintenanceList({
+  const {
+    items,
+    isLoading,
+    error,
+    reload,
+    changeStatus,
+    isUpdating,
+    updatingId,
+    updateError,
+  } = useMaintenanceList({
     unitId,
-    parentId,
+    equipmentId,
+    dateStart: filters.from ? `${filters.from} 00:00:00` : null,
+    dateFinish: filters.to ? `${filters.to} 23:59:59` : null,
   })
 
   const typeIds = [
@@ -59,10 +77,7 @@ export default function MaintenanceList({ unitId, parentId, isAdmin = false }) {
     filters.from && filters.to && filters.from > filters.to,
   )
 
-  const visibleItems = filterItems(items, {
-    ...filters,
-    to: filters.to || filters.from,
-  })
+  const visibleItems = filterItems(items, filters)
 
   function changeFilter(event) {
     const { name, value } = event.target
@@ -87,6 +102,7 @@ export default function MaintenanceList({ unitId, parentId, isAdmin = false }) {
     setFilters({
       search: '',
       type: '',
+      status: '',
       from: '',
       to: '',
     })
@@ -161,11 +177,10 @@ export default function MaintenanceList({ unitId, parentId, isAdmin = false }) {
       <MaintenanceCreateForm
         isAdmin={isAdmin}
         unitId={unitId}
-        parentId={parentId}
+        equipmentId={equipmentId}
         onCancel={() => setIsCreating(false)}
         onSuccess={() => {
           reload()
-          setView('cards')
           setIsCreating(false)
         }}
       />
@@ -197,13 +212,7 @@ export default function MaintenanceList({ unitId, parentId, isAdmin = false }) {
             <button
               key={value}
               type="button"
-              disabled={value === 'board'}
               aria-pressed={view === value}
-              title={
-                value === 'board'
-                  ? t('maintenance.boardUnavailable')
-                  : undefined
-              }
               onClick={() => setView(value)}
             >
               {t(`maintenance.views.${value}`)}
@@ -266,6 +275,20 @@ export default function MaintenanceList({ unitId, parentId, isAdmin = false }) {
             {typeOptions.map((type) => (
               <option key={type.id} value={type.id}>
                 {type.name}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label>
+          <span>{t('maintenance.fields.status')}</span>
+
+          <select name="status" value={filters.status} onChange={changeFilter}>
+            <option value="">{t('maintenance.filters.allStatuses')}</option>
+
+            {Object.values(MaintenanceStatus).map((status) => (
+              <option key={status} value={status}>
+                {t(`maintenance.statuses.${status}`)}
               </option>
             ))}
           </select>
@@ -350,6 +373,17 @@ export default function MaintenanceList({ unitId, parentId, isAdmin = false }) {
         </div>
       )}
 
+      {updateError && (
+        <p
+          className="maintenance-list__notice maintenance-list__notice--error"
+          role="alert"
+        >
+          {Number(updateError.code) === 404
+            ? t('maintenance.manage.notFound')
+            : updateError.message || t('maintenance.create.failed')}
+        </p>
+      )}
+
       {isLoading ? (
         <p className="maintenance-list__notice" role="status">
           {t('maintenance.loading')}
@@ -361,7 +395,16 @@ export default function MaintenanceList({ unitId, parentId, isAdmin = false }) {
         >
           {error.message || t(errorKey)}
         </p>
-      ) : invalidRange ? null : visibleItems.length === 0 ? (
+      ) : invalidRange ? null : view === 'board' ? (
+        <MaintenanceBoard
+          items={visibleItems}
+          onOpen={setSelectedId}
+          formatDate={formatDate}
+          onChangeStatus={changeStatus}
+          isUpdating={isUpdating}
+          updatingId={updatingId}
+        />
+      ) : visibleItems.length === 0 ? (
         <p className="maintenance-list__empty">
           {t(
             items.length === 0
@@ -372,36 +415,75 @@ export default function MaintenanceList({ unitId, parentId, isAdmin = false }) {
       ) : view === 'cards' ? (
         <div className="maintenance-list__items">
           {visibleItems.map((item) => (
-            <article className="maintenance-list__card" key={item.id}>
-              <h3 className="maintenance-list__name">
+            <article
+              className="maintenance-list__card maintenance-work-card"
+              data-status={item.status ?? 'unknown'}
+              key={item.id}
+            >
+              <div className="maintenance-work-card__header">
+                <span className="maintenance-work-card__number">
+                  #{item.id}
+                </span>
+
+                <label
+                  className="maintenance-work-card__status"
+                  title={t('maintenance.fields.status')}
+                >
+                  <span
+                    className="maintenance-work-card__status-dot"
+                    aria-hidden="true"
+                  />
+
+                  <select
+                    aria-label={`${t('maintenance.fields.status')}: ${
+                      item.name || t('maintenance.unknownName')
+                    }`}
+                    value={item.status ?? MaintenanceStatus.UPCOMING}
+                    disabled={isUpdating}
+                    onChange={(event) => {
+                      void changeStatus(item.id, event.target.value)
+                    }}
+                  >
+                    {Object.values(MaintenanceStatus).map((status) => (
+                      <option key={status} value={status}>
+                        {t(`maintenance.statuses.${status}`)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+
+              <h3 className="maintenance-work-card__title">
                 <button
                   type="button"
                   className="maintenance-work-link"
+                  disabled={isUpdating}
                   onClick={() => setSelectedId(item.id)}
                 >
                   {item.name || t('maintenance.unknownName')}
                 </button>
               </h3>
 
-              <p className="maintenance-list__description">
-                {item.description || '—'}
+              <p className="maintenance-work-card__description">
+                {item.description || t('maintenance.details.noDescription')}
               </p>
 
-              <dl className="maintenance-list__meta">
+              <dl className="maintenance-work-card__meta">
                 <div>
                   <dt>{t('maintenance.fields.date')}</dt>
                   <dd>{formatDate(item.date)}</dd>
-                  <div>
-                    <dt>{t('maintenance.create.type')}</dt>
-                    <dd>
-                      {typeNames[Number(item.type)] ||
-                        (item.type
-                          ? t('maintenance.filters.typeFallback', {
-                              id: item.type,
-                            })
-                          : '—')}
-                    </dd>
-                  </div>
+                </div>
+
+                <div>
+                  <dt>{t('maintenance.create.type')}</dt>
+                  <dd>
+                    {typeNames[Number(item.type)] ||
+                      (item.type
+                        ? t('maintenance.filters.typeFallback', {
+                            id: item.type,
+                          })
+                        : '—')}
+                  </dd>
                 </div>
               </dl>
             </article>

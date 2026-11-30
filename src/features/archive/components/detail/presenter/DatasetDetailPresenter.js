@@ -241,9 +241,15 @@ export default class DatasetDetailPresenter {
       }
 
       this.manager.setDataset(updatedDataset)
-      this.manager.finishValuesLoading([])
-
       this.onDatasetChange?.(updatedDataset)
+
+      const values = await this.archiveManager.getValues(updatedDataset.proxy)
+
+      if (requestId !== this.valuesRequestId) {
+        return null
+      }
+
+      this.manager.finishValuesLoading(values)
 
       return updatedDataset
     } catch (error) {

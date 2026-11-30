@@ -1,5 +1,6 @@
 import { useTranslation } from '../../../shared/lib/localization'
 import { useId, useState } from 'react'
+import GroupedFeatureSelect from './GroupedFeatureSelect'
 
 function formatValue(value) {
   return typeof value === 'string' || typeof value === 'number'
@@ -130,37 +131,16 @@ export default function PermissionPlaygroundView({ viewModel: vm }) {
                 </label>
               )}
 
-              <label className="access-field">
-                <span>{t('accessRules.feature')}</span>
-
-                <select
-                  className="access-input"
-                  value={vm.values.featureName}
-                  disabled={vm.features.length === 0 || vm.optionsLoading}
-                  onChange={(event) =>
-                    vm.change('featureName', event.target.value)
-                  }
-                >
-                  <option value="">{t('accessRules.createForm.choose')}</option>
-
-                  {vm.values.featureName !== '' &&
-                    !vm.features.some(
-                      (item) => item.name === vm.values.featureName,
-                    ) && (
-                      <option value={vm.values.featureName} disabled>
-                        {vm.values.featureName}
-                      </option>
-                    )}
-
-                  {vm.features.map((feature) => (
-                    <option key={feature.id} value={feature.name}>
-                      {feature.fullName
-                        ? `${feature.fullName} · ${feature.name}`
-                        : feature.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <GroupedFeatureSelect
+                featuresApi={vm.featuresApi}
+                features={vm.features}
+                label={t('accessRules.feature')}
+                placeholder={t('accessRules.createForm.choose')}
+                value={vm.values.featureName}
+                valueField="name"
+                disabled={vm.features.length === 0 || vm.optionsLoading}
+                onChange={(value) => vm.change('featureName', value)}
+              />
 
               {vm.canUse && (
                 <button

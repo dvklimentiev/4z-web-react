@@ -121,6 +121,8 @@ export default {
     },
     statuses: {
       upcoming: 'Upcoming',
+      in_progress: 'In progress',
+      completed: 'Completed',
       progress: 'In progress',
       done: 'Completed',
     },
@@ -201,6 +203,7 @@ export default {
       search: 'Task name',
       searchPlaceholder: 'Search by name',
       allTypes: 'All types',
+      allStatuses: 'All statuses',
       from: 'Date from',
       to: 'Date to',
       reset: 'Reset filters',
@@ -534,6 +537,9 @@ export default {
 
       parameters: {
         loading: 'Loading parameters...',
+        viewLabel: 'Parameter view',
+        list: 'List',
+        cards: 'Cards',
       },
 
       fields: {
@@ -858,6 +864,162 @@ export default {
     },
   },
 
+  files: {
+    title: 'Files',
+    tabs: {
+      label: 'File storage sections',
+      files: 'Files',
+      gallery: 'Gallery',
+    },
+    views: {
+      label: 'Display mode',
+      list: 'List',
+      tiles: 'Tiles',
+      gallery: 'Gallery',
+    },
+    sections: {
+      all: 'All files',
+      images: 'Images',
+    },
+    actions: {
+      refresh: 'Refresh',
+      previous: 'Previous',
+      next: 'Next',
+      open: 'Open',
+    },
+    columns: {
+      preview: 'Preview',
+      name: 'Name',
+      type: 'Type',
+      size: 'Size',
+      created: 'Uploaded',
+    },
+    status: {
+      checkingAccess: 'Checking permissions…',
+      empty: 'No files found',
+    },
+    errors: {
+      denied: 'You do not have permission to view files',
+      access: 'Failed to check permissions',
+      load: 'Failed to load files',
+    },
+    pagination: {
+      label: 'File list pages',
+      page: 'Page {{page}}',
+    },
+    upload: {
+      title: 'Upload files',
+      choose: 'Choose files',
+      submit: 'Upload',
+      sending: 'Uploading…',
+      limits: 'Images: up to {{image}}. Other files: up to {{other}}.',
+      summary: 'Uploaded {{count}} of {{total}}',
+      status: {
+        ready: 'Ready',
+        uploading: 'Uploading…',
+        done: 'Uploaded',
+        error: 'Error',
+        unknown: 'Result unconfirmed',
+      },
+      errors: {
+        empty: 'The file is empty',
+        imageRequired: 'Only images can be uploaded to the gallery',
+        read: 'Failed to read the file',
+        tooLarge: 'The file exceeds the size limit',
+        tooLargeWithLimit: 'The file is too large. Maximum: {{limit}}',
+        denied: 'You do not have permission to upload files',
+        failed: 'Failed to upload the file',
+        uncertain:
+          'The upload result is unconfirmed. Check the file list before uploading again.',
+      },
+      descriptionFiles: 'Add files to storage. You can select several at once.',
+      descriptionImages:
+        'Add images to the gallery. You can select several at once.',
+      dropTitle: 'Drag files here',
+      dropActive: 'Drop to add files',
+      dropHint: 'or choose them from your device',
+      addMore: 'Add more files',
+      selected: 'Upload queue',
+      removeFromQueue: 'Remove from queue: {{name}}',
+      emptySelection: 'No files selected yet',
+      readySummary: 'Ready to upload: {{count}}',
+      submitCount: 'Upload ({{count}})',
+      done: 'Done',
+      success: 'All files uploaded',
+      imageLimit: 'Maximum image size: {{image}}.',
+      nameLabel: '	File name',
+      nameFor: 'Upload name for {{name}}',
+      invalidName: 'Enter a file name without path separators.',
+    },
+    details: {
+      title: 'File details',
+      code: 'UUID',
+      download: 'Download',
+      downloading: 'Downloading…',
+      copy: 'Copy link',
+      copied: 'Copied',
+      link: 'Original file link',
+      previewUnavailable: 'Preview is not yet available for this format',
+      previewError: 'Failed to load the preview',
+      copyError: 'Failed to copy. Copy the link from the field manually.',
+      downloadError: 'Failed to download the file. Try opening the original.',
+    },
+    viewer: {
+      open: 'Expand image',
+      previous: 'Previous image',
+      next: 'Next image',
+      zoomIn: 'Zoom in',
+      zoomOut: 'Zoom out',
+      scale: 'Zoom',
+      fit: 'Fit',
+      actualSize: 'Actual size',
+      imageArea: 'Image viewing area',
+      loadError: 'Failed to load the original image',
+      counter: 'Image {{index}} of {{total}}',
+      help: '←/→ — images · +/− — zoom · 0 — fit · 1 — actual size · Esc — close',
+    },
+    filters: {
+      label: 'File search and filters',
+      search: 'Name',
+      searchPlaceholder: 'Search by file name',
+      category: 'Category',
+      all: 'All categories',
+      image: 'Images',
+      doc: 'Documents',
+      archive: 'Archives',
+      apply: 'Search',
+      reset: 'Reset',
+      empty: 'No files match the selected filters',
+      extension: 'Extension',
+      allExtensions: 'All extensions',
+      sort: 'Sort by',
+      newest: '	Newest first',
+      oldest: 'Oldest first',
+      nameAsc: 'Name: A–Z',
+      nameDesc: 'Name: Z–A',
+    },
+    remove: {
+      title: 'Delete file',
+      message: 'Delete “{{name}}”?',
+      warning:
+        'Deleting this file affects places that use it. Restoration through the interface is not available.',
+      removing: 'Deleting…',
+      denied: 'You do not have permission to delete this file',
+      failed: 'Failed to delete the file',
+      uncertain:
+        'The deletion result is unconfirmed. Check the file list before trying again.',
+    },
+    picker: {
+      imageTitle: 'Select an image',
+      fileTitle: 'Select a file',
+      description: 'Find the file you need and click Select.',
+      noSelection: 'No file selected',
+      select: 'Select',
+      applying: 'Applying…',
+      applyError: 'Failed to apply the selected file',
+    },
+  },
+
   dashboard: {
     title: 'Home',
 
@@ -890,8 +1052,8 @@ export default {
       },
 
       calendar: {
-        title: 'Calendar',
-        description: 'Notes associated with specific dates',
+        title: 'Notes',
+        description: 'Personal notes by date',
       },
 
       maintenanceCalendar: {
@@ -1094,6 +1256,15 @@ export default {
       schemes: 'Schemes',
       equipment: 'Equipment',
       analytics: 'Analytics',
+      files: 'Files',
+    },
+
+    modern: {
+      editProfile: 'Edit profile',
+      switchAccount: 'Switch account',
+      theme: 'Theme',
+      light: 'Light',
+      dark: 'Dark',
     },
 
     drawer: {
@@ -1188,6 +1359,14 @@ export default {
       utc10: 'Vladivostok Time',
       utc11: 'Srednekolymsk Time',
       utc12: 'Kamchatka Time',
+    },
+
+    navigation: {
+      label: 'Menu style',
+      expanding: 'Expanding sidebar',
+      drawer: 'Slide-out menu',
+      popover: 'Compact menu',
+      footer: 'Menu beside profile',
     },
   },
 

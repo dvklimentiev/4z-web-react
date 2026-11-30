@@ -611,3 +611,11 @@
   background: #0985ff;
   color: #ffffff;
 }
+
+.auth-page .connection-notice {
+  z-index: 1;
+}
+
+.auth-page .connection-notice[data-state='stable'] {
+  --notice-accent: var(--color-success);
+}

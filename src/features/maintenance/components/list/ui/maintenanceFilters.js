@@ -1,3 +1,5 @@
+import MaintenanceStatus from '../../../model/data/MaintenanceStatus'
+
 export function readDate(value) {
   if (!value) return null
 
@@ -31,6 +33,13 @@ export function filterItems(items, filters) {
     }
 
     if (filters.type && Number(item.type) !== Number(filters.type)) {
+      return false
+    }
+
+    if (
+      filters.status &&
+      (item.status ?? MaintenanceStatus.UPCOMING) !== filters.status
+    ) {
       return false
     }
 

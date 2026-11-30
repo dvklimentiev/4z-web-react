@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ajwsx } from '../../../../../legacy/core/networkLayer/wss'
 import { useTranslation } from '../../../../../shared/lib/localization'
 import MaintenanceRemoteAPI from '../../../model/remoteAPI'
+import MaintenanceStatus from '../../../model/data/MaintenanceStatus'
 import MalfunctionDatePicker from '../../../../malfunctions/components/create-form/ui/MalfunctionDatePicker'
 import useMaintenanceCatalog from './useMaintenanceCatalog'
 import { readDate } from './maintenanceFilters'
@@ -11,7 +12,7 @@ export default function MaintenanceEditor({
   kind = 'work',
   initialData = null,
   unitId,
-  parentId,
+  equipmentId,
   isAdmin = false,
   onSuccess,
   onCancel,
@@ -29,6 +30,7 @@ export default function MaintenanceEditor({
     description: initialData?.description || '',
     type: String(initialData?.type ?? ''),
     date: initialDate,
+    status: initialData?.status ?? MaintenanceStatus.UPCOMING,
   }))
 
   const [sending, setSending] = useState(false)
@@ -44,12 +46,13 @@ export default function MaintenanceEditor({
     (isType && initialData.unit == null) ||
     Number(initialData.unit) === unit
 
-  const validParent = Number.isInteger(Number(parentId)) && Number(parentId) > 0
+  const validEquipment =
+    Number.isInteger(Number(equipmentId)) && Number(equipmentId) > 0
 
   const canSave =
     validUnit &&
     sameScope &&
-    (isType ? isAdmin === true : editing || validParent)
+    (isType ? isAdmin === true : editing || validEquipment)
 
   const selectedTypeExists = catalog.items.some(
     (item) => Number(item.id) === Number(form.type),
@@ -114,12 +117,18 @@ export default function MaintenanceEditor({
           changes.date = form.date
         }
 
+        const initialStatus = initialData.status ?? MaintenanceStatus.UPCOMING
+
+        if (form.status !== initialStatus) {
+          changes.status = form.status
+        }
+
         await api.update(savedId, changes)
       } else {
         savedId = await api.create({
           ...form,
           unit,
-          parent: parentId,
+          equipment: equipmentId,
         })
       }
 
@@ -221,6 +230,25 @@ export default function MaintenanceEditor({
               </p>
             )}
           </>
+        )}
+
+        {!isType && (
+          <label>
+            {t('maintenance.fields.status')}
+
+            <select
+              name="status"
+              value={form.status}
+              onChange={change}
+              required
+            >
+              {Object.values(MaintenanceStatus).map((status) => (
+                <option key={status} value={status}>
+                  {t(`maintenance.statuses.${status}`)}
+                </option>
+              ))}
+            </select>
+          </label>
         )}
 
         <label>

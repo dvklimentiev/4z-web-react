@@ -1,131 +1,116 @@
-import rolesImage from './img/release-26.10.28/roles.jpg'
-import roleRulesImage from './img/release-26.10.28/role-rules.jpg'
-import userRolesImage from './img/release-26.10.28/user-roles.jpg'
-import equipmentImage from './img/release-26.10.28/equipment.jpg'
-import archiveImage from './img/release-26.10.28/archive.jpg'
-
 export const APP_RELEASE = Object.freeze({
-  id: '26.10.28',
-  version: 'v26.10.28',
+  id: '26.12.01',
+  version: 'v26.12.01',
 
   changes: [
     {
       title: {
-        ru: 'Добавлено управление ролями и правами доступа',
-        en: 'Added role and access permission management',
+        ru: 'Обновлено боковое меню',
+        en: 'Redesigned navigation menu',
       },
       details: [
         {
           text: {
-            ru: 'В панели администратора появился раздел «Роли» с поиском, созданием, редактированием и удалением ролей.',
-            en: 'The admin panel now includes a Roles section with search and tools for creating, editing and deleting roles.',
-          },
-          image: rolesImage,
-          imageAlt: {
-            ru: 'Список ролей в панели администратора',
-            en: 'Role list in the admin panel',
+            ru: 'Нажмите на аватар в боковой панели, чтобы отредактировать профиль или сменить аккаунт.',
+            en: 'Select your avatar in the sidebar to edit your profile or switch accounts.',
           },
         },
         {
           text: {
-            ru: 'Добавлены управление действиями системы и их группами, настройка правил разрешения и запрета, а также просмотр пользователей роли.',
-            en: 'Added system action and action group management, allow and deny rules, and a list of users assigned to each role.',
-          },
-          image: roleRulesImage,
-          imageAlt: {
-            ru: 'Настройка правил роли',
-            en: 'Role rule settings',
+            ru: 'В меню под шестерёнкой можно сменить тему и язык, открыть файлы и настройки приложения, отправить отзыв или посмотреть сведения о версии.',
+            en: 'Open the gear menu to change the theme or language, browse files, open application settings, send feedback, or view release information.',
           },
         },
       ],
     },
     {
       title: {
-        ru: 'Добавлено назначение ролей пользователям',
-        en: 'Added user role assignment',
+        ru: 'Новый раздел «Файлы» и галерея изображений',
+        en: 'New Files section and image gallery',
       },
       details: [
         {
           text: {
-            ru: 'Роли можно выбирать при создании пользователя и изменять в его карточке с учётом доступных прав и организации.',
-            en: 'Roles can be selected when creating a user and updated in the user profile, subject to permissions and organization context.',
+            ru: 'Выберите один или несколько файлов на устройстве или перетащите их в окно загрузки. До отправки можно изменить имя каждого файла, сохранив расширение, или убрать файл из очереди.',
+            en: 'Select one or more files on your device or drag them into the upload window. Before uploading, you can rename each file while keeping its extension, or remove it from the queue.',
           },
-          image: userRolesImage,
-          imageAlt: {
-            ru: 'Выбор ролей пользователя',
-            en: 'User role selection',
+        },
+        {
+          text: {
+            ru: 'На вкладке «Файлы» доступны список и плитка. Ищите файлы по имени, фильтруйте по категории и расширению, сортируйте по дате загрузки или названию.',
+            en: 'Browse files in a list or grid. Search by name, filter by category and extension, and sort by upload date or file name.',
+          },
+        },
+        {
+          text: {
+            ru: 'Во вкладке «Галерея» собраны изображения. Откройте фото на весь экран, чтобы увеличить его, посмотреть в исходном размере или перейти к следующему.',
+            en: 'The Gallery tab brings your images together. Open a photo in the full-screen viewer to zoom in, see it at its original size, or move to the next image.',
+          },
+        },
+        {
+          text: {
+            ru: 'В карточке файла видны тип, размер и дата загрузки. Здесь можно открыть оригинал, скопировать ссылку и удалить файл с подтверждением.',
+            en: 'File details show the type, size, and upload date. You can open the original, copy its link, or delete the file after confirming.',
           },
         },
       ],
     },
     {
       title: {
-        ru: 'Обновлены страницы оборудования и датчиков',
-        en: 'Updated equipment and sensor pages',
+        ru: 'Выбор изображений для мнемосхем',
+        en: 'Choose images for diagrams',
       },
       details: [
         {
           text: {
-            ru: 'Обновлены список и карточка оборудования с разделами информации, настроек, сертификатов, событий, прав доступа и привязанных датчиков.',
-            en: 'Updated the equipment list and detail page, including information, settings, certificates, events, access permissions and linked sensors.',
-          },
-          image: equipmentImage,
-          imageAlt: {
-            ru: 'Обновлённая карточка оборудования',
-            en: 'Updated equipment detail page',
+            ru: 'В редакторе выделите элемент «Изображение» и нажмите «Выбрать из галереи» в его свойствах. Выбранное фото появится на схеме. При необходимости ссылку на изображение можно ввести вручную.',
+            en: 'Select an Image element in the diagram editor and choose “Choose from gallery” in its properties. The selected photo appears on the diagram. You can also enter an image URL manually.',
           },
         },
         {
           text: {
-            ru: 'Карточка датчика открывается на отдельной странице с информацией, настройками, параметрами, событиями и связанным оборудованием.',
-            en: 'Sensor details now open on a separate page with information, settings, parameters, events and linked equipment.',
+            ru: 'Если сохранённая ссылка на изображение из хранилища перестала открываться, редактор и режим просмотра запрашивают новую ссылку. Пересохранять схему для этого не нужно.',
+            en: 'If a stored image link stops working, the editor and diagram viewer request a fresh link. You do not need to save the diagram again.',
           },
         },
       ],
     },
     {
       title: {
-        ru: 'Обновлены фильтры и графики архива',
-        en: 'Updated archive filters and charts',
+        ru: 'Контроль доступа к файлам',
+        en: 'File access controls',
       },
       details: [
         {
           text: {
-            ru: 'Обновлён выбор начала и конца периода. На графике появились отдельная панель масштабирования, перемещение, сброс масштаба и легенда с управлением видимостью рядов.',
-            en: 'Updated start and end date selection. Charts now include zoom, pan and reset controls, plus a legend with series visibility controls.',
+            ru: 'Просмотр списка, загрузка и удаление файлов используют отдельные права доступа. Пользователю с правом просмотра можно открыть галерею без права удалять файлы.',
+            en: 'Listing, uploading, and deleting files use separate permissions. Users can be given access to the gallery without permission to delete files.',
           },
-          image: archiveImage,
-          imageAlt: {
-            ru: 'График архива с фильтрами и панелью управления',
-            en: 'Archive chart with filters and controls',
+        },
+        {
+          text: {
+            ru: 'В панели администратора действия сгруппированы по разделам. Это упрощает выбор нужного действия при проверке прав пользователя.',
+            en: 'Actions are grouped by section in the administration panel, making it easier to select an action when checking a user’s permissions.',
           },
         },
       ],
     },
     {
       title: {
-        ru: 'Добавлен учёт прав доступа при работе со схемами',
-        en: 'Added permission checks for scheme operations',
+        ru: 'Исправления в архиве, оборудовании и техобслуживании',
+        en: 'Archive, equipment, and maintenance fixes',
       },
       details: [
         {
           text: {
-            ru: 'Доступность создания, редактирования и удаления схем теперь учитывает права текущего пользователя, в том числе при использовании горячих клавиш.',
-            en: 'Scheme creation, editing and deletion now respect the current user’s permissions, including keyboard shortcuts.',
+            ru: 'После изменения набора параметров в архиве значения загружаются заново. Если сервер долго не отвечает, приложение предлагает уменьшить период запроса.',
+            en: 'Archive values reload after you change the selected parameters. If the request times out, the application suggests a shorter date range.',
           },
         },
-      ],
-    },
-    {
-      title: {
-        ru: 'Обновлены профиль администратора и настройки приложения',
-        en: 'Updated the admin profile and application settings',
-      },
-      details: [
         {
           text: {
-            ru: 'Профиль администратора отображается как отдельная страница. Из интерфейса настроек убраны переключатели уведомлений и часть общих переключателей.',
-            en: 'The admin profile is displayed as a dedicated page. Notification switches and some general switches have been removed from the settings interface.',
+            ru: 'Исправлена привязка работ по техническому обслуживанию к оборудованию. В карточке оборудования параметры теперь можно просматривать списком или карточками.',
+            en: 'Maintenance tasks are now linked to the correct equipment. Equipment parameters can be viewed as a list or as cards.',
           },
         },
       ],

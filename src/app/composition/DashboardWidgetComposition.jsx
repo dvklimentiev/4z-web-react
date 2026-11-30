@@ -60,7 +60,7 @@ export default function DashboardWidgetComposition({
       )
 
     case 'maintenance-calendar':
-      return <MaintenanceCalendarWidget />
+      return <MaintenanceCalendarWidget unitId={presenterFactory.unitId} />
 
     default:
       return null

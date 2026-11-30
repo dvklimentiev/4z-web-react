@@ -28,18 +28,21 @@
 
 .calendar-widget__content {
   display: grid;
-  grid-template-columns: minmax(250px, 1fr) minmax(220px, 1fr);
+  grid-template-columns: minmax(220px, 1fr) 250px;
+  grid-template-rows: minmax(280px, 1fr);
   flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
 }
 
 .calendar-widget__picker {
+  order: 2;
   display: grid;
   min-width: 0;
-  place-items: center;
-  padding: 12px;
-  border-right: 1px solid var(--color-border-soft);
+  align-content: start;
+  justify-items: center;
+  padding: 16px 8px;
+  border-left: 1px solid var(--color-border-soft);
 }
 
 .calendar-widget__calendar.react-datepicker {
@@ -90,12 +93,14 @@
 }
 
 .calendar-widget__editor {
+  order: 1;
   display: flex;
+  flex-direction: column;
   min-width: 0;
   min-height: 0;
-  flex-direction: column;
   gap: 12px;
   padding: 16px;
+  border-left: 3px solid var(--color-primary);
 }
 
 .calendar-widget__label {
@@ -104,17 +109,18 @@
 
 .calendar-widget__textarea {
   box-sizing: border-box;
+  flex: 1 1 auto;
   width: 100%;
   min-height: 100px;
-  flex: 1 1 auto;
+  padding: 10px;
   resize: none;
-  padding: 10px 12px;
   border: 1px solid var(--color-border);
-  border-radius: 6px;
+  border-radius: 8px;
   outline: none;
-  background: var(--color-surface);
+  background: transparent;
   color: var(--color-text);
   font: inherit;
+  line-height: 1.7;
 }
 
 .calendar-widget__textarea:focus {
@@ -179,57 +185,13 @@
 
 @container (max-width: 540px) {
   .calendar-widget__content {
-    display: block;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(220px, auto) auto;
+    align-content: start;
   }
 
   .calendar-widget__picker {
-    border-right: 0;
-    border-bottom: 1px solid var(--color-border-soft);
-  }
-
-  .calendar-widget__editor {
-    min-height: 180px;
-  }
-}
-
-@container (max-height: 260px) {
-  .calendar-widget__header {
-    padding: 10px 12px;
-  }
-
-  .calendar-widget__content {
-    display: block;
-    overflow: hidden;
-  }
-
-  .calendar-widget__picker {
-    display: none;
-  }
-
-  .calendar-widget__editor {
-    box-sizing: border-box;
-    height: 100%;
-    min-height: 0;
-    gap: 8px;
-    padding: 8px 10px;
-  }
-
-  .calendar-widget__compact-date {
-    display: block;
-    flex: 0 0 auto;
-  }
-
-  .calendar-widget__label {
-    display: none;
-  }
-
-  .calendar-widget__textarea {
-    min-height: 34px;
-    padding: 7px 9px;
-  }
-
-  .calendar-widget__button {
-    min-height: 30px;
-    padding: 5px 9px;
+    border-left: 0;
+    border-top: 1px solid var(--color-border-soft);
   }
 }

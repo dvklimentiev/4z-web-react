@@ -44,8 +44,9 @@ export default class NavigationDrawerManager {
   getItems() {
     return [
       new NavigationDrawerItem({
-        labelKey: 'navigation.drawer.profile',
-        action: 'profile',
+        labelKey: 'navigation.main.files',
+        action: 'files',
+        path: '/files',
       }),
       new NavigationDrawerItem({
         labelKey: 'navigation.drawer.applicationSettings',

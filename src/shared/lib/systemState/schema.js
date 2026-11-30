@@ -3,6 +3,7 @@ export const SYSTEM_STATE_VERSION = 1
 export const defaultApplicationSettings = {
   language: 'auto',
   timezone: 'UTC+05',
+  navigationMode: 'expanding',
   visitorclear: true,
   dialogclear: false,
   currentinterrupt: false,

@@ -3,6 +3,7 @@ import usePermissionViewModel from './usePermissionViewModel'
 
 export default function usePermissionPlaygroundViewModel({
   permissionsApi,
+  featuresApi,
   features,
   featuresLoading,
   featuresError,
@@ -154,6 +155,7 @@ export default function usePermissionPlaygroundViewModel({
 
   return {
     values,
+    featuresApi,
     features,
     users,
     optionsLoading,

@@ -1690,3 +1690,47 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+.scheme-editor-window .setting-field > .scheme-image-picker-button {
+  grid-column: 1 / -1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 32px;
+  margin-top: 2px;
+  padding: 5px 10px;
+
+  border: 1px solid
+    color-mix(in srgb, var(--color-primary) 35%, var(--color-border));
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface));
+  color: var(--color-primary);
+
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.scheme-editor-window .scheme-image-picker-button:hover {
+  border-color: var(--color-primary);
+  background: color-mix(
+    in srgb,
+    var(--color-primary) 15%,
+    var(--color-surface)
+  );
+}
+
+.scheme-editor-window .scheme-image-picker-button:active {
+  background: color-mix(
+    in srgb,
+    var(--color-primary) 22%,
+    var(--color-surface)
+  );
+}
+
+.scheme-editor-window .scheme-image-picker-button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}

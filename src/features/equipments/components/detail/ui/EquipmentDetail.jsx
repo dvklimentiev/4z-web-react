@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import strokeBackIcon from '../../../../../assets/global/back.svg'
 import EquipmentDetailManager from '../model/EquipmentDetailManager'
 import EquipmentDetailPresenter from '../presenter/EquipmentDetailPresenter'
@@ -37,6 +37,7 @@ export default function EquipmentDetail({
   onClose,
 }) {
   const { t } = useTranslation()
+  const [parametersView, setParametersView] = useState('cards')
   const manager = useMemo(() => new EquipmentDetailManager(), [])
 
   const presenter = useMemo(
@@ -140,7 +141,7 @@ export default function EquipmentDetail({
           <MaintenanceList
             key={`${unitId}:${data.id}:${data.equipmentId}`}
             unitId={unitId}
-            parentId={data.equipmentId}
+            equipmentId={data.equipmentId}
             isAdmin={isAdmin}
           />
         ) : isParametersTab ? (
@@ -148,6 +149,8 @@ export default function EquipmentDetail({
             parameters={state.parameters}
             isLoading={state.isParametersLoading}
             error={state.parametersError}
+            viewMode={parametersView}
+            onViewModeChange={setParametersView}
           />
         ) : rows.length > 0 ? (
           <PropertyList rows={rows} />
@@ -161,7 +164,13 @@ export default function EquipmentDetail({
   )
 }
 
-function ParametersTab({ parameters, isLoading, error }) {
+function ParametersTab({
+  parameters,
+  isLoading,
+  error,
+  viewMode,
+  onViewModeChange,
+}) {
   const { t } = useTranslation()
 
   const validParameters = Array.isArray(parameters)
@@ -222,41 +231,58 @@ function ParametersTab({ parameters, isLoading, error }) {
   }
 
   return (
-    <div className="equipment-parameters" role="list">
-      {validParameters.map((item, index) => {
-        const status = getParameterStatus(item)
-        const value = item.value ?? item.currentValue
+    <>
+      <div
+        className="equipment-parameters__view-switch"
+        role="group"
+        aria-label={t('equipment.detail.parameters.viewLabel')}
+      >
+        {['list', 'cards'].map((mode) => (
+          <button
+            key={mode}
+            type="button"
+            aria-pressed={viewMode === mode}
+            onClick={() => onViewModeChange(mode)}
+          >
+            {t(`equipment.detail.parameters.${mode}`)}
+          </button>
+        ))}
+      </div>
 
-        return (
+      <div
+        className={`equipment-parameters equipment-parameters--${viewMode}`}
+        role="list"
+      >
+        {validParameters.map((item, index) => (
           <article
             className="equipment-parameters__card"
             key={item.parameterId ?? item.id ?? index}
             role="listitem"
           >
             <div className="equipment-parameters__card-top">
-              <h3>
-                {formatParameterValue(
-                  item.parameter ?? item.name ?? item.property,
-                )}
-              </h3>
-
-              <img
-                className="equipment-parameters__status"
-                src={status.icon}
-                alt={status.label}
-                title={status.label}
-              />
+              <h3>{formatParameterValue(item.parameter)}</h3>
             </div>
 
-            <div className="equipment-parameters__card-bottom">
-              <strong className="equipment-parameters__value">
-                {formatParameterValue(value)}
-              </strong>
-            </div>
+            <dl className="equipment-parameters__meta">
+              <div>
+                <dt>{t('equipment.detail.overview.columns.property')}</dt>
+                <dd>{formatParameterValue(item.property)}</dd>
+              </div>
+
+              <div>
+                <dt>{t('equipment.detail.overview.columns.type')}</dt>
+                <dd>{formatParameterValue(item.type)}</dd>
+              </div>
+
+              <div>
+                <dt>ID</dt>
+                <dd>{formatParameterValue(item.parameterId)}</dd>
+              </div>
+            </dl>
           </article>
-        )
-      })}
-    </div>
+        ))}
+      </div>
+    </>
   )
 }
 

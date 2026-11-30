@@ -20,7 +20,7 @@
   background: var(--color-surface-hover);
 }
 
-.left-logo span {
+.left-logo__image {
   display: block;
   width: 100%;
   height: 100%;
@@ -194,6 +194,21 @@
   background-image: url('../../assets/navigation/favorite-active.svg');
 }
 
+.icon_files {
+  background-image: url('../../assets/navigation/file-default.svg');
+  background-size: contain;
+  background-position: center;
+}
+
+.menu__link:hover .icon_files {
+  background-image: url('../../assets/navigation/file-hover.svg');
+}
+
+.menu__link--active .icon_files,
+.menu__link--active:hover .icon_files {
+  background-image: url('../../assets/navigation/file-active.svg');
+}
+
 [data-theme='dark'] .main-header,
 [data-theme='dark'] .left-logo {
   background: #1e214c;
@@ -220,4 +235,331 @@
 [data-theme='dark'] .theme-toggle:hover {
   background: #0985ff;
   color: #ffffff;
+}
+
+.activity-bar__profile {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: 0 12px 10px;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.activity-bar__profile:hover {
+  border-color: var(--color-surface);
+  box-shadow: 0 0 0 2px var(--color-primary);
+}
+
+.activity-bar__profile:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.activity-bar__profile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.app-layout {
+  --app-navigation-width: 65px;
+}
+
+.app-layout--expanded {
+  --app-navigation-width: 256px;
+}
+
+.app-layout__content {
+  min-width: 0;
+  padding-left: var(--app-navigation-width);
+  transition: padding-left 240ms ease;
+}
+
+.main-header {
+  display: flex;
+  flex-direction: column;
+  width: var(--app-navigation-width);
+  overflow: hidden;
+  border-right: 1px solid var(--color-border-soft);
+  box-sizing: border-box;
+  transition: width 240ms ease;
+}
+
+.main-header .left-logo {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+}
+
+.left-logo__image {
+  flex: 0 0 32px;
+  width: 32px;
+  height: 38px;
+}
+
+.left-logo__label {
+  color: var(--color-text);
+  font-size: 18px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.activity-bar__body {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.main-header .header__footer {
+  position: static;
+  flex-shrink: 0;
+  width: 100%;
+  padding-top: 8px;
+}
+
+.main-header--expanded .menu {
+  margin-top: 24px;
+}
+
+.main-header--expanded .menu__item {
+  width: 100%;
+  height: 48px;
+  margin: 4px 0;
+  padding: 0 8px;
+  box-sizing: border-box;
+}
+
+.main-header--expanded .menu__link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-sizing: border-box;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.main-header--expanded .menu__link--active {
+  color: #fff;
+}
+
+.main-header--expanded .icon-block {
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+}
+
+.activity-bar__label {
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .main-header,
+  .app-layout__content {
+    transition: none;
+  }
+}
+
+.activity-bar__menu-toggle {
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  margin: 0 12px 10px;
+  padding: 7px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 180ms ease;
+}
+
+.activity-bar__menu-icon {
+  display: block;
+  width: 26px;
+  height: 26px;
+  background-image: url('../../assets/navigation/settings-default.svg');
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+}
+
+.activity-bar__menu-toggle:hover {
+  background: var(--color-surface-hover);
+}
+
+.activity-bar__menu-toggle:hover .activity-bar__menu-icon {
+  background-image: url('../../assets/navigation/settings-hover.svg');
+}
+
+.activity-bar__menu-toggle[aria-expanded='true'] {
+  background: var(--color-primary);
+}
+
+.activity-bar__menu-toggle[aria-expanded='true'] .activity-bar__menu-icon {
+  background-image: url('../../assets/navigation/settings-active.svg');
+}
+
+.activity-bar__menu-toggle:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.main-header--expanded .activity-bar__body {
+  width: calc(var(--app-navigation-width) - 1px);
+}
+
+.app-layout {
+  --navigation-duration: 320ms;
+  --navigation-easing: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Панель и содержимое страницы движутся синхронно */
+
+.main-header {
+  transition: width var(--navigation-duration) var(--navigation-easing);
+}
+
+.app-layout__content {
+  transition: padding-left var(--navigation-duration) var(--navigation-easing);
+}
+
+/* Плавно меняем расположение основных пунктов */
+
+.main-header .menu {
+  transition: margin var(--navigation-duration) var(--navigation-easing);
+}
+
+.main-header .menu__item {
+  box-sizing: border-box;
+  transition:
+    width var(--navigation-duration) var(--navigation-easing),
+    height var(--navigation-duration) var(--navigation-easing),
+    margin var(--navigation-duration) var(--navigation-easing),
+    padding var(--navigation-duration) var(--navigation-easing);
+}
+
+/* Одинаковая структура ссылки в обоих состояниях */
+
+.main-header .menu__link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-sizing: border-box;
+  overflow: hidden;
+  color: var(--color-text);
+  text-decoration: none;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+.main-header .menu__link--active {
+  color: #fff;
+}
+
+.main-header .menu__link .icon-block {
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+}
+
+/* Подписи появляются после начала раскрытия */
+
+.activity-bar__label {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-6px);
+  transition:
+    opacity 160ms ease,
+    transform 240ms var(--navigation-easing);
+}
+
+.main-header--expanded .activity-bar__label {
+  opacity: 1;
+  transform: translateX(0);
+  transition-delay: 70ms;
+}
+
+/* Учитываем настройку уменьшения движения */
+
+@media (prefers-reduced-motion: reduce) {
+  .main-header,
+  .app-layout__content,
+  .main-header .menu,
+  .main-header .menu__item,
+  .main-header .menu__link,
+  .activity-bar__label {
+    transition: none;
+  }
+}
+
+.activity-bar__logout {
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  margin: 0 12px 8px;
+  padding: 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+.activity-bar__logout-icon {
+  display: block;
+  width: 24px;
+  height: 24px;
+  background: currentColor;
+  -webkit-mask: url('../../assets/global/logout-icon.svg') center / contain
+    no-repeat;
+  mask: url('../../assets/global/logout-icon.svg') center / contain no-repeat;
+}
+
+.activity-bar__logout:hover:not(:disabled) {
+  background: var(--color-surface-hover);
+  color: var(--color-primary);
+}
+
+.activity-bar__logout:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.activity-bar__logout:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .activity-bar__logout {
+    transition: none;
+  }
 }

@@ -22,10 +22,53 @@ function getUserKey(userId) {
   return String(userId)
 }
 
-function createEmptyDashboardLayout(unitId) {
+// function createEmptyDashboardLayout(unitId) {
+//   return new DashboardLayout({
+//     unitId,
+//     widgets: [],
+//   })
+// }
+
+function createDefaultDashboardLayout(unitId) {
   return new DashboardLayout({
     unitId,
-    widgets: [],
+    widgets: [
+      {
+        id: 'default-calendar',
+        type: 'calendar',
+        position: { x: 0, y: 0 },
+        size: '2x2',
+        settings: {
+          notesByDate: {},
+        },
+      },
+      {
+        id: 'default-malfunctions',
+        type: 'malfunction-list',
+        position: { x: 2, y: 0 },
+        size: '2x1',
+        settings: {},
+      },
+      {
+        id: 'default-schemes',
+        type: 'scheme-list',
+        position: { x: 3, y: 1 },
+        size: '1x1',
+        settings: {
+          schemeIds: [],
+        },
+      },
+      {
+        id: 'default-documentation',
+        type: 'documentation',
+        position: { x: 2, y: 1 },
+        size: '1x1',
+        settings: {
+          presetIds: ['chelzeo-site'],
+          customLinks: [],
+        },
+      },
+    ],
   })
 }
 
@@ -33,13 +76,15 @@ export function restoreDashboardLayout(savedLayout, unitId) {
   getUnitKey(unitId)
 
   if (!savedLayout) {
-    return createEmptyDashboardLayout(unitId)
+    // return createEmptyDashboardLayout(unitId)
+    return createDefaultDashboardLayout(unitId)
   }
 
   try {
     return DashboardLayoutJSONDecoder.parse(savedLayout)
   } catch {
-    return createEmptyDashboardLayout(unitId)
+    // return createEmptyDashboardLayout(unitId)
+    return createDefaultDashboardLayout(unitId)
   }
 }
 
@@ -96,5 +141,6 @@ export function resetDashboardLayout(userId, unitId) {
     }
   })
 
-  return createEmptyDashboardLayout(unitId)
+  // return createEmptyDashboardLayout(unitId)
+  return createDefaultDashboardLayout(unitId)
 }
