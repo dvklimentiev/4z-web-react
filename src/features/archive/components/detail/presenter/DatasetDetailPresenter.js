@@ -1,3 +1,6 @@
+import { notificationStore } from '../../../../../shared/ui/notifications/notificationStore'
+import { pdfExportStore } from '../../report/model/pdfExportStore'
+
 const MIN_INFO_WIDTH = 260
 const MAX_INFO_WIDTH = 600
 const MAX_INFO_RATIO = 0.4
@@ -407,7 +410,7 @@ export default class DatasetDetailPresenter {
   async exportValues() {
     const state = this.manager.getState()
 
-    if (state.isExporting) {
+    if (pdfExportStore.getSnapshot().isExporting) {
       return false
     }
 
@@ -417,13 +420,48 @@ export default class DatasetDetailPresenter {
       return false
     }
 
-    this.manager.startExport()
+    const reportName =
+      state.reportSettings.reportTitle?.trim() || state.dataset.name || ''
+
+    if (!this.manager.startExport()) {
+      return false
+    }
+    let progressTimer = null
 
     try {
       const { proxy, rows, wasTruncated } = await this.exportModel.load(
         state.proxy,
         state.reportSettings,
+        {
+          onProgress: (progress) => {
+            this.manager.setExportProgress(progress, 'loading')
+          },
+        },
       )
+
+      this.manager.setExportProgress(60, 'building')
+
+      const parameterCount = Math.max(1, state.reportSettings.parameters.length)
+
+      // Начальная оценка времени сборки.
+      // Позже можно уточнить по замерам реальных отчётов.
+      const estimatedDuration = Math.min(
+        30000,
+        Math.max(3000, rows.length * parameterCount * 2),
+      )
+
+      const startedAt = Date.now()
+
+      progressTimer = setInterval(() => {
+        const elapsed = Date.now() - startedAt
+
+        const progress = 60 + 35 * (1 - Math.exp(-elapsed / estimatedDuration))
+
+        this.manager.setExportProgress(progress, 'building')
+      }, 300)
+
+      // Даём интерфейсу возможность обновиться перед сборкой PDF.
+      await new Promise((resolve) => setTimeout(resolve, 0))
 
       const exported = await this.exporter.export({
         locale: this.locale,
@@ -435,18 +473,33 @@ export default class DatasetDetailPresenter {
       })
 
       if (!exported) {
-        this.manager.failExport(null, 'build')
-
-        return false
+        throw new Error()
       }
 
       this.manager.finishExport()
+
+      notificationStore.show({
+        type: 'success',
+        messageKey: 'archive.filters.notifications.ready',
+        description: reportName,
+      })
 
       return true
     } catch (error) {
       this.manager.failExport(error, 'build')
 
+      notificationStore.show({
+        type: 'error',
+        messageKey: 'archive.filters.notifications.failed',
+        description: reportName,
+        duration: 12000,
+      })
+
       return false
+    } finally {
+      if (progressTimer !== null) {
+        clearInterval(progressTimer)
+      }
     }
   }
 

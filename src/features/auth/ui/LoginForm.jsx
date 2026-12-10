@@ -11,6 +11,7 @@ import backIcon from '../../../assets/global/back.svg'
 import RecoveryPasswordForm from './RecoveryPasswordForm'
 import RegistrationForm from './RegistrationForm'
 import AuthConnectionNotice from './AuthConnectionNotice'
+import SavedAccountRow from './SavedAccountRow'
 
 import { useTranslation } from '../../../shared/lib/localization'
 import { toggleTheme } from '../../../shared/lib/theme'
@@ -19,6 +20,7 @@ import {
   saveAuthData,
   saveLocalAccount,
   getLocalAccounts,
+  removeLocalAccount,
 } from '../model/authStorage'
 
 import { loginAdmin } from '../api/adminAuthApi'
@@ -156,6 +158,24 @@ export default function LoginForm() {
     }
   }
 
+  function handleRemoveAccount(accountLogin) {
+    const nextAccounts = removeLocalAccount(accountLogin, authMode)
+    setAccounts(nextAccounts)
+
+    if (selectedAccount?.login === accountLogin) {
+      setSelectedAccount(null)
+      setLogin('')
+      setPassword('')
+      setIsPasswordShown(false)
+      setIsPasswordVisible(false)
+      setError('')
+    }
+
+    if (nextAccounts.length === 0) {
+      handleUseAnotherAccount()
+    }
+  }
+
   function handleShowAccounts() {
     setIsPasswordShown(false)
     setIsPasswordVisible(false)
@@ -261,7 +281,13 @@ export default function LoginForm() {
 
   return (
     <div className="auth-page">
-      <div className="auth-card">
+      <div
+        className={`auth-card ${
+          accessView === 'login' && view === 'accounts'
+            ? 'auth-card--accounts'
+            : ''
+        }`}
+      >
         <div className="auth-logo" aria-hidden="true">
           <img
             src={logoBlue}
@@ -281,7 +307,12 @@ export default function LoginForm() {
           />
         ) : (
           <>
-            <form className="auth-form" onSubmit={handleSubmit}>
+            <form
+              className={`auth-form ${
+                view === 'accounts' ? 'auth-form--accounts' : ''
+              }`}
+              onSubmit={handleSubmit}
+            >
               <div
                 className="auth-mode-switch"
                 data-auth-mode={authMode}
@@ -334,31 +365,13 @@ export default function LoginForm() {
                 <>
                   <div className="auth-accounts-list">
                     {accounts.map((account) => (
-                      <button
-                        key={account.login}
-                        type="button"
-                        className="auth-account"
-                        onClick={() => handleSelectAccount(account)}
-                      >
-                        <span className="auth-avatar">
-                          {getAccountAvatar(account) ? (
-                            <img src={getAccountAvatar(account)} alt="" />
-                          ) : (
-                            (account.name || account.login)
-                              .slice(0, 1)
-                              .toUpperCase()
-                          )}
-                        </span>
-
-                        <span className="auth-account__text">
-                          <span className="auth-account__name">
-                            {account.name || account.login}
-                          </span>
-                          <span className="auth-account__login">
-                            {account.login}
-                          </span>
-                        </span>
-                      </button>
+                      <SavedAccountRow
+                        key={`${authMode}:${account.login}`}
+                        account={account}
+                        avatar={getAccountAvatar(account)}
+                        onSelect={handleSelectAccount}
+                        onRemove={handleRemoveAccount}
+                      />
                     ))}
                   </div>
 

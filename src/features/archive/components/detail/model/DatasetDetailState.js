@@ -33,6 +33,8 @@ export default class DatasetDetailState {
     this.isExportNoticeOpen = false
 
     this.isExporting = false
+    this.exportProgress = 0
+    this.exportStage = null
     this.exportError = null
 
     Object.seal(this)

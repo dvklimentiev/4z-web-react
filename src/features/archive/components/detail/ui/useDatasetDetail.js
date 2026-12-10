@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import DatasetDetailFactory from '../model/DatasetDetailFactory'
 import { useTranslation } from '../../../../../shared/lib/localization'
+import { pdfExportStore } from '../../report/model/pdfExportStore'
 
 export default function useDatasetDetail({
   dataset,
@@ -20,6 +21,11 @@ export default function useDatasetDetail({
     (listener) => detail.manager.subscribe(listener),
 
     () => detail.manager.getState(),
+  )
+
+  const exportState = useSyncExternalStore(
+    pdfExportStore.subscribe,
+    pdfExportStore.getSnapshot,
   )
 
   useEffect(() => {
@@ -44,7 +50,10 @@ export default function useDatasetDetail({
     void detail.presenter.initialize()
   }, [dataset, detail])
   return {
-    state,
+    state: {
+      ...state,
+      ...exportState,
+    },
     presenter: detail.presenter,
   }
 }

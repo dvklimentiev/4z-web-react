@@ -6,7 +6,12 @@ import tailwindcss from '@tailwindcss/vite'
 const legacySrc = fileURLToPath(new URL('./src/legacy', import.meta.url))
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [
+    react({
+      exclude: [/\/node_modules\//, /\/DatasetPDFDocument\.jsx$/],
+    }),
+    tailwindcss(),
+  ],
 
   define: {
     'process.env.DRAGGABLE_DEBUG': 'false',

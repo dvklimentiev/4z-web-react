@@ -20,6 +20,7 @@ import {
   getAuthUnitId,
 } from '../../features/auth/model/authSelectors'
 import AccessDirectoriesProvider from '../../features/access/ui/AccessDirectoriesProvider'
+import NotificationStack from '../../shared/ui/notifications/NotificationStack'
 
 import './sessionGuard.css'
 
@@ -168,51 +169,52 @@ export default function SessionGuard({ mode }) {
           <Outlet />
         </AccessDirectoriesProvider>
       )}
+      <NotificationStack>
+        {status !== 'authenticated' && (
+          <div
+            className="connection-notice"
+            data-state={status}
+            role="status"
+            aria-atomic="true"
+          >
+            <span className="connection-notice__icon" aria-hidden="true">
+              {status === 'failed' ? (
+                '!'
+              ) : (
+                <span className="connection-notice__spinner" />
+              )}
+            </span>
 
-      {status !== 'authenticated' && (
-        <div
-          className="connection-notice"
-          data-state={status}
-          role="status"
-          aria-atomic="true"
-        >
-          <span className="connection-notice__icon" aria-hidden="true">
-            {status === 'failed' ? (
-              '!'
-            ) : (
-              <span className="connection-notice__spinner" />
-            )}
-          </span>
+            <div className="connection-notice__content">
+              <p className="connection-notice__title">
+                {status === 'failed'
+                  ? 'Не удалось подключиться'
+                  : status === 'reconnecting'
+                    ? 'Восстанавливаем соединение'
+                    : 'Восстанавливаем вход'}
+              </p>
 
-          <div className="connection-notice__content">
-            <p className="connection-notice__title">
-              {status === 'failed'
-                ? 'Не удалось подключиться'
-                : status === 'reconnecting'
-                  ? 'Восстанавливаем соединение'
-                  : 'Восстанавливаем вход'}
-            </p>
+              <p className="connection-notice__description">
+                {status === 'failed'
+                  ? 'Проверьте сеть и попробуйте ещё раз.'
+                  : status === 'reconnecting'
+                    ? 'Подключаемся к серверу автоматически.'
+                    : 'Соединение установлено. Подождите немного.'}
+              </p>
 
-            <p className="connection-notice__description">
-              {status === 'failed'
-                ? 'Проверьте сеть и попробуйте ещё раз.'
-                : status === 'reconnecting'
-                  ? 'Подключаемся к серверу автоматически.'
-                  : 'Соединение установлено. Подождите немного.'}
-            </p>
-
-            {status === 'failed' && (
-              <button
-                type="button"
-                className="connection-notice__retry"
-                onClick={() => setRetryIndex((value) => value + 1)}
-              >
-                Повторить подключение
-              </button>
-            )}
+              {status === 'failed' && (
+                <button
+                  type="button"
+                  className="connection-notice__retry"
+                  onClick={() => setRetryIndex((value) => value + 1)}
+                >
+                  Повторить подключение
+                </button>
+              )}
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </NotificationStack>
     </>
   )
 }

@@ -4,7 +4,8 @@ export default {
   },
 
   mobileNotice: {
-    message: 'The mobile version of 4Z Dispatcher is under development',
+    message:
+      'The current screen resolution does not meet the minimum requirements of the application.',
   },
 
   common: {
@@ -728,6 +729,15 @@ export default {
         configureFirstTitle: 'Configure the report first',
         exporting: 'Generating…',
         export: 'Export PDF',
+        progress: {
+          loading: 'Loading data — approximately {{percent}}%',
+          building: 'Generating PDF — approximately {{percent}}%',
+          ready: 'PDF ready — {{percent}}%',
+        },
+      },
+      notifications: {
+        ready: 'Report ready and download started',
+        failed: 'Failed to generate the report',
       },
     },
 

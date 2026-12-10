@@ -619,3 +619,93 @@
 .auth-page .connection-notice[data-state='stable'] {
   --notice-accent: var(--color-success);
 }
+
+.auth-card--accounts {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 112px);
+  overflow: hidden;
+}
+
+.auth-form--accounts {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.auth-form--accounts > :not(.auth-accounts-list),
+.auth-card--accounts > .auth-footer {
+  flex-shrink: 0;
+}
+
+.auth-form--accounts .auth-accounts-list {
+  gap: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+  align-content: start;
+  grid-auto-rows: max-content;
+  overflow-anchor: none;
+}
+
+.auth-accounts-list .auth-account {
+  margin: 0;
+}
+
+.auth-account-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  height: 68px;
+  padding-bottom: 8px;
+  overflow: hidden;
+}
+
+.auth-account-row--removing {
+  pointer-events: none;
+  animation: authAccountRemove 420ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes authAccountRemove {
+  from {
+    height: 68px;
+    padding-bottom: 8px;
+    opacity: 1;
+  }
+
+  to {
+    height: 0;
+    padding-bottom: 0;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-account-row--removing {
+    animation-duration: 1ms;
+  }
+}
+
+.auth-account-row .auth-account {
+  flex: 1;
+  min-width: 0;
+  /* margin-top: 10px; */
+}
+
+.auth-account-remove {
+  flex: 0 0 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.auth-account-remove:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-danger);
+}

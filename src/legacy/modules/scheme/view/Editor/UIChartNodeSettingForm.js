@@ -117,7 +117,8 @@ export default class UIChartNodeSettingForm extends UIUserFormView {
         data.parameters = UIForm.toObject(
           form,
           (key) =>
-            !~['type', 'x', 'y', 'width', 'height', 'maintain'].indexOf(key),
+            Boolean(key) &&
+            !['type', 'x', 'y', 'width', 'height', 'maintain'].includes(key),
         )
         return data
       }
@@ -163,7 +164,64 @@ export default class UIChartNodeSettingForm extends UIUserFormView {
 
             const field = wrapNode([lblFeld, inpFeld], 'setting-field')
 
+            const colorKeys = ['bgColor', 'textColor', 'strColor', 'color']
+
+            if (param.type === 'string' && colorKeys.includes(key)) {
+              const control = document.createElement('div')
+              control.className = 'scheme-color-control'
+
+              const picker = document.createElement('input')
+              picker.type = 'color'
+              picker.className = 'scheme-color-picker'
+              picker.setAttribute(
+                'aria-label',
+                locale === 'ru' ? 'Выбрать цвет' : 'Choose color',
+              )
+
+              // Имя остаётся только у исходного текстового поля.
+              inpFeld.replaceWith(control)
+              control.append(picker, inpFeld)
+
+              function syncPicker() {
+                const value = inpFeld.value.trim()
+
+                // Нестандартные значения и transparent сохраняем в тексте.
+                picker.value = /^#[0-9a-f]{6}$/i.test(value) ? value : '#000000'
+              }
+
+              function applyColor(value) {
+                if (inpFeld.value === value) return
+
+                inpFeld.value = value
+                syncPicker()
+                inpFeld.dispatchEvent(new Event('change', { bubbles: true }))
+              }
+
+              syncPicker()
+              inpFeld.addEventListener('input', syncPicker)
+
+              picker.addEventListener('change', (event) => {
+                event.stopPropagation()
+                applyColor(picker.value)
+              })
+
+              if (key === 'bgColor') {
+                const clearButton = document.createElement('button')
+                clearButton.type = 'button'
+                clearButton.className = 'scheme-color-clear'
+                clearButton.textContent =
+                  locale === 'ru' ? 'Без фона' : 'No background'
+                clearButton.addEventListener('click', () => {
+                  applyColor('transparent')
+                })
+                control.appendChild(clearButton)
+              }
+            }
+
             if (node.type === 'Image' && key === 'srcImage' && onPickImage) {
+              // Значение остаётся в форме для сохранения и undo/redo.
+              inpFeld.type = 'hidden'
+              lblFeld.remove()
               const button = document.createElement('button')
               button.type = 'button'
               button.className = 'scheme-image-picker-button'

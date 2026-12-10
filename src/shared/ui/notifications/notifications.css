@@ -1,0 +1,122 @@
+.notification-stack {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 1000;
+
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  box-sizing: border-box;
+  width: 370px;
+  max-width: calc(100vw - 40px);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+
+  pointer-events: none;
+}
+
+.notification-stack > * {
+  flex-shrink: 0;
+  pointer-events: auto;
+}
+
+/* Положение карточек теперь задаёт общий контейнер. */
+.notification-stack > .connection-notice {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  max-width: none;
+}
+
+@media (max-width: 480px) {
+  .notification-stack {
+    right: 12px;
+    bottom: 12px;
+    max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - 24px);
+  }
+}
+
+.app-notification[data-state='success'] {
+  --notice-accent: var(--color-success, #34c759);
+}
+
+.app-notification .connection-notice__content {
+  padding-right: 20px;
+}
+
+.app-notification__close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.app-notification__close:hover {
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.app-notification__close:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.notification-stack {
+  overflow-x: hidden;
+}
+
+.notification-stack > .app-notification {
+  animation: app-notification-enter 250ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.notification-stack > .app-notification[data-closing='true'] {
+  pointer-events: none;
+  animation: app-notification-exit 280ms ease-in both;
+}
+
+@keyframes app-notification-enter {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes app-notification-exit {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateX(48px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notification-stack > .app-notification,
+  .notification-stack > .app-notification[data-closing='true'] {
+    animation: none;
+  }
+}

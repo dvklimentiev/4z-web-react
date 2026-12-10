@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import usePermissionViewModel from '../../access/viewmodel/usePermissionViewModel'
 import useFilesListViewModel from './useFilesListViewModel'
 import { getFileUrl } from '../model/service/fileActions'
+import useFileUploadViewModel from './useFileUploadViewModel'
 
 export default function useFilePickerViewModel({
   filesApi,
@@ -30,12 +31,37 @@ export default function useFilePickerViewModel({
     featureName: 'files.list',
   })
 
+  const uploadPermission = usePermissionViewModel({
+    permissionsApi,
+    featureName: 'files.upload',
+  })
+
   const list = useFilesListViewModel({
     filesApi,
     category,
     enabled: access.isAllowed,
     initialViewMode: category === 'image' ? 'grid' : 'list',
   })
+
+  const canUpload = access.isAllowed && uploadPermission.isAllowed
+
+  const upload = useFileUploadViewModel({
+    filesApi,
+    canUpload,
+    onPersisted() {
+      setSelection(null)
+      setError(null)
+
+      // Сбрасываем поиск и фильтры, чтобы показать загруженные файлы.
+      list.resetFilters()
+    },
+  })
+
+  function openUpload() {
+    if (busyRef.current) return
+
+    upload.open(category === 'image')
+  }
 
   const selectedFile =
     selection?.key === list.requestKey
@@ -47,6 +73,7 @@ export default function useFilePickerViewModel({
     selectedFile &&
     getFileUrl(selectedFile) &&
     !isSelecting &&
+    !upload.isOpen &&
     typeof onSelect === 'function',
   )
 
@@ -86,6 +113,11 @@ export default function useFilePickerViewModel({
   }
 
   function cancel() {
+    if (upload.isOpen) {
+      upload.close()
+      return
+    }
+
     if (!busyRef.current) onClose?.()
   }
 
@@ -100,5 +132,8 @@ export default function useFilePickerViewModel({
     selectFile,
     confirm,
     cancel,
+    canUpload,
+    upload,
+    openUpload,
   }
 }

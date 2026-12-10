@@ -37,6 +37,8 @@ export default function DatasetDetailContent({
         filter={filter}
         hasReportSettings={Boolean(state.reportSettings)}
         isExporting={state.isExporting}
+        exportProgress={state.exportProgress}
+        exportStage={state.exportStage}
         canExportReport={Boolean(state.reportSettings)}
         onStartChange={(part, value) =>
           presenter.changeFilterStart(part, value)

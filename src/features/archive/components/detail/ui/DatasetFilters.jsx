@@ -13,11 +13,21 @@ export default function DatasetFilters({
   onNextPage,
   onConfigureReport,
   isExporting = false,
+  exportProgress = 0,
+  exportStage = null,
   canExportReport = false,
   onExportReport,
 }) {
   const { t, locale } = useTranslation()
   const { level, start, finish, dateMin, dateMax, page } = filter
+
+  const showExportProgress = isExporting || exportStage === 'ready'
+
+  const progressLabel = showExportProgress
+    ? t(`archive.filters.report.progress.${exportStage}`, {
+        percent: exportProgress,
+      })
+    : ''
 
   return (
     <div className="dataset-filters">
@@ -109,6 +119,24 @@ export default function DatasetFilters({
       </button>
 
       <div className="dataset-filters__report-actions">
+        {showExportProgress && (
+          <div className="dataset-export-progress">
+            <span
+              className="dataset-export-progress__label"
+              role="status"
+              title={progressLabel}
+            >
+              {progressLabel}
+            </span>
+
+            <progress
+              className="dataset-export-progress__bar"
+              max={100}
+              value={exportProgress}
+              aria-label={progressLabel}
+            />
+          </div>
+        )}
         <button
           type="button"
           disabled={isExporting}

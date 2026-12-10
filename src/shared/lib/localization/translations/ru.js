@@ -4,7 +4,8 @@ export default {
   },
 
   mobileNotice: {
-    message: 'Мобильная версия «4Z-Диспетчер» находится в разработке',
+    message:
+      'Текущее разрешение экрана не соответствует минимальным требованиям приложения.',
   },
 
   common: {
@@ -731,6 +732,15 @@ export default {
         configureFirstTitle: 'Сначала настройте отчёт',
         exporting: 'Формирование…',
         export: 'Экспорт PDF',
+        progress: {
+          loading: 'Загрузка данных — примерно {{percent}}%',
+          building: 'Формирование PDF — примерно {{percent}}%',
+          ready: 'PDF готов — {{percent}}%',
+        },
+      },
+      notifications: {
+        ready: 'Отчёт готов и скачан',
+        failed: 'Не удалось сформировать отчёт',
       },
     },
 

@@ -2,6 +2,7 @@ import { useEffect, useId, useRef } from 'react'
 import { useTranslation } from '../../../shared/lib/localization'
 import FilesListView from './FilesListView'
 import { formatFileSize } from './filePresentation'
+import FileUploadModalView from './FileUploadModalView'
 import './files.css'
 import './filePicker.css'
 
@@ -22,6 +23,9 @@ export default function FilePickerView({ viewModel }) {
     selectFile,
     confirm,
     cancel,
+    canUpload,
+    upload,
+    openUpload,
   } = viewModel
 
   const imagesOnly = category === 'image'
@@ -132,11 +136,21 @@ export default function FilePickerView({ viewModel }) {
         </div>
 
         <div className="file-picker__actions">
+          {canUpload && (
+            <button
+              type="button"
+              className="files-button"
+              onClick={openUpload}
+              disabled={isSelecting || upload.isOpen}
+            >
+              {t('files.upload.submit')}
+            </button>
+          )}
           <button
             type="button"
             className="files-button"
             onClick={cancel}
-            disabled={isSelecting}
+            disabled={isSelecting || upload.isOpen}
           >
             {t('common.actions.cancel')}
           </button>
@@ -151,6 +165,7 @@ export default function FilePickerView({ viewModel }) {
           </button>
         </div>
       </footer>
+      <FileUploadModalView viewModel={upload} />
     </dialog>
   )
 }

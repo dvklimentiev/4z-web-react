@@ -2,6 +2,7 @@ import Dataset from '../../../model/data/Dataset'
 import DatasetProxy from '../../../model/data/DatasetProxy'
 import DatasetDetailState from './DatasetDetailState'
 import { createErrorState } from '../../../../../shared/lib/errorState'
+import { pdfExportStore } from '../../report/model/pdfExportStore'
 
 const EDITABLE_PROXY_FIELDS = new Set([
   'values',
@@ -312,24 +313,56 @@ export default class DatasetDetailManager {
   }
 
   startExport() {
+    if (!pdfExportStore.tryStart()) return false
+
     this.update({
       isExporting: true,
+      exportProgress: 0,
+      exportStage: 'loading',
       exportError: null,
     })
+
+    return true
+  }
+
+  setExportProgress(progress, stage) {
+    if (!this.state.isExporting) return
+
+    const value = Number(progress)
+
+    if (!Number.isFinite(value)) return
+
+    this.update({
+      exportProgress: Math.max(
+        this.state.exportProgress,
+        Math.min(95, Math.max(0, Math.round(value))),
+      ),
+      exportStage: stage ?? this.state.exportStage,
+    })
+
+    pdfExportStore.sync(this.state)
   }
 
   finishExport() {
     this.update({
       isExporting: false,
+      exportProgress: 100,
+      exportStage: 'ready',
       exportError: null,
     })
+
+    pdfExportStore.sync(this.state)
   }
 
   failExport(error, fallbackCode = 'build') {
     this.update({
       isExporting: false,
+      exportProgress: 0,
+      exportStage: null,
       exportError: createErrorState(error, fallbackCode),
     })
+
+    pdfExportStore.sync(this.state)
   }
 
   clearExportError() {

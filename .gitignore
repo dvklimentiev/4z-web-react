@@ -31,3 +31,4 @@ dist-ssr
 /src/pages/WebRtcDemoPage.jsx
 /src/features/webrtc-demo/
 /webrtc 3/
+mathflow-editor/

@@ -110,8 +110,9 @@ export default class DatasetReportExportModel {
     return proxy
   }
 
-  async load(sourceProxy, settings) {
+  async load(sourceProxy, settings, { onProgress } = {}) {
     const exportProxy = this.createExportProxy(sourceProxy, settings)
+    onProgress?.(5)
 
     const rows = []
     let page = 0
@@ -131,6 +132,13 @@ export default class DatasetReportExportModel {
 
       rows.push(...pageRows.slice(0, availableRowCount))
 
+      const loadedPages = page + 1
+
+      const estimatedProgress =
+        5 + Math.round((50 * loadedPages) / (loadedPages + 2))
+
+      onProgress?.(estimatedProgress)
+
       if (rows.length >= this.maxRows) {
         wasTruncated = true
         break
@@ -143,9 +151,13 @@ export default class DatasetReportExportModel {
       page += 1
     }
 
+    const sortedRows = sortRowsByTime(rows)
+
+    onProgress?.(60)
+
     return {
       proxy: exportProxy,
-      rows: sortRowsByTime(rows),
+      rows: sortedRows,
       wasTruncated,
     }
   }

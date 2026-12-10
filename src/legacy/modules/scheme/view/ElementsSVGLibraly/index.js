@@ -804,44 +804,51 @@ export default class UIElementsSVGLibraly {
       {
   attr: { id: "boiler-pump-on" },
   content: [
-    // входной патрубок
-    { type: "line", attr: { class: "main", x1: "6", y1: "22", x2: "16", y2: "22", stroke: "#00A000", "stroke-width": "2" } },
-    // выходной патрубок
-    { type: "line", attr: { class: "main", x1: "44", y1: "22", x2: "54", y2: "22", stroke: "#00A000", "stroke-width": "2" } },
-    // корпус насоса (круг)
+    // Окружность (корпус)
+    { type: "path", 
+      attr: { 
+        class: "main", 
+        d: "M 12 22 A 18 18 0 1 0 48 22 A 18 18 0 1 0 12 22 Z", 
+        fill: "none", 
+        stroke: "#000000", 
+        "stroke-width": "2" 
+      } 
+    },
+    // Треугольник (чуть больше вписанного, чтобы не было оптических зазоров)
     { type: "path", attr: {
-        class: "main",
-        d: "M 16 22 A 14 14 0 1 0 44 22 A 14 14 0 1 0 16 22 Z",
-        fill: "none",
-        stroke: "#00A000",
-        "stroke-width": "2"
-    } },
-    // стрелка потока внутри круга
-    { type: "line", attr: { class: "main", x1: "22", y1: "22", x2: "32", y2: "22", stroke: "#00A000", "stroke-width": "2", "marker-end": "url(#arrow-fill)" } },
-    // опора-основание (верхняя перекладина)
-    { type: "line", attr: { class: "main", x1: "18", y1: "44", x2: "42", y2: "44", stroke: "#00A000", "stroke-width": "2" } },
-    // опора-основание (нижняя перекладина)
-    { type: "line", attr: { class: "main", x1: "24", y1: "48", x2: "36", y2: "48", stroke: "#00A000", "stroke-width": "2" } },
-    // вертикальная стойка опоры
-    { type: "line", attr: { class: "main", x1: "30", y1: "36", x2: "30", y2: "44", stroke: "#00A000", "stroke-width": "2" } }
+      class: "main",
+      d: "M 45 22 L 22 8 L 22 36 Z", // вершины выдвинуты: вправо до 45, влево до 22, вверх/вниз до 8 и 36
+      fill: "#000000",
+      stroke: "#000000",
+      "stroke-width": "2",
+      "stroke-linejoin": "round" // немного скругляет острые углы треугольника
+      } 
+    }
   ]
 },
 {
   attr: { id: "boiler-pump-off" },
   content: [
-    { type: "line", attr: { class: "main", x1: "6", y1: "22", x2: "16", y2: "22", stroke: "#808080", "stroke-width": "2" } },
-    { type: "line", attr: { class: "main", x1: "44", y1: "22", x2: "54", y2: "22", stroke: "#808080", "stroke-width": "2" } },
+    // Окружность (корпус)
+    { type: "path", 
+      attr: { 
+        class: "main", 
+        d: "M 12 22 A 18 18 0 1 0 48 22 A 18 18 0 1 0 12 22 Z", 
+        fill: "none", 
+        stroke: "#000000", 
+        "stroke-width": "2" 
+      } 
+    },
+    // Треугольник (чуть больше вписанного, чтобы не было оптических зазоров)
     { type: "path", attr: {
-        class: "main",
-        d: "M 16 22 A 14 14 0 1 0 44 22 A 14 14 0 1 0 16 22 Z",
-        fill: "none",
-        stroke: "#808080",
-        "stroke-width": "2"
-    } },
-    { type: "line", attr: { class: "main", x1: "22", y1: "22", x2: "32", y2: "22", stroke: "#808080", "stroke-width": "2", "marker-end": "url(#arrow-fill)" } },
-    { type: "line", attr: { class: "main", x1: "18", y1: "44", x2: "42", y2: "44", stroke: "#808080", "stroke-width": "2" } },
-    { type: "line", attr: { class: "main", x1: "24", y1: "48", x2: "36", y2: "48", stroke: "#808080", "stroke-width": "2" } },
-    { type: "line", attr: { class: "main", x1: "30", y1: "36", x2: "30", y2: "44", stroke: "#808080", "stroke-width": "2" } }
+      class: "main",
+      d: "M 45 22 L 22 8 L 22 36 Z", // вершины выдвинуты: вправо до 45, влево до 22, вверх/вниз до 8 и 36
+      fill: "#000000",
+      stroke: "#000000",
+      "stroke-width": "2",
+      "stroke-linejoin": "round" // немного скругляет острые углы треугольника
+      } 
+    }
   ]
 },
 {

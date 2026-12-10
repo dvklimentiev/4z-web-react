@@ -7,7 +7,7 @@ import {
   View,
 } from '@react-pdf/renderer'
 
-import { translate } from '../../../../../shared/lib/localization'
+import { translate } from '../../../../../shared/lib/localization/translate'
 
 import robotoRegular from '../../../../../assets/fonts/roboto/Roboto-Regular.ttf'
 import robotoBold from '../../../../../assets/fonts/roboto/Roboto-Bold.ttf'

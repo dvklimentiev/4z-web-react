@@ -126,3 +126,15 @@ export function markLocalAdminAccountLoggedOut(login) {
 
   localStorage.setItem(ADMIN_ACCOUNTS_STORAGE_KEY, JSON.stringify(accounts))
 }
+
+export function removeLocalAccount(login, mode = 'user') {
+  const isAdmin = mode === 'admin'
+  const key = isAdmin ? ADMIN_ACCOUNTS_STORAGE_KEY : ACCOUNTS_STORAGE_KEY
+
+  const accounts = isAdmin ? getLocalAdminAccounts() : getLocalAccounts()
+
+  const nextAccounts = accounts.filter((account) => account.login !== login)
+
+  localStorage.setItem(key, JSON.stringify(nextAccounts))
+  return nextAccounts
+}
